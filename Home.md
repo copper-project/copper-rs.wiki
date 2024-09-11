@@ -1,3 +1,1 @@
-Welcome to the copper-rs wiki!
-
-Please find our release notes here
+[release Notes](https://github.com/copper-project/copper-rs/wiki/Copper-Release-Log)
