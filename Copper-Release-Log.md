@@ -19,7 +19,7 @@ We are pleased to announce the release of Copper v0.2.3, which includes several 
 
 #### Infrastructure and CI/CD
 - **CI/CD Pipeline Enhancements [#25](https://github.com/copper-project/copper-rs/pull/25):** Added macOS support to the CI/CD pipeline, ensuring better cross-platform compatibility.
-- **Removed 'Continue on Error' in CI/CD (#36):** Addressed a CI/CD issue where the pipeline was green while failing Oo.
+- **Removed 'Continue on Error' in CI/CD [#36](https://github.com/copper-project/copper-rs/pull/36):** Addressed a CI/CD issue where the pipeline was green while failing Oo.
 
 #### Refactoring and Internal Changes
 - **Unified Logger Refactor [#27](https://github.com/copper-project/copper-rs/pull/27):** Refactored the Unified Logger to introduce a dual-slab logging system, improving performance and eliminating the need for remap/resize operations.
