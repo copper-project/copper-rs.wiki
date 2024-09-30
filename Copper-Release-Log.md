@@ -132,27 +132,35 @@ impl CuMonitor for ExampleMonitor {
 ## Other Notable Changes
 
 ### New Features
-- Real-time cumulative stats for `CuDurations`. See cu29/monitoring.rs we built an histogramming feature for timings so you can get percentiles, means, jitter, max jitters, etc etc... super useful for monitoring components. 
- 
+- Real-time cumulative stats for `CuDurations`. See cu29/monitoring.rs we built an histogramming feature for timings this is super useful for monitoring components. Here is the list of everything you get it is not only pretty comprehensive but it is fixed size on memory so it should be pretty swift for any real time monitoring needs or UIs.
+
+```rust
+    // on the CuDurationStatistics struct
+    pub fn min(&self) -> CuDuration;
+    pub fn max(&self) -> CuDuration;
+    pub fn mean(&self) -> CuDuration 
+    pub fn percentile(&self, percentile: f64) -> CuDuration;
+    pub fn stddev(&self) -> CuDuration;
+    pub fn jitter_min(&self) -> CuDuration;
+    pub fn jitter_max(&self) -> CuDuration;
+    pub fn jitter_mean(&self) -> CuDuration;
+    pub fn jitter_stddev(&self) -> CuDuration;
+    pub fn jitter_percentile(&self, percentile: f64) -> CuDuration;
+```
+
 ### Fixes
-- **Deserialization Bug** (#42): 
-  - Fixed bincode deserialization issue with `cu29` values.
+- **Serialization / Deserialization Bug on Value** (#42). A code reformat shuffled the serialization IDs Oo. 
 
 ### Enhancements
 - **Virtual Output for Sinks** (#53):
   - before that there was no mean to monitor sinks (or hacks you might have seen on the incoming message). Now the stack behind the scene generates a () empty message for each sink you you get the perf number cleanly for them even if they don't output anything.
+
 - **Balance Bot Demo** (#46):
   - a more complete example of a real robot demo we will bring at conferences.
   
 ### Miscellaneous
-- **Dependency Updates** (#52): 
-  - General dependency version bumps.
-- **Documentation**:
-  - README updates to include monitoring (#acfc9c0e06fdb989875fbf355814aa0531d902e5) and restructured timelines (#baa2d2c3ffeb4ec0828ea41bea89d77e19cf1314).
-  - Added missing descriptions for publications.
+- And a bunch of cleanup / doc improments.
 
-## Additional Notes
-- Minor fixes and typo corrections have been made across several commits to improve code quality and maintainability (#5ffb3778a667d983f6c6933a9d70f0aa4f6cc312, #16921983b72d09de81c1037b2ef5a5b8c60a2a77).
 
 ---
 
