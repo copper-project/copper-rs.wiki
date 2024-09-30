@@ -80,18 +80,11 @@ The monitoring component is really similar to a task, but with specialized callb
             id: "task0",
             type: "tasks::ExampleSrc",
         ),
-        (
-            id: "task1",
-            type: "tasks::ExampleTask",
-        ),
-        (
-            id: "task2",
-            type: "tasks::ExampleSink",
-        ),
+        [...]
      ],
     cnx: [
         (src: "task0", dst: "task1", msg: "i32"),
-        (src: "task1", dst: "task2", msg: "i32"),
+        [...]
     ],
     monitor: (type: "ExampleMonitor")  // here, add a config entry if necessary
 )
