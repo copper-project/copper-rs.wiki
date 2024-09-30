@@ -1,6 +1,6 @@
 # Release Notes - September 30, 2024
 
-This release introduces substantial improvements to the Copper framework's monitoring capabilities and API flexibility, with ongoing stability and performance enhancements.
+This alpha release introduces substantial improvements to the Copper framework's monitoring capabilities and API flexibility.
 
 ## Highlights
 - **New multisource and optional input API**: The Copper engine now supports multiple and optional inputs/outputs (see PR #44).
