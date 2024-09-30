@@ -1,3 +1,130 @@
+# Release Notes - September 30, 2024
+
+This release introduces substantial improvements to the Copper framework's monitoring capabilities and API flexibility, with ongoing stability and performance enhancements.
+
+## Highlights
+- **New multisource and optional input API**: The Copper engine now supports multiple and optional inputs/outputs (see PR #44).
+
+This is a **breaking change**, we are giving a set of macros to help generating the correct input / output types see this example:
+```rust
+impl<'cl> CuTask<'cl> for PIDTask {
+    // This tasks takes 2 inputs!
+    // They are given in the order of task declaration
+    // the input_msg! macro build a (&CuMsg<ADSReadingPayload>, &CuMsg<EncoderPayload>) tuple under the hood.
+    // it also works with 1 input and then you will get a straight &CuMsg<> immutable ref.
+    // For technical Rust reasons, you need to explicitely tie the lifetime ('cl means copperlist if you are curious: the internal structure of copper for messages)
+    type Input = input_msg!('cl, ADSReadingPayload, EncoderPayload);
+
+    // same thing but as an output this is a &mut CuMsg<MotorPayload>
+    type Output = output_msg!('cl, MotorPayload);
+
+    fn process(
+        &mut self,
+        clock: &RobotClock,
+        input: Self::Input,  // here this is now straight the input type, it is a little simpler.
+        output: Self::Output,
+    ) -> CuResult<()> {
+        let (bal_pos, rail_pos) = input;  // you can unpack the tuple directly those are resp. &CuMsg<ADSReadingPayload> and &CuMsg<EncoderPayload>
+        let bal_tov = bal_pos.metadata.tov.expect("we should have had a message here!");  // the messages are now optional depending on the context they could be expected or really optional.
+        // we have a new method called set_payload for the output
+        output.set_payload(MotorPayload { power: 0.0 }); // If you don't do that it will send away a message with a None payload
+
+- **Monitoring System**: The monitoring framework is now fully integrated, allowing real-time stats collection and cumulative statistics (see PRs #49, #50, and #51). We can imagine complex decision trees happening at that stage for complex robots and various degraded modes.
+
+The monitoring component is really similar to a task, but with specialized callbacks:
+```ron
+// This is in the RON file, just add a monitor entry like this:
+
+    tasks: [
+        (
+            id: "task0",
+            type: "tasks::ExampleSrc",
+        ),
+        (
+            id: "task1",
+            type: "tasks::ExampleTask",
+        ),
+        (
+            id: "task2",
+            type: "tasks::ExampleSink",
+        ),
+     ],
+    cnx: [
+        (src: "task0", dst: "task1", msg: "i32"),
+        (src: "task1", dst: "task2", msg: "i32"),
+    ],
+    monitor: (type: "ExampleMonitor")  // here, add a config entry if necessary
+)
+```
+
+```rust
+struct ExampleMonitor {
+    tasks: &'static [&'static str], // We give you the task ordinal to task id mapping (so it is stable as long as you don't change your task ids.
+}
+
+impl CuMonitor for ExampleMonitor {
+    // We pass you the config you gave in the RON file exactly like for the tasks.
+    fn new(_config: Option<&ComponentConfig>, taskids: &'static [&str]) -> CuResult<Self> {
+        Ok(ExampleMonitor { tasks: taskids })
+    }
+
+    fn start(&mut self, clock: &_RobotClock) -> CuResult<()> {
+        // callbacked when all the tasks, start called.
+    }
+
+    fn process_copperlist(&self, msgs: &[&CuMsgMetadata]) -> CuResult<()> {
+        // This is callbacked at the end of the processing of a copper list (basically near when the CL is getting serialized to disk after a success. 
+        // The metadata gives you all the timings you need to check if your robot is still behaving nominally.
+        for t in msgs.iter().enumerate() {
+            let (taskid, metadata) = t;
+            debug!("Task: {} -> {}", taskid, metadata);
+        }
+        Ok(())
+    }
+
+    fn process_error(&self, taskid: usize, step: CuTaskState, error: &CuError) -> Decision {
+        // This is called back if any task reports an error at any step (start, process, ...)
+        // You can then match that taskid and compute a decision for your robot: Abort, Ignore, Shutdown (see the cu28/monitoring.rs file for semantic details. 
+        Decision::Ignore
+    }
+
+    fn stop(&mut self, clock: &_RobotClock) -> CuResult<()> {
+        // call when the stack is stopping
+        Ok(())
+    }
+}
+```
+
+
+## Other Notable Changes
+
+### New Features
+- Real-time cumulative stats for `CuDurations`. See cu29/monitoring.rs we built an histogramming feature for timings so you can get percentiles, means, jitter, max jitters, etc etc... super useful for monitoring components. 
+ 
+### Fixes
+- **Deserialization Bug** (#42): 
+  - Fixed bincode deserialization issue with `cu29` values.
+
+### Enhancements
+- **Virtual Output for Sinks** (#53):
+  - before that there was no mean to monitor sinks (or hacks you might have seen on the incoming message). Now the stack behind the scene generates a () empty message for each sink you you get the perf number cleanly for them even if they don't output anything.
+- **Balance Bot Demo** (#46):
+  - a more complete example of a real robot demo we will bring at conferences.
+  
+### Miscellaneous
+- **Dependency Updates** (#52): 
+  - General dependency version bumps.
+- **Documentation**:
+  - README updates to include monitoring (#acfc9c0e06fdb989875fbf355814aa0531d902e5) and restructured timelines (#baa2d2c3ffeb4ec0828ea41bea89d77e19cf1314).
+  - Added missing descriptions for publications.
+
+## Additional Notes
+- Minor fixes and typo corrections have been made across several commits to improve code quality and maintainability (#5ffb3778a667d983f6c6933a9d70f0aa4f6cc312, #16921983b72d09de81c1037b2ef5a5b8c60a2a77).
+
+---
+
+
+
 
 ### Copper v0.2.3 Release Notes
 
