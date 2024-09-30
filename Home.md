@@ -1,1 +1,3 @@
-[release Notes](https://github.com/copper-project/copper-rs/wiki/Copper-Release-Log)
+Index
+
+[Release Notes](https://github.com/copper-project/copper-rs/wiki/Copper-Release-Log)
