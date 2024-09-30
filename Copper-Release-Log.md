@@ -66,6 +66,8 @@ impl<'cl> CuTask<'cl> for PIDTask {
         let bal_tov = bal_pos.metadata.tov.expect("we should have had a message here!");  // the messages are now optional depending on the context they could be expected or really optional.
         // we have a new method called set_payload for the output
         output.set_payload(MotorPayload { power: 0.0 }); // If you don't do that it will send away a message with a None payload
+```
+
 
 - **Monitoring System**: The monitoring framework is now fully integrated, allowing real-time stats collection and cumulative statistics (see PRs #49, #50, and #51). We can imagine complex decision trees happening at that stage for complex robots and various degraded modes.
 
