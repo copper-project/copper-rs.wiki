@@ -5,7 +5,45 @@ This release introduces substantial improvements to the Copper framework's monit
 ## Highlights
 - **New multisource and optional input API**: The Copper engine now supports multiple and optional inputs/outputs (see PR #44).
 
-This is a **breaking change**, we are giving a set of macros to help generating the correct input / output types see this example:
+This is a **breaking change**.
+
+Now you can link 2 tasks to one in the RON file like this:
+```RON
+
+    tasks: [
+        (
+            id: "balpos",
+            type: "cu_ads7883::ADS7883",
+        ),
+        (
+            id: "railpos",
+            type: "cu_rp_encoder::Encoder",
+        ),
+        (
+            id: "pidctrl",
+            type: "pidtask::PIDTask",
+            config: {
+               [...]
+            },
+        ),
+        (
+            id: "motor",
+            type: "cu_rp_sn754410::SN754410",
+            [...]
+        ),
+     ],
+    cnx: [
+        //                    vvvvvvvvvv   same dest!
+        (src: "balpos",   dst: "pidctrl",   msg: "cu_ads7883::ADSReadingPayload"),
+        (src: "railpos",  dst: "pidctrl",   msg: "cu_rp_encoder::EncoderPayload"),
+        (src: "pidctrl",  dst: "motor",   msg: "cu_rp_sn754410::MotorPayload"),
+    ],
+)
+
+```
+
+To help you manage the types that are generated, we are giving a set of macros to help you matching the correct input / output types:
+
 ```rust
 impl<'cl> CuTask<'cl> for PIDTask {
     // This tasks takes 2 inputs!
