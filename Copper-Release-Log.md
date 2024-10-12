@@ -1,4 +1,4 @@
-## Copper Release Notes - v0.3.1 - 2023-10-12
+# Copper Release Notes - v0.3.1 - 2023-10-12
 
 A Minor release with 2 new components and some fixes.
 
@@ -20,6 +20,8 @@ A Minor release with 2 new components and some fixes.
 - **Logging Fixes**:
   - Resolved an issue where `OnceLock` was not releasing the unified logger, preventing a clean shutdown of the logger.
   - Addressed an issue with a double close in the logger during shutdown.
+
+---
 
 # Release Notes - v0.3.0 - 2024-09-30
 
@@ -190,7 +192,7 @@ impl CuMonitor for ExampleMonitor {
 
 
 
-## Copper - v0.2.3 - 2024-09-11
+# Copper - v0.2.3 - 2024-09-11
 
 We are pleased to announce the release of Copper v0.2.3, which includes several new features, enhancements, and bug fixes. Below is a summary of the key changes in this release:
 
