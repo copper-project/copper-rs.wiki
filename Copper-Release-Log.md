@@ -1,4 +1,4 @@
-# Copper Release Notes - v0.3.1 - 2023-10-12
+# Release Notes - v0.3.1 - 2023-10-12
 
 A Minor release with 2 new components and some fixes.
 
