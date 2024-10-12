@@ -1,4 +1,27 @@
-# Release Notes - September 30, 2024
+## Copper Release Notes - v0.3.1
+
+A Minor release with 2 new components and some fixes.
+
+## New Components
+
+- New cu-pid task: this is the first algorithm we publish. It is from the balancebot, a generalized PID controller logic you can reuse in your projects, see the readme in the crate.
+
+- New cu-consolemon monitoring: this is a TUI for Copper showing the information exposed by the new monitoring interface released in 0.3.0.
+
+## API improvements
+
+- Added `Mul` to `CuDuration` for easy time offset computations.
+
+## Various
+- **Tree Reorganization**:
+  - Major reorganization of the repository structure for improved clarity and maintainability.
+
+## Bug Fixes
+- **Logging Fixes**:
+  - Resolved an issue where `OnceLock` was not releasing the unified logger, preventing a clean shutdown of the logger.
+  - Addressed an issue with a double close in the logger during shutdown.
+
+# Release Notes - v0.3.0 - 2024-09-30
 
 This alpha release introduces substantial improvements to the Copper framework's monitoring capabilities and API flexibility.
 
@@ -167,7 +190,7 @@ impl CuMonitor for ExampleMonitor {
 
 
 
-### Copper v0.2.3 Release Notes
+## Copper v0.2.3 Release Notes
 
 We are pleased to announce the release of Copper v0.2.3, which includes several new features, enhancements, and bug fixes. Below is a summary of the key changes in this release:
 
