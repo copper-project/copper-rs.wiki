@@ -1,4 +1,4 @@
-## Copper Release Notes - v0.3.1
+## Copper Release Notes - v0.3.1 - 2023-10-12
 
 A Minor release with 2 new components and some fixes.
 
@@ -190,7 +190,7 @@ impl CuMonitor for ExampleMonitor {
 
 
 
-## Copper v0.2.3 Release Notes
+## Copper - v0.2.3 - 2024-09-11
 
 We are pleased to announce the release of Copper v0.2.3, which includes several new features, enhancements, and bug fixes. Below is a summary of the key changes in this release:
 
