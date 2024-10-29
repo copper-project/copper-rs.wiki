@@ -1,4 +1,4 @@
-# Release Notes - v0.4.0 - 2024-19-29
+# Release Notes - v0.4.0 - 2024-10-29
 
 #### New Features
 
