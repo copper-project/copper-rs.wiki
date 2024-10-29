@@ -3,7 +3,7 @@
 #### New Features
 
 - **Simulation API Support**: With sim-mode=true in the main Copper macro, Copper will generate for you all the callbacks at all the tasks states it is going through (Start, Preprocess, Process, etc...). Combined with the already mockable Clock it allows a very easy integration with a virtual environment.
-- **BalanceBot Simulation [#69](https://github.com/copper-project/copper-rs/pull/69):**  Built on that and leveraging Bevy and Avian3D for realistic motion dynamics, we made a little demo of our first physical 
+- **BalanceBot Simulation [#69](https://github.com/copper-project/copper-rs/pull/69):**  Built on that and leveraging Bevy and Avian3D for realistic motion dynamics, we made a little demo of our little real world demonstrator. The real world code and the sim code are 100% identical.
 - **Config Embedding [#78](https://github.com/copper-project/copper-rs/pull/78):** Embedded the default `copperconfig.ron` directly into the Copper executable, simplifying deployment for the main case (just one executable to copy and that's it!!). If the file is present, it will take precedence over the embedded version. We also do log the actual config used in the logs so you can come back to it in doubt.
 
 #### Enhancements
