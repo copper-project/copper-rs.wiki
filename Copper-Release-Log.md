@@ -1,4 +1,30 @@
-# Release Notes - v0.3.1 - 2023-10-12
+# Release Notes - v0.4.0 - 2024-19-29
+
+#### New Features
+
+- **Simulation API Support**: With sim-mode=true in the main Copper macro, Copper will generate for you all the callback at all the tasks states it is going through. Combined with the already mockable Clock it allows a very easy integration with a virtual environment.
+- **BalanceBot Simulation [#69](https://github.com/copper-project/copper-rs/pull/69):**  Built on that and leveraging Bevy and Avian3D for realistic motion dynamics, we made a little demo of our first physical 
+- **Config Embedding [#78](https://github.com/copper-project/copper-rs/pull/78):** Embedded the default `copperconfig.ron` directly into the Copper executable, simplifying deployment for the main case (just one executable to copy and that's it!!). If the file is present, it will take precedence over the embedded version. We also do log the actual config used in the logs so you can come back to it in doubt.
+
+#### Enhancements
+
+- **Cross-Platform Compatibility for Mocking [#75](https://github.com/copper-project/copper-rs/pull/75):** Enhanced feature flags to better support various platforms, particularly macOS, enabling testing with mocked hardware dependencies. The full repo now compile under CI/CD on MacOS and Linux (previously it we could only compile and test the Core)
+
+#### Bug Fixes
+
+- **Terminal Restoration [#73](https://github.com/copper-project/copper-rs/pull/73):** Fixed issues with terminal states not restoring properly upon exit, preventing corruption and enhancing the overall stability of simulator sessions.
+- **Print Output Cleanup [#80](https://github.com/copper-project/copper-rs/pull/80):** Streamlined console logging to minimize redundant or unnecessary print statements, making debugging output more manageable.
+- **Git LFS Migration [#76](https://github.com/copper-project/copper-rs/pull/76):** Moved heavy assets to a CDN to mitigate GitHub LFS limitations, reducing operational overhead and streamlining asset distribution.
+
+#### Infrastructure and CI/CD
+- **Asset CDN Integration [#35](https://github.com/copper-project/copper-rs/pull/35):** Transitioned assets to a content delivery network to avoid the super costly Github LFS.
+- **Improved Documentation [#82](https://github.com/copper-project/copper-rs/pull/82):** Expanded and refined documentation across modules, enhancing clarity for new users and developers.
+
+#### Internal Refactoring
+- **Logging Value Enhancements [#80](https://github.com/copper-project/copper-rs/pull/80):** Fine-tuned value logging to increase logging granularity and simplify troubleshooting in complex simulation states.
+- **Feature Flag Revamp [#75](https://github.com/copper-project/copper-rs/pull/75):** Restructured feature flags to better support debugging and cross-platform configurations, especially for macOS compatibility.
+
+# Release Notes - v0.3.1 - 2024-10-12
 
 A Minor release with 2 new components and some fixes.
 
