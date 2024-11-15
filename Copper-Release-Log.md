@@ -1,3 +1,23 @@
+# Release Notes - v0.4.1 - 2024-11-15
+
+### New Features
+
+- **Iceoryx2 Support [#87](https://github.com/copper-project/copper-rs/pull/87):** Introduced Iceoryx2 support. Iceoryx2 is the successor to Iceoryx in pure Rust. The Copper support included a source component to receive messages, a sink component to send messages.
+- **Hesai XT32 Support [#101](https://github.com/copper-project/copper-rs/pull/101):** Added the preliminary support for the Hesai XT32. If you have the actual HW handy, feel free to provide us the feedback!
+- **First standard Lidar Message Design [#99](https://github.com/copper-project/copper-rs/pull/99):** For now in SOA out or the lidar sensors it allows SIMD optimizations for the first operations that are usually a frame transform.
+
+### Enhancements
+
+- **Variable-Length SoAs [#100](https://github.com/copper-project/copper-rs/pull/100):** Improved `SoA` (Structure of Arrays) to support variable lengths on top of their fixed size in the Copper List.
+- **CI Improvements [#98](https://github.com/copper-project/copper-rs/pull/98):** Integrated clippy warnings into CI, thanks to @makeecat
+
+### Bug Fixes
+
+- **BalanceBot Simulation Reset [#86](https://github.com/copper-project/copper-rs/pull/86):** Improved the `reset_sim` functionality for the balance bot. Thanks to @makeecat
+- **Publishing Fixes [#103](https://github.com/copper-project/copper-rs/pull/103):** Resolved various publishing issues and added dry-run validations to avoid disruptions.
+
+---
+
 # Release Notes - v0.4.0 - 2024-10-29
 
 #### New Features
@@ -23,6 +43,8 @@
 #### Internal Refactoring
 - **Logging Value Enhancements [#80](https://github.com/copper-project/copper-rs/pull/80):** Fine-tuned value logging to increase logging granularity and simplify troubleshooting in complex simulation states.
 - **Feature Flag Revamp [#75](https://github.com/copper-project/copper-rs/pull/75):** Restructured feature flags to better support debugging and cross-platform configurations, especially for macOS compatibility.
+
+---
 
 # Release Notes - v0.3.1 - 2024-10-12
 
