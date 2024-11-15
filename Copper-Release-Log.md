@@ -9,11 +9,11 @@
 ### Enhancements
 
 - **Variable-Length SoAs [#100](https://github.com/copper-project/copper-rs/pull/100):** Improved `SoA` (Structure of Arrays) to support variable lengths on top of their fixed size in the Copper List.
-- **CI Improvements [#98](https://github.com/copper-project/copper-rs/pull/98):** Integrated clippy warnings into CI, thanks to @makeecat
+- **CI Improvements [#98](https://github.com/copper-project/copper-rs/pull/98):** Integrated clippy warnings into CI, thanks to [makeecat](https://github.com/makeecat)
 
 ### Bug Fixes
 
-- **BalanceBot Simulation Reset [#86](https://github.com/copper-project/copper-rs/pull/86):** Improved the `reset_sim` functionality for the balance bot. Thanks to @makeecat
+- **BalanceBot Simulation Reset [#86](https://github.com/copper-project/copper-rs/pull/86):** Improved the `reset_sim` functionality for the balance bot. Thanks to [makeecat](https://github.com/makeecat).
 - **Publishing Fixes [#103](https://github.com/copper-project/copper-rs/pull/103):** Resolved various publishing issues and added dry-run validations to avoid disruptions.
 
 ---
