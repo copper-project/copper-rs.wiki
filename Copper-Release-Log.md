@@ -6,7 +6,7 @@
 
 - **Aligner Task [#114](https://github.com/copper-project/copper-rs/pull/114):** Added an aligner task that synchronizes multiple inputs by aligning matching time windows, facilitating coordinated data processing. This is particularly useful for sensor fusion. 
 
-- ![Breaking Change](https://placehold.jp/10/ff0000/ffffff/100x25.png?text=Breaking+Change) **Lifecycle Trait Removal [#115](https://github.com/copper-project/copper-rs/pull/115):** Removed the lifecycle trait to simplify task implementation and decouple passed types, streamlining the codebase. To build a minimum task a user needed to implement one method from the CuTaskLifecycle trait (new) and at least the process method from they flavor of tasks. This was forcing the implementation of 2 mandatory traits which is not necessary or useful for the user. Now we moved all the lifecycle methods in the tasks trait to only have to implement 2 traits (the task and Freezable, the serialization of its state) 
+- ![Breaking Change](https://placehold.jp/12/ff0000/ffffff/120x30.png?text=Breaking+Change) **Lifecycle Trait Removal [#115](https://github.com/copper-project/copper-rs/pull/115):** Removed the lifecycle trait to simplify task implementation and decouple passed types, streamlining the codebase. To build a minimum task a user needed to implement one method from the CuTaskLifecycle trait (new) and at least the process method from they flavor of tasks. This was forcing the implementation of 2 mandatory traits which is not necessary or useful for the user. Now we moved all the lifecycle methods in the tasks trait to only have to implement 2 traits (the task and Freezable, the serialization of its state) 
 
 ### Enhancements
 
