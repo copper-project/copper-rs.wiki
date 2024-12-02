@@ -1,3 +1,37 @@
+# Release Notes - v0.5.0 - 2024-12-02
+
+### New Features
+
+- **Deterministic Log Replay**: Copper can now replay a log through your code in a deterministic fashion ie. if your tasks are deterministic, it will always output the same output from the same input! See the balancebot-resim for example. 
+
+- **Aligner Task [#114](https://github.com/copper-project/copper-rs/pull/114):** Added an aligner task that synchronizes multiple inputs by aligning matching time windows, facilitating coordinated data processing. This is particularly useful for sensor fusion. 
+
+- Breaking Change: **Lifecycle Trait Removal [#115](https://github.com/copper-project/copper-rs/pull/115):** Removed the lifecycle trait to simplify task implementation and decouple passed types, streamlining the codebase. To build a minimum task a user needed to implement one method from the CuTaskLifecycle trait (new) and at least the process method from they flavor of tasks. This was forcing the implementation of 2 mandatory traits which is not necessary or useful for the user. Now we moved all the lifecycle methods in the tasks trait to only have to implement 2 traits (the task and Freezable, the serialization of its state) 
+
+### Enhancements
+
+- **Named Output Mapping on CopperLists [#121](https://github.com/copper-project/copper-rs/pull/121):** Implemented mapping of Copperlist indices to named outputs from tasks, allowing users to access task outputs symbolically without relying on execution order.
+
+- **CuTimeRange Introduction [#106](https://github.com/copper-project/copper-rs/pull/106):** Introduced `CuTimeRange` to represent messages containing multiple Time of Validity (TOV) instances, such as sequences of images or IMU measurements.
+
+- **Windows Compatibility [#110](https://github.com/copper-project/copper-rs/pull/110):** Enhanced compatibility by adding a mock for `cu_ads7883`, enabling compilation on Windows platforms.
+
+- **Dependency Updates [#104](https://github.com/copper-project/copper-rs/pull/104):** Performed a general dependency bump post-release to incorporate the latest improvements and fixes.
+
+### Bug Fixes
+
+- **BalanceBot Simulation Stability [#118](https://github.com/copper-project/copper-rs/pull/118):** Resolved a core dump issue on exit for `balancebot-sim` by enforcing specific graphics backends, ensuring clean termination.
+
+- **CuCompactStr Serialization [#119](https://github.com/copper-project/copper-rs/pull/119):** Fixed serialization and deserialization issues with `CuCompactStr` to ensure correct data handling.
+
+- **Project Generation Fix [#120](https://github.com/copper-project/copper-rs/pull/120):** Addressed issues in project generation by adding `crate::` for `cumsgs` generation, ensuring correct module resolution.
+
+- **Unused Code Cleanup [#121](https://github.com/copper-project/copper-rs/pull/121):** Removed unused imports and methods to maintain code cleanliness and reduce potential maintenance overhead.
+
+- **Test Stability [#107](https://github.com/copper-project/copper-rs/pull/107):** Ignored hardware-dependent tests and added `test --workspace` to CI/CD to enhance test reliability across different environments.
+
+---
+
 # Release Notes - v0.4.1 - 2024-11-15
 
 ### New Features
