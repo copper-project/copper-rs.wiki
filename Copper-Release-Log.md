@@ -16,9 +16,11 @@
 
 - **BalanceBot Simulation Issues [#137](https://github.com/copper-project/copper-rs/pull/137):** Resolved a waste of resources on `balancebot-sim` (the bevy entities were created over and over). Thanks to @Nashenas88 for spotting the issure and the initial fix.
 
-- **Pointcloud payload and Hesai structs visibility fix [#132](https://github.com/copper-project/copper-rs/pull/132)[#133](https://github.com/copper-project/copper-rs/pull/133):** Snafu as they were published with no client crates.
+- **Pointcloud payload and Hesai structs visibility fix [#132](https://github.com/copper-project/copper-rs/pull/132) & [#133](https://github.com/copper-project/copper-rs/pull/133):** Snafu as they were published with no client crates.
 
 - **Multiple gammar fixes [#125](https://github.com/copper-project/copper-rs/pull/125):** Thanks to @AnyTimeTraveler for all the corrected Frenglish.
+
+---
 
 # Release Notes - v0.5.0 - 2024-12-02
 
