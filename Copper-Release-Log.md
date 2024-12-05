@@ -1,3 +1,25 @@
+# Release Notes - v0.5.1 - 2024-12-05
+
+### New Features
+
+- **Microsoft Windows Compatibility is finally complete [#129](https://github.com/copper-project/copper-rs/pull/129):** So many thanks to @Lishen_ for the unwaivering bruteforce port.
+
+- **Rerun visualization for pointclouds [#131](https://github.com/copper-project/copper-rs/pull/131):** Added an example to start and feed rerun visualization with our standard pointcloud
+
+### Enhancements
+
+- **BalanceBot Simulation perf overlay [#137](https://github.com/copper-project/copper-rs/pull/137):** Now you can activate the `perf-ui` feature to see if the bevy side of the simulation is working well in a diag overlay.
+
+- **Iterators For SOAs (Struct of arrays) [#134](https://github.com/copper-project/copper-rs/pull/134):** SOAs can generate an iterator for a quick SOA to AOS transform and natural API.
+
+### Bug Fixes
+
+- **BalanceBot Simulation Issues [#137](https://github.com/copper-project/copper-rs/pull/137):** Resolved a waste of resources on `balancebot-sim` (the bevy entities were created over and over). Thanks to @Nashenas88 for spotting the issure and the initial fix.
+
+- **Pointcloud payload and Hesai structs visibility fix [#132](https://github.com/copper-project/copper-rs/pull/132)[#133](https://github.com/copper-project/copper-rs/pull/133):** Snafu as they were published with no client crates.
+
+- **Multiple gammar fixes [#125](https://github.com/copper-project/copper-rs/pull/125):** Thanks to @AnyTimeTraveler for all the corrected Frenglish.
+
 # Release Notes - v0.5.0 - 2024-12-02
 
 ### New Features
