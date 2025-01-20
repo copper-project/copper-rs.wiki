@@ -45,7 +45,9 @@ Thanks to [@luc-k1](https://github.com/luc-k1) from Konboi One.
 - **Pcap replay support**: for drivers reading data from the network, it is very common to build a test set from network capture. This is a little tool that help driver developer to inject those capture and build a small test data set to validate their driver.
 
 - **Quicksort on PointCloud SOA ts**: Sorting by time of validity allows the points to get merged more efficiently.
+
 ![lidar_fusion](https://github.com/user-attachments/assets/db56904c-bfd0-48c3-aeff-98ef80a357de)
+
 2 lidar sources getting merged.
 
 ### Enhancements
@@ -89,8 +91,6 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 - **X11 support for Bevy on Linux**: Apparently some people have not migrated to Wayland yet :P. Thanks [@Paulotten](https://github.com/paulotten)
 
 - Missing ./logs would make cu-balancebot-sim crash: thanks [@vsenn](https://github.com/vsenn) for reporting this.
-
-
 
 # Release Notes - v0.5.1 - 2024-12-05
 
