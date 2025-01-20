@@ -1,3 +1,42 @@
+# Release Notes - v0.6.0 - 2024-01-20
+
+### New Features
+
+- **0-Copy Heterogeneous Memory Pools**: Said wut?
+
+Before this release anything the tasks would touch (as input or output) would have been needed to be copied in the CopperList ie. the backing structure that makes Copper so fast and low latency with no synchronization etc.
+Building a complex robot is the art of having not only low latency like this but also large throughput: this is the large throughput side of Copper for modern computer architectures!
+
+You can create large memory buffers pools either in main host memory or on a "device" for example a GPU (this is what heterogeneous memory means) and Copper will give you memory handles that you can use to:
+   - pass the memory to another task
+   - pass the memory to the accelerator that can use it (for example CUDA kernels see below)
+   - pass the memory to a DMA backed driver (see the new V4L driver below)
+
+For you developer, it means that you can safely stream multi-megabytes structures (Images, Matrices, PointClouds etc..) at no cost and you also buffer them in tasks if you need to keep them for a few cycle more (for temporal alignment for example).
+
+- **Pcap replay support**: for drivers reading data from the network, it is very common to build a test set from network capture. This is a little tool that help driver developer to inject those capture and build a small test data set to validate their driver.
+
+
+### Enhancements
+
+- **Prelude**: we drastically simplified the imports for Copper, now you just need to do:
+```rust
+use cu29::prelude::*;
+```
+And you are good to go for starting Copper, creating tasks, etc...
+
+- **More flexible project generation**: The template will ask you which version of Copper you want to generate your project for.
+![image](https://github.com/user-attachments/assets/3c4ec457-b8c2-4baa-85d4-7476af7828d1)
+
+- **Full dependency update**: Enjoy the latest Bevy, the latest Rerun, the latest everything thanks to [@makeecat](https://github.com/makeecat). This includes the new picker that has been integrated to Bevy.
+
+- **Logger Parameters Consistency**: We now check if the various parameters of the unified logger makes sense ie. section not larger than slabs etc.. that avoids a lot of user confusion.
+
+
+### Bug Fixes
+
+- **X11 support for Bevy on Linux**: Apparently some people have not migrated to Wayland yet :P. Thanks [@Paulotten](https://github.com/paulotten)
+
 # Release Notes - v0.5.1 - 2024-12-05
 
 ### New Features
