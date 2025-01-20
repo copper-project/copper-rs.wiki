@@ -21,6 +21,7 @@ The component is named `cu_v4l` here are an example of parameters to can set in 
 https://github.com/user-attachments/assets/0858026d-bf92-418f-9525-3df5d5de9b70
 
 - **Computer Vision: Kornia API support**: Kornia is an awesome Computer Vision set of algorithms. The 2 projects cooperated to we can map Copper images to Kornia and Kornia can accept them with 0 copy! Check out the [Kornia-rs project](https://github.com/kornia/kornia-rs). Big thanks to the creator of this project [Edgar Riba](https://www.linkedin.com/in/edgarriba/overlay/about-this-profile/) for his support!
+![image](https://github.com/user-attachments/assets/d0acfcca-71c3-44a3-8309-e8493f7c7872)
 
 - **0-Copy Heterogeneous Memory Pools**: Said wut?
 
@@ -40,9 +41,12 @@ For you developer, it means that you can safely stream multi-megabytes structure
 Thanks to [@luc-k1](https://github.com/luc-k1) from Konboi One.
 
 - **New Debug log pane in cu-consolemon**: Before that you had to choose between the cool TUI and the text log (that was hidden behind) but thanks to [@AS1100K](https://github.com/AS1100K) effort we now have a tab that can capture your debug logs! (it is only enabled if you want them as they are expensive to build and if the app is build in debug mode).
+
 ![image](https://github.com/user-attachments/assets/e0ff964e-93b8-45fe-b556-8977d9271426)
 
 - **Pcap replay support**: for drivers reading data from the network, it is very common to build a test set from network capture. This is a little tool that help driver developer to inject those capture and build a small test data set to validate their driver.
+
+![image](https://github.com/user-attachments/assets/c3ee57b4-0be9-4e70-b843-d110e8e670f0)
 
 - **Quicksort on PointCloud SOA ts**: Sorting by time of validity allows the points to get merged more efficiently.
 
