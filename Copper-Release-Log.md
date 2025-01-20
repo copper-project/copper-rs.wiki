@@ -5,6 +5,17 @@
 - **Images support**: We added the API to make a pool instance and bind is as a [u8] for an image buffer, see below about Memory Pools.
 
 - **Video For Linux 2 support**: We built a V4L2 source so you can read images directly from you video system on Linux.
+The component is named `cu_v4l` here are an example of parameters to can set in your RON file:
+```RON
+   config: {
+      "device": 0,       // The /dev/video0 device
+      "width": 3840,     // Width asked
+      "height": 2160,    // Height asked
+      "fps": 30,         // image rate
+      "fourcc": "NV12",  // buffer format
+      "buffers": 4,      // how many buffers you want to allocate
+      "timeout_ms": 500, // time before giving up on trying to get a frame
+```
 
 https://github.com/user-attachments/assets/0858026d-bf92-418f-9525-3df5d5de9b70
 
