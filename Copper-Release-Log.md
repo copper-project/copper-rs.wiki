@@ -2,6 +2,12 @@
 
 ### New Features
 
+- **Images support**: We added the API to make a pool instance and bind is as a [u8] for an image buffer, see below about Memory Pools.
+
+- **Video For Linux 2 support**: We built a V4L2 source so you can read images directly from you video system on Linux.
+
+- **Computer Vision: Kornia API support**: Kornia is an awesome Computer Vision set of algorithms. The 2 projects cooperated to we can map Copper images to Kornia and Kornia can accept them with 0 copy! Check out the [Kornia-rs project](https://github.com/kornia/kornia-rs)
+
 - **0-Copy Heterogeneous Memory Pools**: Said wut?
 
 Before this release anything the tasks would touch (as input or output) would have been needed to be copied in the CopperList ie. the backing structure that makes Copper so fast and low latency with no synchronization etc.
@@ -14,11 +20,10 @@ You can create large memory buffers pools either in main host memory or on a "de
 
 For you developer, it means that you can safely stream multi-megabytes structures (Images, Matrices, PointClouds etc..) at no cost and you also buffer them in tasks if you need to keep them for a few cycle more (for temporal alignment for example).
 
-- **Images can be created from pools**: We added the API to make a pool instance and bind is as a [u8] for an image buffer.
+- **New Basic Livox Lidar Driver**: 
+![image](https://github.com/user-attachments/assets/65e26510-ed78-4fc1-812b-731bab17e98c)
 
-- **Video For Linux 2 support**: We built a V4L2 source so you can read images directly from you video system on Linux.
-
-- **Computer Vision: Kornia API support**: Kornia is an awesome Computer Vision set of algorithms. The 2 projects cooperated to we can map Copper images to Kornia and Kornia can accept them with 0 copy! Check out the [Kornia-rs project](https://github.com/kornia/kornia-rs)
+Thanks to [@luc-k1](https://github.com/luc-k1) from Konboi One.
 
 - **Pcap replay support**: for drivers reading data from the network, it is very common to build a test set from network capture. This is a little tool that help driver developer to inject those capture and build a small test data set to validate their driver.
 
@@ -45,6 +50,8 @@ And you are good to go for starting Copper, creating tasks, etc...
         .expect("Failed to create application.");
 ```
 Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
+
+- **Log disable**: Now you can disable task logging completely (if you know you won't need the data). Thanks to [@AS1100K](https://github.com/AS1100K)!
 
 - **Full dependency update**: Enjoy the latest Bevy, the latest Rerun, the latest everything thanks to [@makeecat](https://github.com/makeecat). This includes the new picker that has been integrated to Bevy.
 
