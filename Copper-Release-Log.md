@@ -15,6 +15,7 @@ The component is named `cu_v4l` here are an example of parameters to can set in 
       "fourcc": "NV12",  // buffer format
       "buffers": 4,      // how many buffers you want to allocate
       "timeout_ms": 500, // time before giving up on trying to get a frame
+  }
 ```
 
 https://github.com/user-attachments/assets/0858026d-bf92-418f-9525-3df5d5de9b70
