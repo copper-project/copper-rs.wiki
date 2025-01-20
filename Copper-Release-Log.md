@@ -6,7 +6,7 @@
 
 - **Video For Linux 2 support**: We built a V4L2 source so you can read images directly from you video system on Linux.
 
-- **Computer Vision: Kornia API support**: Kornia is an awesome Computer Vision set of algorithms. The 2 projects cooperated to we can map Copper images to Kornia and Kornia can accept them with 0 copy! Check out the [Kornia-rs project](https://github.com/kornia/kornia-rs)
+- **Computer Vision: Kornia API support**: Kornia is an awesome Computer Vision set of algorithms. The 2 projects cooperated to we can map Copper images to Kornia and Kornia can accept them with 0 copy! Check out the [Kornia-rs project](https://github.com/kornia/kornia-rs). Big thanks to the creator of this project [Edgar Riba](https://www.linkedin.com/in/edgarriba/overlay/about-this-profile/) for his support!
 
 - **0-Copy Heterogeneous Memory Pools**: Said wut?
 
@@ -20,14 +20,18 @@ You can create large memory buffers pools either in main host memory or on a "de
 
 For you developer, it means that you can safely stream multi-megabytes structures (Images, Matrices, PointClouds etc..) at no cost and you also buffer them in tasks if you need to keep them for a few cycle more (for temporal alignment for example).
 
-- **New Basic Livox Lidar Driver**: 
+- **New Basic Livox Lidar Tele15 Driver**: 
 ![image](https://github.com/user-attachments/assets/65e26510-ed78-4fc1-812b-731bab17e98c)
 
 Thanks to [@luc-k1](https://github.com/luc-k1) from Konboi One.
 
+- **New Debug log pane in cu-consolemon**: Before that you had to choose between the cool TUI and the text log (that was hidden behind) but thanks to [@AS1100K](https://github.com/AS1100K) effort we now have a tab that can capture your debug logs! (it is only enabled if you want them as they are expensive to build and if the app is build in debug mode).
+![image](https://github.com/user-attachments/assets/e0ff964e-93b8-45fe-b556-8977d9271426)
+
 - **Pcap replay support**: for drivers reading data from the network, it is very common to build a test set from network capture. This is a little tool that help driver developer to inject those capture and build a small test data set to validate their driver.
 
 - **Quicksort on PointCloud SOA ts**: Sorting by time of validity allows the points to get merged more efficiently.
+
 
 ### Enhancements
 
@@ -53,6 +57,8 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 
 - **Log disable**: Now you can disable task logging completely (if you know you won't need the data). Thanks to [@AS1100K](https://github.com/AS1100K)!
 
+- **Better feedback on configuration snafu**: We improved the clarity of the messages given to the user with a line number if possible in case of misconfiguration... Thanks again to [@AS1100K](https://github.com/AS1100K)!
+
 - **Full dependency update**: Enjoy the latest Bevy, the latest Rerun, the latest everything thanks to [@makeecat](https://github.com/makeecat). This includes the new picker that has been integrated to Bevy.
 
 - **Logger Parameters Consistency**: We now check if the various parameters of the unified logger makes sense ie. section not larger than slabs etc.. that avoids a lot of user confusion.
@@ -60,6 +66,8 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 - Clippy escaped our CI/CD again but thanks to an heroic effort from [@makeecat](https://github.com/makeecat) we have a major improvement on our CI/CD to cross check all the platforms, features and configurations.
 
 - -= op on CuTime, it is useful to compute quickly time offsets.
+
+- **ScopedAllocCounter**: we improved their use by exposing a sane public API so you can check if you or one of your dependency is allocating in a given scope. Thanks to [Zac8668](https://github.com/Zac8668)
 
 ### Bug Fixes
 
