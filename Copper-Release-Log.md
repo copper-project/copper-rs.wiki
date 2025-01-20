@@ -14,8 +14,15 @@ You can create large memory buffers pools either in main host memory or on a "de
 
 For you developer, it means that you can safely stream multi-megabytes structures (Images, Matrices, PointClouds etc..) at no cost and you also buffer them in tasks if you need to keep them for a few cycle more (for temporal alignment for example).
 
+- **Images can be created from pools**: We added the API to make a pool instance and bind is as a [u8] for an image buffer.
+
+- **Video For Linux 2 support**: We built a V4L2 source so you can read images directly from you video system on Linux.
+
+- **Computer Vision: Kornia API support**: Kornia is an awesome Computer Vision set of algorithms. The 2 projects cooperated to we can map Copper images to Kornia and Kornia can accept them with 0 copy! Check out the [Kornia-rs project](https://github.com/kornia/kornia-rs)
+
 - **Pcap replay support**: for drivers reading data from the network, it is very common to build a test set from network capture. This is a little tool that help driver developer to inject those capture and build a small test data set to validate their driver.
 
+- **Quicksort on PointCloud SOA ts**: Sorting by time of validity allows the points to get merged more efficiently.
 
 ### Enhancements
 
@@ -28,14 +35,32 @@ And you are good to go for starting Copper, creating tasks, etc...
 - **More flexible project generation**: The template will ask you which version of Copper you want to generate your project for.
 ![image](https://github.com/user-attachments/assets/3c4ec457-b8c2-4baa-85d4-7476af7828d1)
 
+- **Log parameter in RON**: Added the section_size parameter in the RON file. It is useful to tune your logging throughput.
+
+- **Builder pattern for the Copper Application**: we made the CopperContext official and change the app init to be with a cool builder pattern like:
+```Rust
+  let mut application = CaterpillarApplicationBuilder::new()
+        .with_context(&copper_ctx)
+        .build()
+        .expect("Failed to create application.");
+```
+Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
+
 - **Full dependency update**: Enjoy the latest Bevy, the latest Rerun, the latest everything thanks to [@makeecat](https://github.com/makeecat). This includes the new picker that has been integrated to Bevy.
 
 - **Logger Parameters Consistency**: We now check if the various parameters of the unified logger makes sense ie. section not larger than slabs etc.. that avoids a lot of user confusion.
 
+- Clippy escaped our CI/CD again but thanks to an heroic effort from [@makeecat](https://github.com/makeecat) we have a major improvement on our CI/CD to cross check all the platforms, features and configurations.
+
+- -= op on CuTime, it is useful to compute quickly time offsets.
 
 ### Bug Fixes
 
 - **X11 support for Bevy on Linux**: Apparently some people have not migrated to Wayland yet :P. Thanks [@Paulotten](https://github.com/paulotten)
+
+- Missing ./logs would make cu-balancebot-sim crash: thanks [@vsenn](https://github.com/vsenn) for reporting this.
+
+
 
 # Release Notes - v0.5.1 - 2024-12-05
 
@@ -81,6 +106,10 @@ And you are good to go for starting Copper, creating tasks, etc...
 
 - **Dependency Updates [#104](https://github.com/copper-project/copper-rs/pull/104):** Performed a general dependency bump post-release to incorporate the latest improvements and fixes.
 
+- **Faster SOA ops**: adding len to the public API allows quicker preallocations.
+
+- **f32 shortcut for dimensions and reflectivity for Lidars**: simple from f32 makes it easier to not deal too much with the units.
+
 ### Bug Fixes
 
 - **BalanceBot Simulation Stability [#118](https://github.com/copper-project/copper-rs/pull/118):** Resolved a core dump issue on exit for `balancebot-sim` by enforcing specific graphics backends, ensuring clean termination.
@@ -92,6 +121,8 @@ And you are good to go for starting Copper, creating tasks, etc...
 - **Unused Code Cleanup [#121](https://github.com/copper-project/copper-rs/pull/121):** Removed unused imports and methods to maintain code cleanliness and reduce potential maintenance overhead.
 
 - **Test Stability [#107](https://github.com/copper-project/copper-rs/pull/107):** Ignored hardware-dependent tests and added `test --workspace` to CI/CD to enhance test reliability across different environments.
+
+
 
 ---
 
