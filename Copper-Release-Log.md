@@ -6,6 +6,8 @@
 
 - **Video For Linux 2 support**: We built a V4L2 source so you can read images directly from you video system on Linux.
 
+https://github.com/user-attachments/assets/0858026d-bf92-418f-9525-3df5d5de9b70
+
 - **Computer Vision: Kornia API support**: Kornia is an awesome Computer Vision set of algorithms. The 2 projects cooperated to we can map Copper images to Kornia and Kornia can accept them with 0 copy! Check out the [Kornia-rs project](https://github.com/kornia/kornia-rs). Big thanks to the creator of this project [Edgar Riba](https://www.linkedin.com/in/edgarriba/overlay/about-this-profile/) for his support!
 
 - **0-Copy Heterogeneous Memory Pools**: Said wut?
@@ -31,7 +33,8 @@ Thanks to [@luc-k1](https://github.com/luc-k1) from Konboi One.
 - **Pcap replay support**: for drivers reading data from the network, it is very common to build a test set from network capture. This is a little tool that help driver developer to inject those capture and build a small test data set to validate their driver.
 
 - **Quicksort on PointCloud SOA ts**: Sorting by time of validity allows the points to get merged more efficiently.
-
+![lidar_fusion](https://github.com/user-attachments/assets/db56904c-bfd0-48c3-aeff-98ef80a357de)
+2 lidar sources getting merged.
 
 ### Enhancements
 
