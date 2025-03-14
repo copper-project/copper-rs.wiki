@@ -73,12 +73,12 @@ They can be transformed back and forth with `into()` from [Faer](https://github.
 ## Quality of life improvements
 - The `Cu29` crate has a new global **debug_macro** feature to be able to see any generation (runtime, structured logging, SOAs etc...) [#247]
 - **PyO3** (the python bindings for log reading) is now an optional feature [#240] Thanks Mike Kaliman!
-- The Input order in the tuples of tasks receiving messages from more than one taask is now determined by their order of connection [#251] Thanks [hscoelho](https://github.com/hscoelho)!
+- The Input order in the tuples of tasks receiving messages from more than one taask is now determined by their order of connection [#251] Thanks [@hscoelho](https://github.com/hscoelho)!
 - Better feedback when a task sends an error to the runtime. Ie. now it actually triggers a debug! with the error description instead of just giving you the result of the monitoring behavior.
-- CuTime now support Copy which makes clock forwarding more immediate.
-- **Bevy perf-ui** is back (overlay for bevy) and can be used in your simulations (see cu-balancebot) [#263] Thanks [Aditya Kumar](https://github.com/AS1100K)!
+- **CuTime** now support Copy which makes clock forwarding more immediate.
+- **Bevy perf-ui** is back (overlay for bevy) and can be used in your simulations (see cu-balancebot) [#263] Thanks [@AS1100K](https://github.com/AS1100K)!
 
-
+And finally special thanks to [@makeecat](https://github.com/makeecat) for the ongoing help on the CI/CD that starts to be a complicated piece of machinery at this point.
 
 # Release Notes - v0.6.0 - 2024-01-20
 
