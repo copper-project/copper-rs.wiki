@@ -28,10 +28,32 @@ This for example a source that will get the camera from your robot, stream it to
 
 ```
 
-* Dynamic Threshold. A quick 0 copy implementation using an integral image. [#244]
-* Added 2 new robotics standard messages: Transform3D and Pose [#245]
-* Added MSP (MultiWii Serial Protocol) support. This is a commnunication protocol used on drones with INAV, cleanflight, betafligh [#248]
-* April Tag support. It can give you the relative pose of tags from images. [#246]
+- **Dynamic Threshold**. A quick 0 copy implementation using an integral image. [#244]
+
+![image](https://github.com/user-attachments/assets/5e9f9b57-b6e3-4ce1-9702-295b68ddc20b)
+
+- **April Tag support**. It can give you the relative pose of tags from images. [#246]
+
+```RON
+        (
+             id: "pos",
+             type: "cu_apriltag::AprilTags",
+             config: {
+                 "tag_family": "tag16h5",
+                 "tag_size": 0.14,
+                 "fx": 1513.93,
+                 "fy": 1513.93,
+                 "cx": 946.84,
+                 "cy": 557.819,
+             },
+        ),
+```
+
+- Added MSP (MultiWii Serial Protocol) support. This is a commnunication protocol used on drones with INAV, cleanflight, betafligh [#248]
+![image](https://github.com/user-attachments/assets/ee463d41-f898-49a8-b190-f6963f798573)
+
+
+- Added 2 new robotics standard messages: Transform3D and Pose [#245]
 
 ## Quality of life improvements
 * Cu29 has a new global debug_macro feature to be able to see any generation (runtime, structured logging, SOAs etc...) [#247]
