@@ -1,3 +1,48 @@
+# Release Notes - v0.7.0 - 2024-03-14
+
+## High level
+
+This release added a set of feature useful to develop autonomy algorithms on Drone (MSP).
+We also have a solid set of quality of life improvements derived from real usage.
+
+### Notable regressoin
+* bincode after 4 years stuck at the 2.0.0-rc3 decided to release the 2.0.0 and it broke the API. This release updates all our API calls. The good news is that decoding in memory pools are now supported, it will be useful.
+
+### New Features
+
+- **gstreamer support**
+
+You can define arbitraty gstreamer pipeline and hook it as an appsink to Copper are a SrcTask [#239]
+
+This for example a source that will get the camera from your robot, stream it to a host on your network for live display but also convert it to GRAY8 and inject it to the Copper task graph.
+
+```RON
+        (
+            id: "video",
+            type: "cu_gstreamer::CuDefaultGStreamer",
+            config: {
+                "pipeline": "v4l2src device=/dev/video9 ! image/jpeg,width=1920,height=1080 ! tee name=t t. ! queue ! jpegdec ! videoconvert ! appsink name=copper t. ! queue ! jpegparse ! rtpjpegpay ! udpsink host=192.168.1.73 port=5000",
+                "caps": "video/x-raw, format=GRAY8, width=1920, height=1080",
+            },
+        ),
+
+```
+
+* Dynamic Threshold. A quick 0 copy implementation using an integral image. [#244]
+* Added 2 new robotics standard messages: Transform3D and Pose [#245]
+* Added MSP (MultiWii Serial Protocol) support. This is a commnunication protocol used on drones with INAV, cleanflight, betafligh [#248]
+* April Tag support. It can give you the relative pose of tags from images. [#246]
+
+## Quality of life improvements
+* Cu29 has a new global debug_macro feature to be able to see any generation (runtime, structured logging, SOAs etc...) [#247]
+* PyO3 (the python bindings for log reading) is now an optional feature [#240] Thanks Mike Kaliman!
+* The Input order in the tuples of tasks receiving messages from more than one taask is now determined by their order of connection [#251] Thanks hscoelho!
+* Better feedback when a task sends an error to the runtime. Ie. now it actually triggers a debug! with the error description instead of just giving you the result of the monitoring behavior.
+* CuTime now support Copy which makes clock forwarding more immediate.
+* perf-ui is back (overlay for bevy) and can be used in your simulations (see cu-balancebot) [#263] Thanks Aditya Kumar!
+
+
+
 # Release Notes - v0.6.0 - 2024-01-20
 
 ### New Features
