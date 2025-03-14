@@ -5,8 +5,8 @@
 This release added a set of feature useful to develop autonomy algorithms on Drone (MSP).
 We also have a solid set of quality of life improvements derived from real usage.
 
-### Notable regressoin
-* bincode after 4 years stuck at the 2.0.0-rc3 decided to release the 2.0.0 and it broke the API. This release updates all our API calls. The good news is that decoding in memory pools are now supported, it will be useful.
+### Notable regression
+- **bincode** after 4 years stuck at the 2.0.0-rc3 decided to release the 2.0.0 and it broke the API. This release updates all our API calls. The good news is that decoding in memory pools are now supported, it will be useful.
 
 ### New Features
 
@@ -49,11 +49,26 @@ This for example a source that will get the camera from your robot, stream it to
         ),
 ```
 
-- Added MSP (MultiWii Serial Protocol) support. This is a commnunication protocol used on drones with INAV, cleanflight, betafligh [#248]
+- **MSP (MultiWii Serial Protocol)**
+
+This is a communication protocol used on drones with INAV, cleanflight, betafligh [#248]
 ![image](https://github.com/user-attachments/assets/ee463d41-f898-49a8-b190-f6963f798573)
 
 
-- Added 2 new robotics standard messages: Transform3D and Pose [#245]
+- Added 2 new robotics standard messages: **Transform3D and Pose** [#245]
+
+They can be transformed back and forth with `into()` from [Faer](https://github.com/sarah-ek/faer) and [Nalgebra](https://github.com/dimforge/nalgebra) so you can integrate that to your robotics algorithms smoothly.
+
+```Rust
+       let pose = Transform3D {
+            mat: [
+                [1.0, 2.0, 3.0, 4.0],
+                [5.0, 6.0, 7.0, 8.0],
+                [9.0, 10.0, 11.0, 12.0],
+                [13.0, 14.0, 15.0, 16.0],
+            ],
+        };
+```
 
 ## Quality of life improvements
 * Cu29 has a new global debug_macro feature to be able to see any generation (runtime, structured logging, SOAs etc...) [#247]
