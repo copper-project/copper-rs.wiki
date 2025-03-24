@@ -80,7 +80,7 @@ They can be transformed back and forth with `into()` from [Faer](https://github.
 
 And finally special thanks to [@makeecat](https://github.com/makeecat) for the ongoing help on the CI/CD that starts to be a complicated piece of machinery at this point.
 
-# Release Notes - v0.6.0 - 2024-01-20
+# Release Notes - v0.6.0 - 2025-01-20
 
 ### New Features
 
