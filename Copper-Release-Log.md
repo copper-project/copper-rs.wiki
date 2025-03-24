@@ -1,4 +1,4 @@
-# Release Notes - v0.7.0 - 2024-03-14
+# Release Notes - v0.7.0 - 2025-03-14
 
 ## High level
 
