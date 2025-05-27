@@ -1,3 +1,63 @@
+# Release Notes - v0.8.0 - 2025-05-26
+
+## High level
+
+This release has been focused on Zenoh and ROS2 interoperability, modular configuration for larger robots with a new support for the notion of "mission" (aka mode like autonomy mode, datacollect mode etc..)
+
+### New Features
+
+* **Copper to ROS2 Integration**: We now support streaming Copper data directly to ROS2 (rwm_zenoh). This includes a working example bridging Copper tasks to ROS2 nodes and a translation layer for Copper message representations.
+  See PR [#348](https://github.com/copper-project/copper-rs/pull/348).
+
+* **Zenoh Sink**: Added a `zenoh_sink` component to forward Copper messages to any other Zenoh participant with the serialization of your choice.
+  Thanks to [@kamibo](https://github.com/kamibo) ([#316](https://github.com/copper-project/copper-rs/pull/316)).
+
+* **Missions System**: You can now define and generate missions from RON, with automatic default fallback. Missions are properly serialized, structured, and support reuse through includes.
+  ([#337](https://github.com/copper-project/copper-rs/pull/337), [#294](https://github.com/copper-project/copper-rs/pull/294))
+
+- **Modular Configuration System**: Copper now supports reusable and parameterized config files. This feature introduces relative/absolute file includes, parameter substitution using `{{param}}` syntax, and well-defined merging rules. You can now split large config files into logical components and reuse templates with different parameters.  
+  Example templates are included under the `modular_config_example` directory.  
+  Thanks to [@makeecat](https://github.com/makeecat) ([#328](https://github.com/copper-project/copper-rs/pull/328))
+
+- **Memory Pool Monitoring UI**: Copper's monitoring console `cu-consolemon` now includes a dedicated page to visualize memory pool usage in real time. It displays total preallocated memory, in-use buffers, memory handles in flight, and the allocation rate. This provides better observability into buffer-heavy pipelines using CopperLists and memory pools.  
+  Thanks to [@makeecat](https://github.com/makeecat) for implementing this! ([#190](https://github.com/copper-project/copper-rs/issues/190))
+
+* **CuRateLimit Task**: A new `CuRateLimit` task lets you easily throttle any message flow without modifying the producing task.
+  See [#343](https://github.com/copper-project/copper-rs/pull/343).
+
+* **Copper Application Trait**: Introduced a trait to generalize Copper applications. Enables grouping and dynamic handling of mission-defined applications.
+  ([#345](https://github.com/copper-project/copper-rs/pull/345))
+
+
+### Enhancements
+
+- **Compile-time log-level macro**: Copper now supports compile-time log filtering for logs. This feature lets you fully disable logging macros at compile time by enabling only the relevant features in `Cargo.toml`. It introduces a `log-level` field in `CuLogEntry`, and updates serialization, formatting, and documentation accordingly. Example usage:
+
+```toml
+[dependencies]
+cu29 = { version = "0.7.0", features = ["log-level-debug"] }
+```
+
+* **CuGraph Separation**: Graph-related functionality has been extracted into its own module to reduce coupling between configuration and execution layers.
+  ([#334](https://github.com/copper-project/copper-rs/pull/334))
+
+* **Bevy 0.16 Support**: Copper is now compatible with Bevy 0.16, including updated patches for asset loading and avian3d.
+  Thanks to [@makeecat](https://github.com/makeecat) ([#303](https://github.com/copper-project/copper-rs/pull/303)).
+
+* **Support for iceoryx2 v0.6.1**: Iceoryx2 backend updated and patched accordingly.
+  ([#338](https://github.com/copper-project/copper-rs/pull/338))
+
+* **Dockerization of ros-caterpillar**: `ros-caterpillar` has been fully containerized to deal with OS dependency hell. It is now portable and future-proof.
+  ([#348](https://github.com/copper-project/copper-rs/pull/348))
+
+### Dependency Bumps
+
+* **`iceoryx2-bb-log`** bumped to 0.6.1 ([#340](https://github.com/copper-project/copper-rs/pull/340))
+* **`uom`** bumped to 0.37.0 ([#339](https://github.com/copper-project/copper-rs/pull/339))
+* **Other crates**: `cached-path`, `iyes_perf_ui`, `faer`, `ron`, `petgraph`, `nix`, etc. updated to support Bevy 0.16 and latest Rust editions.
+
+---
+
 # Release Notes - v0.7.0 - 2025-03-14
 
 ## High level
