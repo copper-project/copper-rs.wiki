@@ -28,10 +28,11 @@ This release has been focused on Zenoh and ROS2 interoperability, modular config
 * **Copper Application Trait**: Introduced a trait to generalize Copper applications. Enables grouping and dynamic handling of mission-defined applications.
   ([#345](https://github.com/copper-project/copper-rs/pull/345))
 
+* **Nix Setup**: Introduced Nix setup for Linux, supporting CUDA / non-CUDA environment. Thanks to [@makeecat](https://github.com/makeecat)! ([#332](https://github.com/copper-project/copper-rs/pull/332))
 
 ### Enhancements
 
-- **Compile-time log-level macro**: Copper now supports compile-time log filtering for logs. This feature lets you fully disable logging macros at compile time by enabling only the relevant features in `Cargo.toml`. It introduces a `log-level` field in `CuLogEntry`, and updates serialization, formatting, and documentation accordingly. Example usage:
+- **Compile-time log-level macro**: Copper now supports compile-time log filtering for logs. This feature lets you fully disable logging macros at compile time by enabling only the relevant features in `Cargo.toml`. It introduces a `log-level` field in `CuLogEntry`, and updates serialization, formatting, and documentation accordingly. Thanks to [@makeecat](https://github.com/makeecat)! ([#318](https://github.com/copper-project/copper-rs/pull/318)) Example usage:
 
 ```toml
 [dependencies]
@@ -49,6 +50,7 @@ cu29 = { version = "0.7.0", features = ["log-level-debug"] }
 
 * **Dockerization of ros-caterpillar**: `ros-caterpillar` has been fully containerized to deal with OS dependency hell. It is now portable and future-proof.
   ([#348](https://github.com/copper-project/copper-rs/pull/348))
+
 
 ### Dependency Bumps
 
