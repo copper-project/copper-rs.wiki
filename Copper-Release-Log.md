@@ -1,10 +1,124 @@
+# Release Notes - v0.9.0 - 2025-07-16
+
+## High Level
+
+We release a full transform library (ala tf2 for ROS), new keyframes in the logs and a log checker.
+
+## New Component: `cu_transform`
+
+The `cu_transform` crate provides real-time spatial and velocity transformations for Copper, with support for hierarchical frames, interpolation, and zero-allocation caching.
+
+### Features
+
+- Homogeneous matrix representation of 3D transforms  
+- Time-stamped pose updates and interpolated lookups  
+- Hierarchical transform tree with parent-child frames  
+- Velocity computation via transform differentiation  
+- Rigid-body velocity frame transformations  
+- High-performance caching for repeated transform/velocity queries  
+- Zero-allocation for real-time performance
+
+### Example: Pose Lookup
+
+```rust
+    use cu_transform::{StampedTransform, TransformTree, Transform3D};
+    use cu29::clock::CuDuration;
+
+    let mut tree = TransformTree::<f32>::new();
+    tree.add_transform(StampedTransform {
+        transform: Transform3D::default(),
+        stamp: CuDuration(1000),
+        parent_frame: "world".try_into()?,
+        child_frame: "robot".try_into()?,
+    })?;
+
+    let pose = tree.lookup_transform("world", "robot", CuDuration(1000))?;
+```
+
+### Example: Velocity Lookup
+
+```rust
+    use cu_transform::TransformTree;
+    use cu29::clock::CuDuration;
+
+    let velocity = tree.lookup_velocity("world", "robot", CuDuration(1500))?;
+    let linear = velocity.linear_velocity();
+    let angular = velocity.angular_velocity();
+```
+This component is ideal for real-time robotic applications needing fast, correct spatial and motion reasoning across dynamic coordinate frames.
+
+
+## Features
+
+- **Keyframes** (#369): Now Copper is able to record "keyframe" ie. the serialized state of all the tasks during runtime, sim or resim. This will allow nifty debugger features.
+- **cu-dorabench**: a new benchmark more geared toward bandwith more than just latency.
+- **logreader fsck**: we now have a cool tool to not only check for the consistency of a Copper log and giving you some explanation of any corruption, it gives out some cool statistics about the logs:
+- **force Serialize implementation on CuMsg**: This guarantees that the log reader can at least reexport the messages to all the SerDe backends.
+
+
+```bash
+pal ➜  cu_caterpillar (master) cargo run -r --bin cu-caterpillar-logreader logs/caterpillar.copper fsck                                             
+
+The log checked out OK.                                                                                                                             
+
+          === Statistics ===                                                                                                                          
+  Total time       -> 1.481 s                                                                                                                       
+  Total used size  -> 14,120,984 bytes                                                                                                              
+  Logging rate     -> 9.09 MiB/s (effective)                                                                                                        
+
+  # of CL          -> 20,303                                                                                                                        
+  CL rate          -> 13,708.96 Hz                                                                                                                  
+  CL total size    -> 10,384,994 bytes                                                                                                              
+
+  # of Keyframes   -> 3                                                                                                                             
+  KF rate          -> 2.03 Hz                                                                                                                       
+  KF total size    -> 28 bytes                                                                                                                      
+
+  # of SL entries  -> 162,433                                                                                                                       
+  SL total size    -> 3,735,962 bytes 
+
+```
+
+## Enhancements
+
+- **CuStampData**: a lot of robotics data needs to be timestamped and this is also true for the CuMsg between tasks. We have generalized this concept so you can use a contained with a time of validity and arbitrary metadata for your own internal use in your tasks and libraries.
+
+```rust
+// CuMsg is now defined as
+type CuMsg<P> = CuStampData<P, CuMsgMetadata>; 
+
+// And now TOV (the time of validity for this temporal data) is directly accessible in the main object instead of the metadata
+let mut m: CuMsg<u32> = CuMsg::new(12);
+m.tov = CuDuration(1000).into();
+
+// You can define temporal data types for yourself for example
+type MyTemporalData = CuStampData<f64, ()>;
+
+// And use them directly as a field in your tasks.
+```
+
+- **resim implemented for cu-caterpillar** (#364): added that to our venerable example to test out various logger features easily.
+- **cargo cubuild** (#365): helps you debug when a change causes a code compilation error in the generated code. Just use that instead of `build` and it will insert the generated code at the macros spot and compile it.
+
+## Bug fixes
+
+- Unified Logger Poisoned lock (#390): We had a cascading error when the main thread would panic and drop the logger.
+- Task DAG in the Monitoring UI is slow (#391): Thanks to Matthew Ashton-Knochel from working with tui-nodes folks to optimise the direct rendering mode of it.
+- Restored the original log debug behavior (#381): if nothing is specified -> debug builds enable log-debug, -> release buids enable log-info.  if anything is specified, it will repect the user's choice.
+- Unconditionally install ctrl-c handler (#375): instead of relying on user's code to handle that as it can cause easy log corruption.
+
+## Dependency updates
+
+- socket2 -> 0.6.0
+- cuda-toolkit -> 0.2.26
+
 # Release Notes - v0.8.0 - 2025-05-26
 
 ## High level
 
 This release has been focused on Zenoh and ROS2 interoperability, modular configuration for larger robots with a new support for the notion of "mission" (aka mode like autonomy mode, datacollect mode etc..)
 
-### New Features
+## New Features
 
 * **Copper to ROS2 Integration**: We now support streaming Copper data directly to ROS2 (rwm_zenoh). This includes a working example bridging Copper tasks to ROS2 nodes and a translation layer for Copper message representations.
   See PR [#348](https://github.com/copper-project/copper-rs/pull/348).
@@ -30,7 +144,7 @@ This release has been focused on Zenoh and ROS2 interoperability, modular config
 
 * **Nix Setup**: Introduced Nix setup for Linux, supporting CUDA / non-CUDA environment. Thanks to [@makeecat](https://github.com/makeecat)! ([#332](https://github.com/copper-project/copper-rs/pull/332))
 
-### Enhancements
+## Enhancements
 
 - **Compile-time log-level macro**: Copper now supports compile-time log filtering for logs. This feature lets you fully disable logging macros at compile time by enabling only the relevant features in `Cargo.toml`. It introduces a `log-level` field in `CuLogEntry`, and updates serialization, formatting, and documentation accordingly. Thanks to [@makeecat](https://github.com/makeecat)! ([#318](https://github.com/copper-project/copper-rs/pull/318)) Example usage:
 
@@ -52,7 +166,7 @@ cu29 = { version = "0.7.0", features = ["log-level-debug"] }
   ([#348](https://github.com/copper-project/copper-rs/pull/348))
 
 
-### Dependency Bumps
+## Dependency Bumps
 
 * **`iceoryx2-bb-log`** bumped to 0.6.1 ([#340](https://github.com/copper-project/copper-rs/pull/340))
 * **`uom`** bumped to 0.37.0 ([#339](https://github.com/copper-project/copper-rs/pull/339))
@@ -67,10 +181,10 @@ cu29 = { version = "0.7.0", features = ["log-level-debug"] }
 This release added a set of feature useful to develop autonomy algorithms on Drone (MSP).
 We also have a solid set of quality of life improvements derived from real usage.
 
-### Notable regression
+## Notable regression
 - **bincode** after 4 years stuck at the 2.0.0-rc3 decided to release the 2.0.0 and it broke the API. This release updates all our API calls. The good news is that decoding in memory pools are now supported, it will be useful.
 
-### New Features
+## New Features
 
 - **gstreamer support**
 
@@ -144,7 +258,7 @@ And finally special thanks to [@makeecat](https://github.com/makeecat) for the o
 
 # Release Notes - v0.6.0 - 2025-01-20
 
-### New Features
+## New Features
 
 - **Images support**: We added the API to make a pool instance and bind is as a [u8] for an image buffer, see below about Memory Pools.
 
@@ -198,7 +312,7 @@ Thanks to [@luc-k1](https://github.com/luc-k1) from Konboi One.
 
 2 lidar sources getting merged.
 
-### Enhancements
+## Enhancements
 
 - **Prelude**: we drastically simplified the imports for Copper, now you just need to do:
 ```rust
@@ -234,7 +348,7 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 
 - **ScopedAllocCounter**: we improved their use by exposing a sane public API so you can check if you or one of your dependency is allocating in a given scope. Thanks to [Zac8668](https://github.com/Zac8668)
 
-### Bug Fixes
+## Bug Fixes
 
 - **X11 support for Bevy on Linux**: Apparently some people have not migrated to Wayland yet :P. Thanks [@Paulotten](https://github.com/paulotten)
 
