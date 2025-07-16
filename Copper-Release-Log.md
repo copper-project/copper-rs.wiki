@@ -8,7 +8,7 @@ We release a full transform library (ala tf2 for ROS), new keyframes in the logs
 
 The `cu_transform` crate provides real-time spatial and velocity transformations for Copper, with support for hierarchical frames, interpolation, and zero-allocation caching.
 
-Huge thank you to Yang Zhou @makeecat for this feature!
+Huge thank you to [@makeecat](https://github.com/makeecat) for this feature!
 
 ### Features
 
