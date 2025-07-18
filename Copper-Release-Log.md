@@ -1,4 +1,4 @@
-# Release Notes - v0.9.0 - 2025-07-16
+# Release Notes - v0.9.0 - (pending release)
 
 ## High Level
 
