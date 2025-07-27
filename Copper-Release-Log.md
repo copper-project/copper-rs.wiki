@@ -4,6 +4,56 @@
 
 We release a full transform library (ala tf2 for ROS), new keyframes in the logs and a log checker.
 
+Finer lifetimes for the input and output of the Task API:
+
+
+Old API:
+```rust
+
+impl<'cl> CuSrcTask<'cl> for FlippingSource {
+    type Output = output_msg!('cl, RPGpioPayload);
+
+    fn process(&mut self, clock: &RobotClock, output: Self::Output) -> CuResult<()> {
+        self.state = !self.state;   // Flip our internal state and send the message in our output.
+        output.set_payload(RPGpioPayload {
+            on: self.state,
+            creation: Some(clock.now()).into(),
+            actuation: Some(clock.now()).into(),
+        });
+        Ok(())
+    }
+}
+
+```
+
+New API: 2 changes to port your tasks: 
+
+1. we moved from `<'cl>` on the struct to `<'m>` on the Input and Output
+2. references to types are now explicit in the parameters of the process method (& and &mut respectively for input and output)
+
+```rust
+
+impl CuSrcTask for FlippingSource {
+    type Output<'m> = output_msg!(RPGpioPayload);
+    #          ^^^^
+
+    fn process(&mut self, clock: &RobotClock, output: &mut Self::Output<'_>) -> CuResult<()> {
+        #                                             ^^^^             ^^^^
+        self.state = !self.state;   // Flip our internal state and send the message in our output.
+        output.set_payload(RPGpioPayload {
+            on: self.state,
+            creation: Some(clock.now()).into(),
+            actuation: Some(clock.now()).into(),
+        });
+        Ok(())
+    }
+}
+
+```
+
+This adds more flexibility needed for the backgrounded tasks and to be able to test repetitively in a unit test a process method.
+
+
 ## New Component: `cu_transform`
 
 The `cu_transform` crate provides real-time spatial and velocity transformations for Copper, with support for hierarchical frames, interpolation, and zero-allocation caching.
