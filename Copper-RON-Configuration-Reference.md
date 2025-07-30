@@ -45,12 +45,11 @@ Connections are declared under `cnx` as tuples describing edges between tasks:
 - `dst` – id of the destination task.
 - `msg` – Rust type of the message carried.
 - `missions` *(optional)* – restrict the connection to specific missions.
-- `store` *(optional)* – when true, messages on this edge are stored in the log.
 
 Example:
 
 ```ron
-(src: "task0", dst: "task1", msg: "i32", store: true)
+(src: "task0", dst: "task1", msg: "i32")
 ```
 
 ## Monitoring
