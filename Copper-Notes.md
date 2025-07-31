@@ -1,4 +1,4 @@
-# Release Notes - v0.9.0 - (pending release)
+# v0.9.0 - (pending release)
 
 ## High Level
 
@@ -164,7 +164,7 @@ type MyTemporalData = CuStampData<f64, ()>;
 - socket2 -> 0.6.0
 - cuda-toolkit -> 0.2.26
 
-# Release Notes - v0.8.0 - 2025-05-26
+# v0.8.0 - 2025-05-26
 
 ## High level
 
@@ -226,7 +226,7 @@ cu29 = { version = "0.7.0", features = ["log-level-debug"] }
 
 ---
 
-# Release Notes - v0.7.0 - 2025-03-14
+# v0.7.0 - 2025-03-14
 
 ## High level
 
@@ -308,7 +308,7 @@ They can be transformed back and forth with `into()` from [Faer](https://github.
 
 And finally special thanks to [@makeecat](https://github.com/makeecat) for the ongoing help on the CI/CD that starts to be a complicated piece of machinery at this point.
 
-# Release Notes - v0.6.0 - 2025-01-20
+# v0.6.0 - 2025-01-20
 
 ## New Features
 
@@ -406,7 +406,7 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 
 - Missing ./logs would make cu-balancebot-sim crash: thanks [@vsenn](https://github.com/vsenn) for reporting this.
 
-# Release Notes - v0.5.1 - 2024-12-05
+# v0.5.1 - 2024-12-05
 
 ### New Features
 
@@ -430,7 +430,7 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 
 ---
 
-# Release Notes - v0.5.0 - 2024-12-02
+# v0.5.0 - 2024-12-02
 
 ### New Features
 
@@ -470,7 +470,7 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 
 ---
 
-# Release Notes - v0.4.1 - 2024-11-15
+# v0.4.1 - 2024-11-15
 
 ### New Features
 
@@ -490,7 +490,7 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 
 ---
 
-# Release Notes - v0.4.0 - 2024-10-29
+# v0.4.0 - 2024-10-29
 
 #### New Features
 
@@ -518,7 +518,7 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 
 ---
 
-# Release Notes - v0.3.1 - 2024-10-12
+# v0.3.1 - 2024-10-12
 
 A Minor release with 2 new components and some fixes.
 
@@ -543,7 +543,7 @@ A Minor release with 2 new components and some fixes.
 
 ---
 
-# Release Notes - v0.3.0 - 2024-09-30
+# v0.3.0 - 2024-09-30
 
 This alpha release introduces substantial improvements to the Copper framework's monitoring capabilities and API flexibility.
 
