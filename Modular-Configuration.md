@@ -1,5 +1,3 @@
-# Modular Configuration
-
 Copper's configuration system supports modular composition through file includes and parameter substitution. This document explains how to use these features to create reusable and maintainable configuration files.
 
 ## Table of Contents
