@@ -1,5 +1,3 @@
-## Copper: Deployment considerations
-
 ### Here is a quick illustration of how to build and deploy a Copper application.
 
 ![Copper Deployment illustration](imgs/deployment.svg)
