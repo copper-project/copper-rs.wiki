@@ -2,7 +2,7 @@
 
 ### Here is a quick illustration of a task lifecycle
 
-![Copper Task Lifecycle](imgs/missions.svg)
+![Copper Task Lifecycle](imgs/lifecycle.svg)
 
 The framework is designed to give as many chances as possible for the tasks to do its heavy lifting out of the critical path.
 
