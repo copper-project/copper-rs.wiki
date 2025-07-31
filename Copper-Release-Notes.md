@@ -152,12 +152,15 @@ type MyTemporalData = CuStampData<f64, ()>;
 - **resim implemented for cu-caterpillar** (#364): added that to our venerable example to test out various logger features easily.
 - **cargo cubuild** (#365): helps you debug when a change causes a code compilation error in the generated code. Just use that instead of `build` and it will insert the generated code at the macros spot and compile it.
 
+- Added a runtime rate target configuration (#410): Copper can be **too** fast, especially with the introduction of background tasks. We added a way to rate limit the CopperList creation, exactly like a frame rate limiter would work in games because probably your robot doesn't need 500KHz refresh rates normal use cases.
+
 ## Bug fixes
 
 - Unified Logger Poisoned lock (#390): We had a cascading error when the main thread would panic and drop the logger.
 - Task DAG in the Monitoring UI is slow (#391): Thanks to Matthew Ashton-Knochel from working with tui-nodes folks to optimise the direct rendering mode of it.
 - Restored the original log debug behavior (#381): if nothing is specified -> debug builds enable log-debug, -> release buids enable log-info.  if anything is specified, it will repect the user's choice.
 - Unconditionally install ctrl-c handler (#375): instead of relying on user's code to handle that as it can cause easy log corruption.
+- Fix CuCompactString initialization CuListsManager (#409): a zero init of the copper list created status strings that are all 24x `\\0`. This fixes it with a correct initialzation that set them at length 0 instead. It was wasting a bunch of log space for no reason.
 
 ## Dependency updates
 
