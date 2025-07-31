@@ -2,7 +2,7 @@
 
 ## High Level
 
-We release a full transform library (ala tf2 for ROS), new keyframes in the logs and a log checker.
+We release a full transform library (ala tf2 for ROS), new keyframes in the logs, background taks, a log checker and a set of runtime and logging tuning parameters.
 
 Finer lifetimes for the input and output of the Task API:
 
@@ -100,12 +100,27 @@ Huge thank you to [@makeecat](https://github.com/makeecat) for this feature!
 This component is ideal for real-time robotic applications needing fast, correct spatial and motion reasoning across dynamic coordinate frames.
 
 
-## Features
+## New Features
 
-- **Keyframes** (#369): Now Copper is able to record "keyframe" ie. the serialized state of all the tasks during runtime, sim or resim. This will allow nifty debugger features.
-- **cu-dorabench**: a new benchmark more geared toward bandwith more than just latency.
+- **background tasks**: we now have a best effort asynchronous task type. Be careful to use memory handles if you feed them a large amount of data has the input and output need to be copied to allow the asynchronism to work.
+How to use it? just add background: true to *any* CuTask (not Src nor Sink).
+
+```RON
+(
+    tasks: [
+        (
+            id: "task1",
+            type: "tasks::ExampleTask",
+            background: true,  // that's it
+        ),
+    ]
+```
+
+The result will be set in a random future CopperList so for the downstream tasks keep a close eye on the `input.tov` field to know from where this message is coming from.
+
+Note: We have not implemented the deterministic replay yet for those, but it will come in an upcoming release.
+
 - **logreader fsck**: we now have a cool tool to not only check for the consistency of a Copper log and giving you some explanation of any corruption, it gives out some cool statistics about the logs:
-- **force Serialize implementation on CuMsg**: This guarantees that the log reader can at least reexport the messages to all the SerDe backends.
 
 
 ```bash
@@ -131,6 +146,44 @@ The log checked out OK.
 
 ```
 
+- Added a runtime rate target configuration (#410): Copper can be **too** fast, especially with the introduction of background tasks. We added a way to rate limit the CopperList creation, exactly like a frame rate limiter would work in games because probably your robot doesn't need 500KHz refresh rates normal use cases.
+
+For example limit at 100Hz:
+
+```RON
+(                                                                                                                                                                                             
+    runtime: (                                                                                                                                                                                
+        rate_target_hz: 100,                                                                                                                                                                    
+    ),                                                                                                                                                                                        
+    tasks: [
+```
+
+- Adds a way to disable logging for some tasks. (#407)
+
+With the determinism built in Copper, you might not want to log everything. We added a way to disable the logging of any task output.
+It will keep the metadata of the output though (Time of Validity, Status string ....)
+
+```RON
+
+    tasks: [
+        (   // Normal
+            id: "task0",
+            type: "tasks::ExampleSrc",
+        ),
+        (
+            id: "task1",
+            type: "tasks::ExampleTask",
+            logging: (
+                enabled: false,  // HERE, no more logging for this one
+            )
+
+        ),
+```
+
+- **Keyframes** (#369): Now Copper is able to record "keyframe" ie. the serialized state of all the tasks during runtime, sim or resim. This will allow nifty debugger features.
+- **force Serialize implementation on CuMsg**: This guarantees that the log reader can at least reexport the messages to all the SerDe backends.
+- **cu-dorabench**: a new benchmark more geared toward bandwith more than just latency.
+
 ## Enhancements
 
 - **CuStampData**: a lot of robotics data needs to be timestamped and this is also true for the CuMsg between tasks. We have generalized this concept so you can use a contained with a time of validity and arbitrary metadata for your own internal use in your tasks and libraries.
@@ -151,8 +204,7 @@ type MyTemporalData = CuStampData<f64, ()>;
 
 - **resim implemented for cu-caterpillar** (#364): added that to our venerable example to test out various logger features easily.
 - **cargo cubuild** (#365): helps you debug when a change causes a code compilation error in the generated code. Just use that instead of `build` and it will insert the generated code at the macros spot and compile it.
-
-- Added a runtime rate target configuration (#410): Copper can be **too** fast, especially with the introduction of background tasks. We added a way to rate limit the CopperList creation, exactly like a frame rate limiter would work in games because probably your robot doesn't need 500KHz refresh rates normal use cases.
+- **CuCompactString**: Better log and debug output showing the string nicely.
 
 ## Bug fixes
 
@@ -166,6 +218,10 @@ type MyTemporalData = CuStampData<f64, ()>;
 
 - socket2 -> 0.6.0
 - cuda-toolkit -> 0.2.26
+- gstreamer & gstreamer-app -> 0.24
+- rerun -> 0.24
+- glam -> 0.30.x
+- thiserror -> 2.x
 
 # v0.8.0 - 2025-05-26
 
