@@ -140,4 +140,4 @@ A more complete configuration demonstrating several features is provided in `exa
 
 ## Further Reading
 
-For advanced composition rules and best practices see the [Modular Configuration guide](doc/modular_config.md).
+For advanced composition rules and best practices see the [Modular Configuration guide](Modular-Configuration).
