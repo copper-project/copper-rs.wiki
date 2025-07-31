@@ -2,10 +2,12 @@
 > For an in-depth introduction, see the [README](https://github.com/copper-project/copper-rs#readme).
 
 ---
-
-## High Level Documentation
+## What is new?
 
 - [Copper Release Notes](Copper-Release-Notes)
+
+## High Level Documentation & Concepts
+
 - [Build and Deploy a Copper Application](Build-and-Deploy-a-Copper-Application)
 - [Copper Configuration file Reference](Copper-RON-Configuration-Reference)
 - [Copper Tasks lifecycle overview](Task-Lifecycle)
