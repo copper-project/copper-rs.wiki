@@ -14,6 +14,7 @@
 ## Resources
 
 - [API Documentation on docs.rs](https://docs.rs/cu29)
+- [Bleeding edge API Documentation (master branch)](https://copper-project.github.io/copper-rs/)
 - [Main crate on crates.io](https://crates.io/crates/cu29)
 - [Source code on GitHub](https://github.com/copper-project/copper-rs)
 - [Contributing guide](https://github.com/copper-project/copper-rs/blob/main/CONTRIBUTING.md)
