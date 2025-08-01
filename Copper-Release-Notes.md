@@ -2,7 +2,7 @@
 
 ## High Level
 
-We release a full transform library (ala tf2 for ROS), new keyframes in the logs, background taks, a log checker and a set of runtime and logging tuning parameters.
+We released a full transform library (ala tf2 for ROS), new keyframes in the logs, background taks, a log checker and a set of runtime and logging tuning parameters.
 
 Finer lifetimes for the input and output of the Task API:
 
