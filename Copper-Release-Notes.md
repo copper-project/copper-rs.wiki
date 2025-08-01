@@ -2,10 +2,11 @@
 
 ## High Level
 
-We released a full transform library (ala tf2 for ROS), new keyframes in the logs, background taks, a log checker and a set of runtime and logging tuning parameters.
+This release is primarily driven by user requests. It introduces a full transform library (à la tf2 for ROS), new keyframes in the logs, background tasks, a log checker, and a set of runtime and logging tuning parameters to better adapt to constrained environments.
 
-Finer lifetimes for the input and output of the Task API:
+## API Change
 
+The task API now uses finer-grained lifetimes for input and output types. This provides greater flexibility when testing tasks and was necessary to support the implementation of background tasks:
 
 Old API:
 ```rust
@@ -26,10 +27,11 @@ impl<'cl> CuSrcTask<'cl> for FlippingSource {
 
 ```
 
-New API: 2 changes to port your tasks: 
+There are two changes required to port your tasks:
 
-1. we moved from `<'cl>` on the struct to `<'m>` on the Input and Output
-2. references to types are now explicit in the parameters of the process method (& and &mut respectively for input and output)
+1. The lifetime has moved from `<'cl>` on the task struct to `<'m>` on the `Input` and `Output` types.
+2. The `process` method now takes explicit references: `&` for input and `&mut` for output.
+
 
 ```rust
 
@@ -50,9 +52,6 @@ impl CuSrcTask for FlippingSource {
 }
 
 ```
-
-This adds more flexibility needed for the backgrounded tasks and to be able to test repetitively in a unit test a process method.
-
 
 ## New Component: `cu_transform`
 
