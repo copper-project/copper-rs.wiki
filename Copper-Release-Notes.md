@@ -1,3 +1,47 @@
+# v0.9.1 - 2025-09-12
+
+## High Level
+
+Point release improving simulation control, fixing task indexing bugs, and refreshing several dependencies for long-term maintenance.
+
+## New Features
+
+- **`run_in_sim` for Sources & Sinks** ([#431])  
+  Override Copper’s default sim stubbing for hardware endpoints. Useful when your sim must keep talking to external middleware (ROS bridge, Zenoh, etc.).
+
+  ```ron
+  (
+      tasks: [
+          (
+              id: "ros_bridge",
+              type: "tasks::RosBridgeSink",
+              run_in_sim: true,  // real sink runs even in sim
+          ),
+      ]
+  )
+  ```
+
+## Bug Fixes
+
+- **Task output index calculation** fixed to select the correct output slot. ([#426])
+- **Index into output arrays** now uses `node_id` rather than `output_position`. ([#430])
+- **Threadpool use-after-move** resolved by cloning the pool correctly; improves stability for background tasks. ([#416])
+- **cu-monitor empty status crash** removed legacy workaround that caused crashes. ([#415])
+- **Crates.io metadata** corrected for publication. ([#414])
+- **CI**: disabled Windows CUDA runner until upstream action is fixed. ([#424])
+
+## Dependency Updates
+
+- `ron` → **0.11.0** (API changes adapted). ([#427])
+- `pyo3` → **0.26.0** (ported to new API). ([#429])
+- `cached-path` → **0.9.0**. ([#428])
+- `nalgebra` → **0.34.0**. ([#420])
+- `cudarc` → **0.17.0**. ([#419])
+- GitHub Actions: `Jimver/cuda-toolkit` **0.2.26 → 0.2.27**. ([#425])
+- GitHub Actions: `actions/checkout` **v5**. ([#423])
+
+---
+
 # v0.9.0 - 2025-07-31
 
 ## High Level
