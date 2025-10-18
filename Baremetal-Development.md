@@ -196,3 +196,8 @@ $ cargo run-logreader extract-copperlists logs/blinky.copper
 
 If you check the src/tasks.rs file, you'll see that the tasks are just standard Copper tasks.
 You can resimulate the log the same way as any other Copper programs (+/- managing the std/no-std variations), check the `examples` folder for resim examples.
+
+
+#### Caveats
+
+The logs don't get closed correctly, it should not prevent you from reading them but it is annoying. You can implement a button to drop the Copper instance and force the correct closure of the logs.
