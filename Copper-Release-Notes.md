@@ -1,3 +1,39 @@
+# v0.10.0 - 2025-10-19
+
+## High Level
+
+Major milestone: **baremetal** support lands across the stack, SD/eMMC logging backends, CMSIS-DAP probe workflow. RP2350 is the reference platform; examples and scripts are included.
+
+## New Features
+
+- **Baremetal (no_std) end-to-end**  
+  Ported core crates and runtime to `no_std` and added embedded tests to CI ([#444], [#446], [#447], [#449], [#450], [#451], [#452], [#453], [#454], [#455], [#456], [#457], [#458], [#459], [#460], [#461], [#466], [#467], [#468])
+
+- **RP2350 Reference Example**  
+  `examples/cu_rp2350_skeleton` a "blinky" example for Copper on its reference platform to get you started quickly. Pairs with docs and a formatting script for the Copper log partition on SDCards. ([#467], [#468])
+
+- **RobotClock with Calibration (baremetal + host)**  
+  New calibrated clock that accepts an **external reference** (RTC/GPS/etc.) on embedded and desktop; raw counter access standardized. ([#478])
+
+- **Logging straigth to a filesystem partition: SD / eMMC logging backends**  
+  Embedded backends for unified logging ([#473], [#474])
+
+- **CMSIS-DAP probe workflow + defmt bridge**  
+  Probe defaults, `cargo run` deploy loop via probe; bridged the Copper logging to `defmt` for MCU-friendly debugging. ([#470])
+
+- **Host vs Firmware split**  
+  Cleaner tree and CI: host utilities (incl. `run-logreader`) live outside firmware paths. ([#476])
+
+- **More tolerant log reader**  
+  No longer panics on unclosed logs; returns an error instead. ([#477])
+
+## Enhancements
+
+- **Stabilized std/no_std/sim combos** and removed legacy `host` feature in favor of explicit `std` flags where applicable. ([#462])  
+- **Config & runtime refactors** for embedded storage backends in `CuApplication`. ([#472])  
+
+---
+
 # v0.9.1 - 2025-09-12
 
 ## High Level
