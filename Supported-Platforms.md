@@ -16,8 +16,6 @@ Copper can be deployed on:
     <td style="text-align: right; padding-left: 10px;">arm64</td>
   </tr>
   <tr>
-
-
     <td style="text-align: center; padding: 12px;">
       <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Windows_logo_-_2021_%28White%29.svg/768px-Windows_logo_-_2021_%28White%29.svg.png?20230326181935" width="50"/>
     </td>
