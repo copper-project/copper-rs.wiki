@@ -17,8 +17,7 @@ Copper can be deployed on:
   </tr>
   <tr>
 
-But can ALSO run baremetal on microcontrollers. Here it is on our reference platform based on the RP2350, see 
-[Copper baremetal development](https://github.com/copper-project/copper-rs/wiki/Baremetal-Development) if you are interested to deploy Copper as an actual Operating System.
+
     <td style="text-align: center; padding: 12px;">
       <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Windows_logo_-_2021_%28White%29.svg/768px-Windows_logo_-_2021_%28White%29.svg.png?20230326181935" width="50"/>
     </td>
@@ -33,3 +32,6 @@ But can ALSO run baremetal on microcontrollers. Here it is on our reference plat
     <td style="text-align: right; padding-left: 10px;">arm64</td>
   </tr>
 </table>
+
+But can ALSO run baremetal on microcontrollers. Here it is on our reference platform based on the RP2350, see 
+[Copper baremetal development](https://github.com/copper-project/copper-rs/wiki/Baremetal-Development) if you are interested to deploy Copper as an actual Operating System.
