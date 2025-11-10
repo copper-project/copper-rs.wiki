@@ -33,7 +33,7 @@ performance, safety, and developer productivity.
 - [Bleeding edge API Documentation (master branch)](https://copper-project.github.io/copper-rs/)
 - [Main crate on crates.io](https://crates.io/crates/cu29)
 - [Source code on GitHub](https://github.com/copper-project/copper-rs)
-- [Contributing guide](https://github.com/copper-project/copper-rs/blob/main/CONTRIBUTING.md)
+- [Contributing guide](https://github.com/copper-project/copper-rs/blob/master/CONTRIBUTING.md)
 
 ---
 
