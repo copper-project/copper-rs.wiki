@@ -14,11 +14,9 @@ Flight controllers are only the first vertical we are bootstrapping; the same br
   so you can dry-run bridges locally before flashing firmware.
 
 - **Bridge-aware monitoring & graphing**  
-  `cu_consolemon` renders bridges directly in the TUI DAG ([#510], [#511]) and the live graph now matches the DOT export down to the shared transport connectors ([#512], [#513]). Incoming connectors that converge onto the same bridge input are grouped to match reality, making it easy to reason about hot paths at a glance.
+  `cu_consolemon` renders bridges directly in the TUI DAG ([#510], [#511]) and the live graph now matches the DOT export down to the shared transport connectors ([#512], [#513]). 
 
   ![CuBridge monitoring](https://github.com/user-attachments/assets/e15e334a-ed44-4bf0-8fe4-bbf6304e0bfe)
-
-  ![Bridge connectors](https://github.com/user-attachments/assets/c475370d-13f6-4b98-aa5d-17b2e87dd443)
 
   ![Live graph parity](https://github.com/user-attachments/assets/4d117d63-d305-47f9-8225-b1b96a720fab)
 
@@ -47,6 +45,9 @@ Flight controllers are only the first vertical we are bootstrapping; the same br
   DSHOT is the digital ESC bus flight controllers use to send throttle commands and receive telemetry on the same wire; the RP2350 bridge drives ESCs with DSHOT800 timings, decodes the one-wire telemetry bursts, and exposes four static channels into the task graph ([#497]). MSP + PID + CRSF + DSHOT are the core building blocks for a Copper flight controller today, and extending the stack is just writing more Rust tasks/bridges.
 
 ## Enhancements
+
+- We made some monitoring TUI visual improvements (more compact, nicer icons and merging connectors)
+![TUI visual improvements](https://github.com/user-attachments/assets/c475370d-13f6-4b98-aa5d-17b2e87dd443)
 
 - **CuBridge UX polish**: optional routes on bridge channels ([#499]) and assorted QoL cleanups ([#500]) make mission authoring less verbose.
 - **Vendored TUI nodes**: we now ship a patched `tui-nodes` copy tailored for bridge rendering inside `cu_consolemon`.
