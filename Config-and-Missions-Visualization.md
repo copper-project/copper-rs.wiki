@@ -11,7 +11,7 @@ It should produce a file in the current directory called `output.svg` containing
 
 You can also list the missions from the config or only render a specific mission check `--help` for details:
 ```
-al ➜  copper-rs (gbin/msp-bridge-nostd) ✗ cargo run -p cu29-runtime --bin cu29-rendercfg -- --help
+$ cargo run -p cu29-runtime --bin cu29-rendercfg -- --help
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
      Running `target/debug/cu29-rendercfg --help`
 Copper Runtime Runtime crate. Copper is an engine for robotics.
