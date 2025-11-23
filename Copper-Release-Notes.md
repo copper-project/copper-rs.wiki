@@ -27,13 +27,19 @@ Flight controllers are only the first vertical we are bootstrapping; the same br
   The bridge speaks CRSF for RC commands and streams link quality, battery, and failsafe telemetry down the same radio pipe, and the new `cu_elrs_bdshot_demo` shows it driving ESCs from a handheld radio out of the box.
 
   ![ELRS receiver](imgs/elrs-receiver.png)
+  <img width="400" alt="ELRS receiver" src="imgs/elrs-receiver.png">
 
 - **Bidirectional DSHOT flight stack demo**  
   `cu_bdshot` encapsulates the RP2350 PIO/DMA programming needed to control four bidirectional DSHOT ESCs and collect their telemetry ([#497]). Combined with the ELRS bridge you can run a remote pilot loop—commands in, ESC telemetry out—entirely in Copper.
 
   ![ELRS + DSHOT demo](https://github.com/user-attachments/assets/7aa72c5c-b2d1-480a-b24b-5a5e1abae427)
 
-## Flight Controller SDK (MVP)
+## Flight Controller SDK (MVP / Prototype)
+
+Waiting for a couple of rp2350 based hardware, it can be integrated on our devkit with the SDcard support etc.
+
+<img width="1000" height="1328" alt="fc on devkit" src="https://github.com/user-attachments/assets/5f1a7655-bcf8-4b48-86d2-b42704f41cb6" />
+
 
 - **MSP everywhere (`no_std` + bridge)**  
   The MSP library/bridge combo is now fully `no_std` and built on top of the new `cu_embedded_registry`, so you can share UART handles between copper crates on MCUs (bda362600, [#516]). MSP (MultiWii Serial Protocol) remains the lingua franca for controllers such as INAV, Cleanflight, and Betaflight; the bridge exposes batch Tx/Rx channels so Copper tasks can stream RC data, sensor packets, or tuning commands without rewriting MSP plumbing.
