@@ -4,7 +4,7 @@
 
 In this release we are introducing a new type of tasks: Bridges to help users implement multi-channel transports (serial, CAN, ELRS radios, ESC buses…).
 This release also delivers the minimum viable set of crates to build a Copper-native flight controller! MSP messaging, PID control, ELRS/CRSF radio links, and bidirectional DSHOT ESCs all run in `no_std`. 
-Flight controllers are only the first vertical we are bootstrapping; the same bridge/run-time infrastructure lets us pivot to other robot types next.
+Flight controllers are only the first vertical we are bootstrapping but we will rotate through specialties (driving, etc...) to continue to give some basic components to get you started quickly with Copper.
 
 ## New Features
 
