@@ -1,4 +1,4 @@
-# v0.11.0 - 2025-11-23
+# v0.11.0 - 2025-11-23 (RELEASE PENDING)
 
 ## High Level
 
