@@ -26,7 +26,6 @@ Flight controllers are only the first vertical we are bootstrapping; the same br
   `cu_crsf` gained the same `std`/`no_std` duality as the rest of the bridge family, so the exact radio link you use to operate a Copper robot over ExpressLRS works both on host testbeds and MCUs ([#498], bda362600). 
   The bridge speaks CRSF for RC commands and streams link quality, battery, and failsafe telemetry down the same radio pipe, and the new `cu_elrs_bdshot_demo` shows it driving ESCs from a handheld radio out of the box.
 
-  ![ELRS receiver](imgs/elrs-receiver.png)
   <img width="400" alt="ELRS receiver" src="imgs/elrs-receiver.png">
 
 - **Bidirectional DSHOT flight stack demo**  
@@ -36,9 +35,9 @@ Flight controllers are only the first vertical we are bootstrapping; the same br
 
 ## Flight Controller SDK (MVP / Prototype)
 
-Waiting for a couple of rp2350 based hardware, it can be integrated on our devkit with the SDcard support etc.
+Waiting for a couple of rp2350 based FC boards, it can be integrated today on our devkit with the SDcard support etc.
 
-<img width="1000" height="1328" alt="fc on devkit" src="https://github.com/user-attachments/assets/5f1a7655-bcf8-4b48-86d2-b42704f41cb6" />
+<img width="800" alt="fc on devkit" src="https://github.com/user-attachments/assets/5f1a7655-bcf8-4b48-86d2-b42704f41cb6" />
 
 
 - **MSP everywhere (`no_std` + bridge)**  
