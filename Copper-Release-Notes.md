@@ -1,3 +1,60 @@
+# v0.11.0 - 2025-11-23
+
+## High Level
+
+In this release we are introducing a new type of tasks: Bridges to help users implement multi-channel transports (serial, CAN, ELRS radios, ESC buses…).
+This release also delivers the minimum viable set of crates to build a Copper-native flight controller! MSP messaging, PID control, ELRS/CRSF radio links, and bidirectional DSHOT ESCs all run in `no_std`. 
+Flight controllers are only the first vertical we are bootstrapping; the same bridge/run-time infrastructure lets us pivot to other robot types next.
+
+## New Features
+
+- **CuBridge Runtime + docs**  
+  Bridge landed end-to-end: config parsing ([#490]), runtime scheduling ([#495]), and graph APIs ([#491], [#500]) now understand multi-channel transports with typed payloads and shared resources. 
+  The new [CuBridge Concept](CuBridge-Concept) page explains how to declare Tx/Rx channel sets, map them in missions, and extend bridge lifecycles. A `cu_bridge_test` example ([#509]) pairs with the monitoring tooling 
+  so you can dry-run bridges locally before flashing firmware.
+
+- **Bridge-aware monitoring & graphing**  
+  `cu_consolemon` renders bridges directly in the TUI DAG ([#510], [#511]) and the live graph now matches the DOT export down to the shared transport connectors ([#512], [#513]). Incoming connectors that converge onto the same bridge input are grouped to match reality, making it easy to reason about hot paths at a glance.
+
+  ![CuBridge monitoring](https://github.com/user-attachments/assets/e15e334a-ed44-4bf0-8fe4-bbf6304e0bfe)
+
+  ![Bridge connectors](https://github.com/user-attachments/assets/c475370d-13f6-4b98-aa5d-17b2e87dd443)
+
+  ![Live graph parity](https://github.com/user-attachments/assets/4d117d63-d305-47f9-8225-b1b96a720fab)
+
+## Remote Ops & Telemetry
+
+- **ELRS/CRSF remote operation stack**  
+  `cu_crsf` gained the same `std`/`no_std` duality as the rest of the bridge family, so the exact radio link you use to operate a Copper robot over ExpressLRS works both on host testbeds and MCUs ([#498], bda362600). 
+  The bridge speaks CRSF for RC commands and streams link quality, battery, and failsafe telemetry down the same radio pipe, and the new `cu_elrs_bdshot_demo` shows it driving ESCs from a handheld radio out of the box.
+
+  ![ELRS receiver](imgs/elrs-receiver.png)
+
+- **Bidirectional DSHOT flight stack demo**  
+  `cu_bdshot` encapsulates the RP2350 PIO/DMA programming needed to control four bidirectional DSHOT ESCs and collect their telemetry ([#497]). Combined with the ELRS bridge you can run a remote pilot loop—commands in, ESC telemetry out—entirely in Copper.
+
+  ![ELRS + DSHOT demo](https://github.com/user-attachments/assets/7aa72c5c-b2d1-480a-b24b-5a5e1abae427)
+
+## Flight Controller SDK (MVP)
+
+- **MSP everywhere (`no_std` + bridge)**  
+  The MSP library/bridge combo is now fully `no_std` and built on top of the new `cu_embedded_registry`, so you can share UART handles between copper crates on MCUs (bda362600, [#516]). MSP (MultiWii Serial Protocol) remains the lingua franca for controllers such as INAV, Cleanflight, and Betaflight; the bridge exposes batch Tx/Rx channels so Copper tasks can stream RC data, sensor packets, or tuning commands without rewriting MSP plumbing.
+- **PID controller in firmware**  
+  `cu_pid` drops its `std` dependency and uses only `alloc`, letting you tune and run PID loops directly on bare-metal targets ([#514]). Tasks that already use the PID helper on Linux now compile unchanged for firmware.
+- **ELRS/CRSF bridge (`std` + `no_std`)**  
+  The radio link supports both environments, shares serial ports via the embedded registry, and routes telemetry back into Copper so you can log link quality or failsafe events alongside flight data ([#498], bda362600).
+- **Bidirectional DSHOT (RP2350 only for now)**  
+  DSHOT is the digital ESC bus flight controllers use to send throttle commands and receive telemetry on the same wire; the RP2350 bridge drives ESCs with DSHOT800 timings, decodes the one-wire telemetry bursts, and exposes four static channels into the task graph ([#497]). MSP + PID + CRSF + DSHOT are the core building blocks for a Copper flight controller today, and extending the stack is just writing more Rust tasks/bridges.
+
+## Enhancements
+
+- **CuBridge UX polish**: optional routes on bridge channels ([#499]) and assorted QoL cleanups ([#500]) make mission authoring less verbose.
+- **Vendored TUI nodes**: we now ship a patched `tui-nodes` copy tailored for bridge rendering inside `cu_consolemon`.
+- **Weekly CI**: embedded-crate detection got smarter so ARM-only components stay exercised automatically ([#507]).
+- **Dependency refresh**: `ron 0.12` ([#503]), `cudarc 0.18` ([#504]), and `rerun 0.27` ([#506]) keep the desktop toolchain current.
+
+---
+
 # v0.10.0 - 2025-10-19
 
 ## High Level
@@ -884,4 +941,3 @@ _If you're looking to build your own interfacing with the SN754410 or ADS7883 dr
 We recommend updating to this latest version to take advantage of these improvements. As always, please refer to the updated documentation and release notes for detailed information on how to integrate these changes into your projects.
 
 If you have any questions or need further assistance, feel free to reach out to our support team.
-
