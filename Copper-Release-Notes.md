@@ -20,19 +20,6 @@ Flight controllers are only the first vertical we are bootstrapping; the same br
 
   ![Live graph parity](https://github.com/user-attachments/assets/4d117d63-d305-47f9-8225-b1b96a720fab)
 
-## Remote Ops & Telemetry
-
-- **ELRS/CRSF remote operation stack**  
-  `cu_crsf` gained the same `std`/`no_std` duality as the rest of the bridge family, so the exact radio link you use to operate a Copper robot over ExpressLRS works both on host testbeds and MCUs ([#498], bda362600). 
-  The bridge speaks CRSF for RC commands and streams link quality, battery, and failsafe telemetry down the same radio pipe, and the new `cu_elrs_bdshot_demo` shows it driving ESCs from a handheld radio out of the box.
-
-  <img width="400" alt="ELRS receiver" src="imgs/elrs-receiver.png">
-
-- **Bidirectional DSHOT flight stack demo**  
-  `cu_bdshot` encapsulates the RP2350 PIO/DMA programming needed to control four bidirectional DSHOT ESCs and collect their telemetry ([#497]). Combined with the ELRS bridge you can run a remote pilot loop—commands in, ESC telemetry out—entirely in Copper.
-
-  ![ELRS + DSHOT demo](https://github.com/user-attachments/assets/7aa72c5c-b2d1-480a-b24b-5a5e1abae427)
-
 ## Flight Controller SDK (MVP / Prototype)
 
 Waiting for a couple of rp2350 based FC boards, it can be integrated today on our devkit with the SDcard support etc.
@@ -48,6 +35,19 @@ Waiting for a couple of rp2350 based FC boards, it can be integrated today on ou
   The radio link supports both environments, shares serial ports via the embedded registry, and routes telemetry back into Copper so you can log link quality or failsafe events alongside flight data ([#498], bda362600).
 - **Bidirectional DSHOT (RP2350 only for now)**  
   DSHOT is the digital ESC bus flight controllers use to send throttle commands and receive telemetry on the same wire; the RP2350 bridge drives ESCs with DSHOT800 timings, decodes the one-wire telemetry bursts, and exposes four static channels into the task graph ([#497]). MSP + PID + CRSF + DSHOT are the core building blocks for a Copper flight controller today, and extending the stack is just writing more Rust tasks/bridges.
+
+## Remote Ops & Telemetry
+
+- **ELRS/CRSF remote operation stack**  
+  `cu_crsf` gained the same `std`/`no_std` duality as the rest of the bridge family, so the exact radio link you use to operate a Copper robot over ExpressLRS works both on host testbeds and MCUs ([#498], bda362600). 
+  The bridge speaks CRSF for RC commands and streams link quality, battery, and failsafe telemetry down the same radio pipe, and the new `cu_elrs_bdshot_demo` shows it driving ESCs from a handheld radio out of the box.
+
+  <img width="400" alt="ELRS receiver" src="imgs/elrs-receiver.png">
+
+- **Bidirectional DSHOT flight stack demo**  
+  `cu_bdshot` encapsulates the RP2350 PIO/DMA programming needed to control four bidirectional DSHOT ESCs and collect their telemetry ([#497]). Combined with the ELRS bridge you can run a remote pilot loop—commands in, ESC telemetry out—entirely in Copper.
+
+  ![ELRS + DSHOT demo](https://github.com/user-attachments/assets/7aa72c5c-b2d1-480a-b24b-5a5e1abae427)
 
 ## Enhancements
 
