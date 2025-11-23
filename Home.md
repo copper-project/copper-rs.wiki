@@ -21,6 +21,7 @@ performance, safety, and developer productivity.
 
 - [Build and Deploy a Copper Application](Build-and-Deploy-a-Copper-Application)
 - [Copper Configuration file Reference](Copper-RON-Configuration-Reference)
+- [Copper Configuration and Mission Visualization](Config-and-Missions-Visualization)
 - [Copper Tasks lifecycle overview](Task-Lifecycle)
 - [Copper Bridge concept](CuBridge-Concept)
 - [More advance configuration: Modular Configuration](Modular-Configuration)
