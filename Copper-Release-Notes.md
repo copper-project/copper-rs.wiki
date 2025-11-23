@@ -22,7 +22,7 @@ Flight controllers are only the first vertical we are bootstrapping; the same br
 
 ## Flight Controller SDK (MVP / Prototype)
 
-Waiting for a couple of rp2350 based FC boards, it can be integrated today on our devkit with the SDcard support etc.
+We are waiting for a couple of rp2350-based FC boards to test it in flight but if you are interested to start developing your own, it works very well on our devkit with the SDcard logging support etc.
 
 <img width="800" alt="fc on devkit" src="https://github.com/user-attachments/assets/5f1a7655-bcf8-4b48-86d2-b42704f41cb6" />
 
