@@ -59,6 +59,10 @@ Waiting for a couple of rp2350 based FC boards, it can be integrated today on ou
 - **Weekly CI**: embedded-crate detection got smarter so ARM-only components stay exercised automatically ([#507]).
 - **Dependency refresh**: `ron 0.12` ([#503]), `cudarc 0.18` ([#504]), and `rerun 0.27` ([#506]) keep the desktop toolchain current.
 
+## Special thanks
+
+- [Yang Zhou](https://github.com/makeecat) for making our Weekly CI keep up with this crazy pace of development!
+
 ---
 
 # v0.10.0 - 2025-10-19
