@@ -138,7 +138,7 @@
     </tr>
     <tr style="background:#111;">
       <td style="padding:8px; border:1px solid #444;">Aero IPC (MSP)</td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><img style="width:140px; height:90px; object-fit:contain;" src="https://upload.wikimedia.org/wikipedia/commons/1/16/MultiWii_Logo.png" alt="MultiWii / MSP"/></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><img style="width:140px; height:90px; object-fit:contain;" src="imgs/multiwii.png" alt="MultiWii / MSP"/></td>
       <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/bridges/cu_msp_bridge">MSP bridge (serial)</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-msp-bridge</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
