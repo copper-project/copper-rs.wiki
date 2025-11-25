@@ -18,7 +18,7 @@
       <td style="padding:8px; border:1px solid #444;"><a href="components/sources/cu_vlp16">Velodyne/Ouster VLP16</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-vlp16</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#1a1a1a;">
       <td style="padding:8px; border:1px solid #444;">Lidar</td>
@@ -26,7 +26,7 @@
       <td style="padding:8px; border:1px solid #444;"><a href="components/sources/cu_hesai">Hesai/XT32</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-hesai</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#111;">
       <td style="padding:8px; border:1px solid #444;">Video Camera</td>
@@ -34,7 +34,7 @@
       <td style="padding:8px; border:1px solid #444;"><a href="components/sources/cu_v4l">Video4Linux</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-v4l</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#1a1a1a;">
       <td style="padding:8px; border:1px solid #444;">Video Camera</td>
@@ -42,7 +42,7 @@
       <td style="padding:8px; border:1px solid #444;"><a href="components/sources/cu_v4l">Video4Linux</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-v4l</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#111;">
       <td style="padding:8px; border:1px solid #444;">IMU</td>
@@ -50,7 +50,7 @@
       <td style="padding:8px; border:1px solid #444;"><a href="components/sources/cu_wt901">WitMotion WT901</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-wt901</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#1a1a1a;">
       <td style="padding:8px; border:1px solid #444;">ADC/Position</td>
@@ -58,7 +58,7 @@
       <td style="padding:8px; border:1px solid #444;"><a href="components/sources/cu_ads7883">ADS 7883 3MPSPS SPI ADC</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-ads7883</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#111;">
       <td style="padding:8px; border:1px solid #444;">Encoder</td>
@@ -66,7 +66,7 @@
       <td style="padding:8px; border:1px solid #444;"><a href="components/sources/cu_rp_encoder">Generic Directional Wheel encoder</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-rp-encoder</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#1a1a1a;">
       <td rowspan="3" style="padding:8px; border:1px solid #444;">Actuators</td>
@@ -75,7 +75,7 @@
       <td style="padding:8px; border:1px solid #444;"><a href="components/sinks/cu_rp_gpio">Raspberry Pi</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-rp-gpio</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#111;">
       <td style="padding:8px; border:1px solid #444;">Servo</td>
@@ -83,7 +83,7 @@
       <td style="padding:8px; border:1px solid #444;"><a href="components/sinks/cu_lewansoul">Lewansoul Servo Bus (LX-16A, etc.)</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-lewansoul</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#1a1a1a;">
       <td style="padding:8px; border:1px solid #444;">DC Motor Driver</td>
@@ -91,7 +91,7 @@
       <td style="padding:8px; border:1px solid #444;"><a href="components/sinks/cu_rp_sn754410">Half-H Driver for CD Motors</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-rp-sn754410</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#1a1a1a;">
       <td>Algorithms</td>
@@ -109,7 +109,7 @@
       <td style="padding:8px; border:1px solid #444;"><a href="components/monitors/cu_consolemon">Console based monitor</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-consolemon</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#111;">
       <td rowspan="4">Middleware</td>
@@ -118,7 +118,7 @@
       <td style="padding:8px; border:1px solid #444;">Zenoh<br/><a href="components/sinks/cu_msp_sink">sink</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-zenoh-sink</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#111;">
       <td style="padding:8px; border:1px solid #444;">IPC</td>
@@ -126,7 +126,7 @@
       <td style="padding:8px; border:1px solid #444;">Iceroryx2<br/><a href="components/sources/cu_iceoryx2_src">source</a><br/><a href="components/sinks/cu_iceoryx2_sink">sink</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-iceoryx2-src</code><br/><code>cu-iceoryx2-sink</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#1a1a1a;">
       <td style="padding:8px; border:1px solid #444;">ROS2 (Humble+)</td>
@@ -134,7 +134,7 @@
       <td style="padding:8px; border:1px solid #444;">ROS2 sink over Zenoh (ships in repo).<br/><a href="https://github.com/copper-project/copper-rs/tree/master/components/sinks/cu_zenoh_ros_sink">Docs</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-zenoh-ros-sink</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
     </tr>
     <tr style="background:#111;">
       <td style="padding:8px; border:1px solid #444;">Aero IPC (MSP)</td>
@@ -158,10 +158,10 @@
       <td style="padding:8px; border:1px solid #444; text-align:center;"><img style="width:140px; height:90px; object-fit:contain;" src="https://github.com/user-attachments/assets/7aa72c5c-b2d1-480a-b24b-5a5e1abae427" alt="ELRS + DSHOT demo"/></td>
       <td style="padding:8px; border:1px solid #444;">RP2350 PIO bridge driving 4 BDShot300 ESC channels and decoding one-wire telemetry. <a href="https://github.com/copper-project/copper-rs/tree/master/components/bridges/cu_bdshot">Docs</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-bdshot</code></td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e57373;font-weight:bold;">✗</span></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><span style="color:#e53935;font-weight:bold;">✗</span></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;"><span style="color:#4caf50;font-weight:bold;">✓</span></td>
     </tr>
   </tbody>
 </table>
 
-Legend: <span style="color:#4caf50;font-weight:bold;">✓</span> supported, <span style="color:#e57373;font-weight:bold;">✗</span> not supported/desktop-only.
+Legend: <span style="color:#4caf50;font-weight:bold;">✓</span> supported, <span style="color:#e53935;font-weight:bold;">✗</span> not supported/desktop-only.
