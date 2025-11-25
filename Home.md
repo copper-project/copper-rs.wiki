@@ -27,7 +27,7 @@ performance, safety, and developer productivity.
 - [More advance configuration: Modular Configuration](Modular-Configuration)
 
 - [Baremetal Development](Baremetal-Development)
- 
+
 ## Resources
 
 - [List of available components](https://github.com/copper-project/copper-rs/wiki/Available-Components)
@@ -38,4 +38,3 @@ performance, safety, and developer productivity.
 - [Contributing guide](https://github.com/copper-project/copper-rs/blob/master/CONTRIBUTING.md)
 
 ---
-
