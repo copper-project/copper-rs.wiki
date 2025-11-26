@@ -1,4 +1,4 @@
-# v0.11.0 - 2025-11-23 (RELEASE PENDING)
+# v0.11.0 - 2025-11-26
 
 ## High Level
 
@@ -53,6 +53,10 @@ We are waiting for a couple of rp2350-based FC boards to test it in flight but i
 
   ![ELRS + DSHOT demo](https://github.com/user-attachments/assets/7aa72c5c-b2d1-480a-b24b-5a5e1abae427)
 
+## Bug Fixes
+
+- The simulation generation was not able to generate a Sink proxy (replacing your actual task and callbacking the sim) if you were listening to 2 other tasks as input. This is fixed with ([#512]). Thank @matthewashton-k for your patience on this one.
+
 ## Enhancements
 
 - We made some monitoring TUI visual improvements (more compact, nicer icons and merging connectors)
@@ -62,6 +66,9 @@ We are waiting for a couple of rp2350-based FC boards to test it in flight but i
 - **Vendored TUI nodes**: we now ship a patched `tui-nodes` copy tailored for bridge rendering inside `cu_consolemon`.
 - **Weekly CI**: embedded-crate detection got smarter so ARM-only components stay exercised automatically ([#507]).
 - **Dependency refresh**: `ron 0.12` ([#503]), `cudarc 0.18` ([#504]), and `rerun 0.27` ([#506]) keep the desktop toolchain current.
+- **no more rkv**: After a discussion with Mozilla it was clear that they won't support the lmdb backend we used for storing our string indexes for our structured logging. We swapped the implementation to a very dumb lock + bincode dump. At some point we will improve that with a system similar to what defmt uses (that is scalable per compiled crate). 
+- **no more console corruption**: there was ways the system could quit from cu-consolemon without restoring properly the console, we fixed them ([#526]).
+- 
 
 ## Special thanks
 
