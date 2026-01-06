@@ -1,5 +1,3 @@
-<img src="imgs/cu29.png" width="70" alt="Copper logo" />
-
 **Start**
 - [Home](Home)
 - [Build and Deploy a Copper Application](Build-and-Deploy-a-Copper-Application)
