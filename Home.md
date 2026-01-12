@@ -1,4 +1,4 @@
-# Copper Wiki
+# Copper Documentation
 
 <img src="imgs/cu29.png" width="80" align="right" alt="Copper logo" />
 
