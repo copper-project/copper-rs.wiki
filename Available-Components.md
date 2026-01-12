@@ -11,6 +11,15 @@
     </tr>
   </thead>
   <tbody>
+    <tr style="background:#1a1a1a;">
+      <td style="padding:8px; border:1px solid #444;">Board Bundles</td>
+      <td style="padding:8px; border:1px solid #444;">Flight Controller</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><img style="width:140px; height:90px; object-fit:contain;" src="imgs/micoairh742.webp" alt="MicoAir H743 board"/></td>
+      <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/res/cu_micoairh743">MicoAir H743 HAL bundle</a></td>
+      <td style="padding:8px; border:1px solid #444;"><code>cu-micoairh743</code></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">❌</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
+    </tr>
     <tr style="background:#111;">
       <td rowspan="7" style="padding:8px; border:1px solid #444;">Sensors</td>
       <td style="padding:8px; border:1px solid #444;">Lidar</td>

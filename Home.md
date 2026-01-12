@@ -27,6 +27,7 @@ Copper is a deterministic robotics runtime written in Rust. Think of it as a "ga
 | 🧭 [Copper Tasks lifecycle overview](Task-Lifecycle) | How tasks run, pause, and serialize state. |
 | 🧩 [Modular Configuration](Modular-Configuration) | Split big configs into reusable chunks. |
 | 🌉 [Copper Bridge concept](CuBridge-Concept) | Link Copper to external systems and protocols. |
+| 🧰 [Resources](Resources) | Wire hardware and shared services into tasks and bridges. |
 | 🔧 [Baremetal Development](Baremetal-Development) | Running Copper as a bare-metal runtime. |
 | 🖥️ [Supported Platforms](Supported-Platforms) | Desktop, mobile, and embedded targets. |
 

@@ -7,6 +7,7 @@
 - [Copper Configuration and Mission Visualization](Config-and-Missions-Visualization)
 - [Copper Tasks lifecycle overview](Task-Lifecycle)
 - [Copper Bridge concept](CuBridge-Concept)
+- [Resources](Resources)
 - [Modular Configuration](Modular-Configuration)
 
 **Embedded**
