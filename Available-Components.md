@@ -21,7 +21,7 @@
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
     </tr>
     <tr style="background:#111;">
-      <td rowspan="7" style="padding:8px; border:1px solid #444;">Sensors</td>
+      <td rowspan="10" style="padding:8px; border:1px solid #444;">Sensors</td>
       <td style="padding:8px; border:1px solid #444;">Lidar</td>
       <td style="padding:8px; border:1px solid #444; text-align:center;"><img style="width:140px; height:90px; object-fit:contain;" src="https://github.com/copper-project/copper-rs/blob/master/components/sources/cu_vlp16/doc/vlp16.jpg?raw=true"/></td>
       <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/sources/cu_vlp16">Velodyne/Ouster VLP16</a></td>
@@ -38,6 +38,14 @@
       <td style="padding:8px; border:1px solid #444; text-align:center;">❌</td>
     </tr>
     <tr style="background:#111;">
+      <td style="padding:8px; border:1px solid #444;">Lidar</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">N/A</td>
+      <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/sources/cu_livox">Livox Tele15</a></td>
+      <td style="padding:8px; border:1px solid #444;"><code>cu-livox</code></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">❌</td>
+    </tr>
+    <tr style="background:#1a1a1a;">
       <td style="padding:8px; border:1px solid #444;">Video Camera</td>
       <td style="padding:8px; border:1px solid #444; text-align:center;"><img style="width:140px; height:90px; object-fit:contain;" src="https://github.com/copper-project/copper-rs/blob/master/components/sources/cu_v4l/doc/camera.png?raw=true"/></td>
       <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/sources/cu_v4l">Video4Linux</a></td>
@@ -45,15 +53,15 @@
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
       <td style="padding:8px; border:1px solid #444; text-align:center;">❌</td>
     </tr>
-    <tr style="background:#1a1a1a;">
+    <tr style="background:#111;">
       <td style="padding:8px; border:1px solid #444;">Video Camera</td>
-      <td style="padding:8px; border:1px solid #444; text-align:center;"><img style="width:140px; height:90px; object-fit:contain;" src="https://gstreamer.freedesktop.org/data/images/artwork/gstreamer-logo-75.png"/></td>
-      <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/sources/cu_v4l">Video4Linux</a></td>
-      <td style="padding:8px; border:1px solid #444;"><code>cu-v4l</code></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;"><img style="width:140px; height:90px; object-fit:contain;" src="https://gstreamer.freedesktop.org/data/images/artwork/gstreamer-logo-75.png" alt="GStreamer logo"/></td>
+      <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/sources/cu_gstreamer">GStreamer appsink source</a></td>
+      <td style="padding:8px; border:1px solid #444;"><code>cu-gstreamer</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
       <td style="padding:8px; border:1px solid #444; text-align:center;">❌</td>
     </tr>
-    <tr style="background:#111;">
+    <tr style="background:#1a1a1a;">
       <td style="padding:8px; border:1px solid #444;">IMU</td>
       <td style="padding:8px; border:1px solid #444; text-align:center;"><img style="width:140px; height:90px; object-fit:contain;" src="https://github.com/copper-project/copper-rs/blob/master/components/sources/cu_wt901/doc/wt901.jpg?raw=true"/></td>
       <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/sources/cu_wt901">WitMotion WT901</a></td>
@@ -61,7 +69,23 @@
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
       <td style="padding:8px; border:1px solid #444; text-align:center;">❌</td>
     </tr>
+    <tr style="background:#111;">
+      <td style="padding:8px; border:1px solid #444;">IMU</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">N/A</td>
+      <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/sources/cu_bmi088">Bosch BMI088 6-axis IMU</a></td>
+      <td style="padding:8px; border:1px solid #444;"><code>cu-bmi088</code></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
+    </tr>
     <tr style="background:#1a1a1a;">
+      <td style="padding:8px; border:1px solid #444;">IMU</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">N/A</td>
+      <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/sources/cu_mpu9250">InvenSense MPU9250 IMU</a></td>
+      <td style="padding:8px; border:1px solid #444;"><code>cu-mpu9250</code></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
+    </tr>
+    <tr style="background:#111;">
       <td style="padding:8px; border:1px solid #444;">ADC/Position</td>
       <td style="padding:8px; border:1px solid #444; text-align:center;"><img style="width:140px; height:90px; object-fit:contain;" src="https://github.com/copper-project/copper-rs/blob/master/components/sources/cu_ads7883/doc/ads7883-scale.jpg?raw=true"/></td>
       <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/sources/cu_ads7883">ADS 7883 3MPSPS SPI ADC</a></td>
@@ -69,7 +93,7 @@
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
       <td style="padding:8px; border:1px solid #444; text-align:center;">❌</td>
     </tr>
-    <tr style="background:#111;">
+    <tr style="background:#1a1a1a;">
       <td style="padding:8px; border:1px solid #444;">Encoder</td>
       <td style="padding:8px; border:1px solid #444; text-align:center;"><img style="width:140px; height:90px; object-fit:contain;" src="https://github.com/copper-project/copper-rs/blob/master/components/sources/cu_rp_encoder/doc/encoder.jpg?raw=true"/></td>
       <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/sources/cu_rp_encoder">Generic Directional Wheel encoder</a></td>
@@ -103,7 +127,15 @@
       <td style="padding:8px; border:1px solid #444; text-align:center;">❌</td>
     </tr>
     <tr style="background:#1a1a1a;">
-      <td>Algorithms</td>
+      <td rowspan="6">Algorithms</td>
+      <td style="padding:8px; border:1px solid #444;">Attitude Estimation</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">N/A</td>
+      <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/tasks/cu_ahrs">AHRS (attitude estimation)</a></td>
+      <td style="padding:8px; border:1px solid #444;"><code>cu-ahrs</code></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
+    </tr>
+    <tr style="background:#111;">
       <td style="padding:8px; border:1px solid #444;">PID Controller</td>
       <td style="padding:8px; border:1px solid #444; text-align:center;"><img style="width:140px; height:90px; object-fit:contain;" src="https://github.com/copper-project/copper-rs/blob/master/components/tasks/cu_pid/doc/pid.png?raw=true"/></td>
       <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/tasks/cu_pid">PID Controller</a></td>
@@ -111,14 +143,54 @@
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
     </tr>
+    <tr style="background:#1a1a1a;">
+      <td style="padding:8px; border:1px solid #444;">Time Alignment</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">N/A</td>
+      <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/tasks/cu_aligner">Message time aligner</a></td>
+      <td style="padding:8px; border:1px solid #444;"><code>cu-aligner</code></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">❌</td>
+    </tr>
     <tr style="background:#111;">
-      <td>Monitors</td>
+      <td style="padding:8px; border:1px solid #444;">AprilTag Detection</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">N/A</td>
+      <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/tasks/cu_apriltag">AprilTag detection and pose</a></td>
+      <td style="padding:8px; border:1px solid #444;"><code>cu-apriltag</code></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">❌</td>
+    </tr>
+    <tr style="background:#1a1a1a;">
+      <td style="padding:8px; border:1px solid #444;">Image Processing</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">N/A</td>
+      <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/tasks/cu_dynthreshold">Dynamic image thresholding</a></td>
+      <td style="padding:8px; border:1px solid #444;"><code>cu-dynthreshold</code></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">❌</td>
+    </tr>
+    <tr style="background:#111;">
+      <td style="padding:8px; border:1px solid #444;">Rate Limiter</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">N/A</td>
+      <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/tasks/cu_ratelimit">Rate limiting task</a></td>
+      <td style="padding:8px; border:1px solid #444;"><code>cu-ratelimit</code></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">❌</td>
+    </tr>
+    <tr style="background:#111;">
+      <td rowspan="2">Monitors</td>
       <td style="padding:8px; border:1px solid #444;">TUI Monitor</td>
       <td style="padding:8px; border:1px solid #444; text-align:center;"><img style="width:140px; height:90px; object-fit:contain;" src="https://github.com/copper-project/copper-rs/blob/master/components/monitors/cu_consolemon/doc/tasks.png?raw=true"/></td>
       <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/monitors/cu_consolemon">Console based monitor</a></td>
       <td style="padding:8px; border:1px solid #444;"><code>cu-consolemon</code></td>
       <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
       <td style="padding:8px; border:1px solid #444; text-align:center;">❌</td>
+    </tr>
+    <tr style="background:#1a1a1a;">
+      <td style="padding:8px; border:1px solid #444;">Log Monitor</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center;">N/A</td>
+      <td style="padding:8px; border:1px solid #444;"><a href="https://github.com/copper-project/copper-rs/tree/master/components/monitors/cu_logmon">Lightweight log monitor</a></td>
+      <td style="padding:8px; border:1px solid #444;"><code>cu-logmon</code></td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
+      <td style="padding:8px; border:1px solid #444; text-align:center; color:#8bc34a;">✅</td>
     </tr>
     <tr style="background:#111;">
       <td rowspan="4">Middleware</td>

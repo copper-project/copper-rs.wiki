@@ -21,11 +21,15 @@ Copper is a deterministic robotics runtime written in Rust. Think of it as a "ga
 
 | Topic | What you'll get |
 | --- | --- |
+| [Project Templates](Project-Templates) | Scaffold a new Copper project quickly. |
+| [Copper Application Overview](Copper-Application-Overview) | A minimal task graph and runtime walkthrough. |
 | 🚀 [Build and Deploy a Copper Application](Build-and-Deploy-a-Copper-Application) | Project structure, build artifacts, and deployment flow. |
 | ⚙️ [Copper Configuration file Reference](Copper-RON-Configuration-Reference) | The RON schema for tasks, messages, and connections. |
+| [Copper Runtime Overview](Copper-Runtime-Overview) | Core runtime concepts and SDK capabilities. |
 | 🗺️ [Copper Configuration and Mission Visualization](Config-and-Missions-Visualization) | Render task graphs and mission definitions. |
 | 🧭 [Copper Tasks lifecycle overview](Task-Lifecycle) | How tasks run, pause, and serialize state. |
 | 🧩 [Modular Configuration](Modular-Configuration) | Split big configs into reusable chunks. |
+| [Task Automation with just](Task-Automation-with-Just) | Repeatable task helpers across the repo. |
 | 🌉 [Copper Bridge concept](CuBridge-Concept) | Link Copper to external systems and protocols. |
 | 🧰 [Resources](Resources) | Wire hardware and shared services into tasks and bridges. |
 | 🔧 [Baremetal Development](Baremetal-Development) | Running Copper as a bare-metal runtime. |
@@ -40,6 +44,9 @@ Copper is a deterministic robotics runtime written in Rust. Think of it as a "ga
 ## Resources
 
 - 🧱 [List of available components](Available-Components)
+- [SDK Features](SDK-Features)
+- [FAQ](FAQ)
+- [Roadmap](Roadmap)
 - 📚 [API Documentation on docs.rs](https://docs.rs/cu29)
 - 🧪 [Bleeding edge API Documentation (master branch)](https://copper-project.github.io/copper-rs/)
 - 📦 [Main crate on crates.io](https://crates.io/crates/cu29)

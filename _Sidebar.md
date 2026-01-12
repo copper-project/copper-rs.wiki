@@ -1,9 +1,13 @@
 **Start**
 - [Home](Home)
+- [Project Templates](Project-Templates)
+- [Copper Application Overview](Copper-Application-Overview)
 - [Build and Deploy a Copper Application](Build-and-Deploy-a-Copper-Application)
 - [Copper Configuration file Reference](Copper-RON-Configuration-Reference)
+- [Task Automation with just](Task-Automation-with-Just)
 
 **Concepts**
+- [Copper Runtime Overview](Copper-Runtime-Overview)
 - [Copper Configuration and Mission Visualization](Config-and-Missions-Visualization)
 - [Copper Tasks lifecycle overview](Task-Lifecycle)
 - [Copper Bridge concept](CuBridge-Concept)
@@ -15,7 +19,10 @@
 - [Supported Platforms](Supported-Platforms)
 
 **Reference**
+- [SDK Features](SDK-Features)
 - [Available Components](Available-Components)
+- [FAQ](FAQ)
+- [Roadmap](Roadmap)
 - [Copper Release Notes](Copper-Release-Notes)
 
 **External**
