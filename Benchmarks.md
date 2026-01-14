@@ -78,23 +78,23 @@ End2End  262.093 us  737.848 us  357.926 us  43.518 us  30.188 us  377.285 us
 ## Horus [Deterministic]
 ```
 Task            Min         Max        Mean     Stddev     Jitter  Max Jitter
-src        4.110 us   70.151 us   36.467 us  15.213 us   9.616 us   48.771 us
-ct-0       2.160 us   15.030 us    6.103 us   1.648 us   1.262 us   10.690 us
-gpio-0       690 ns    8.330 us    1.717 us     654 ns     439 ns    7.290 us
-ct-1       1.820 us    5.470 us    3.907 us     893 ns     777 ns    2.490 us
-gpio-1       650 ns   13.011 us    1.515 us   1.014 us     506 ns   12.071 us
-ct-2       2.240 us   29.201 us   12.765 us   3.607 us   2.143 us   14.941 us
-gpio-2       670 ns    2.450 us    1.324 us     314 ns     285 ns    1.230 us
-ct-3       1.730 us   11.970 us    3.703 us   1.193 us     876 ns    9.360 us
-gpio-3       760 ns   21.980 us    8.476 us   2.863 us   1.783 us   12.760 us
-ct-4       1.730 us   16.931 us    3.718 us   1.371 us     870 ns   14.581 us
-gpio-4       650 ns   14.131 us    1.650 us   1.098 us     547 ns   13.091 us
-ct-5       1.690 us    5.260 us    3.163 us     598 ns     530 ns    2.680 us
-gpio-5       831 ns   20.720 us    8.472 us   2.759 us   1.464 us   11.700 us
-ct-6       1.790 us   31.681 us    3.584 us   2.280 us     929 ns   28.401 us
-gpio-6       640 ns    4.360 us    1.342 us     388 ns     303 ns    2.920 us
-ct-7       1.210 us   12.200 us    2.543 us     964 ns     625 ns    9.560 us
-gpio-7       660 ns   27.001 us    1.405 us   2.001 us     575 ns   25.881 us
-End2End  170.973 us  422.748 us  306.218 us  52.525 us  42.404 us  166.743 us
+src        1.220 us   27.061 us    8.272 us   4.609 us   4.063 us   24.080 us
+ct-0       9.721 us  146.672 us   46.122 us  21.992 us  20.485 us  127.672 us
+gpio-0     8.030 us   57.831 us   15.542 us   4.239 us   3.148 us   48.431 us
+ct-1      15.890 us   88.622 us   29.116 us   6.739 us   5.514 us   71.131 us
+gpio-1     7.650 us   29.750 us   13.091 us   3.017 us   2.645 us   18.889 us
+ct-2      15.470 us   63.011 us   31.515 us   8.953 us   7.282 us   31.550 us
+gpio-2     7.320 us   23.930 us   12.511 us   2.303 us   2.220 us   12.500 us
+ct-3      14.650 us   39.570 us   25.065 us   4.301 us   4.245 us   16.880 us
+gpio-3    15.110 us   49.191 us   26.559 us   5.274 us   4.954 us   25.340 us
+ct-4       8.290 us   37.240 us   16.010 us   4.254 us   2.972 us   25.350 us
+gpio-4    13.740 us   41.741 us   23.890 us   4.413 us   4.082 us   21.011 us
+ct-5      21.210 us   59.641 us   36.434 us   6.586 us   6.296 us   27.211 us
+gpio-5     7.570 us   19.650 us   12.732 us   2.223 us   2.207 us    7.891 us
+ct-6      15.511 us   50.881 us   27.572 us   6.017 us   5.496 us   21.660 us
+gpio-6    14.800 us   50.081 us   26.643 us   5.679 us   4.614 us   21.921 us
+ct-7       7.930 us   16.660 us   13.347 us   2.195 us   2.164 us    7.150 us
+gpio-7    14.060 us   48.521 us   25.491 us   5.824 us   4.777 us   22.411 us
+End2End  130.702 us  429.196 us  252.409 us  55.615 us  54.088 us  289.394 us
 ```
 
