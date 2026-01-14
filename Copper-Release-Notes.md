@@ -1,3 +1,134 @@
+# v0.12.0 - (next)
+
+## High Level
+
+Resources are now first-class in Copper: you can describe hardware endpoints and shared system services in config, then bind them to tasks/bridges without rewriting code. Multi-output tasks land, mission/DAG rendering is clearer, and the flight controller stack is now a solid base for autonomous flying machines on off-the-shelf hardware.
+
+## Breaking API Changes
+
+- **Resources are now explicit in task/bridge constructors**  
+  Why: resources are now configured in `copperconfig.ron` just like config, so ownership/sharing and board wiring live in the mission config instead of task code. This keeps tasks portable across missions/boards and makes resource lifetimes consistent.  
+  Before (v0.11: no resources parameter):
+  ```rust
+  impl CuTask for TelemetryTask {
+      fn new(cfg: Option<&ComponentConfig>) -> CuResult<Self> {
+          let port: String = cfg.and_then(|c| c.get("serial_port")).unwrap();
+          let serial = SerialPort::open(port)?;
+          Ok(Self { serial })
+      }
+  }
+  ```
+  After (v0.12: no resources needed, use `()` and ignore `_res`):
+  ```rust
+  impl CuTask for TelemetryTask {
+      type Resources<'r> = ();
+
+      fn new(cfg: Option<&ComponentConfig>, _res: ()) -> CuResult<Self> {
+          let port: String = cfg.and_then(|c| c.get("serial_port")).unwrap();
+          let serial = SerialPort::open(port)?;
+          Ok(Self { serial })
+      }
+  }
+  ```
+  After (v0.12: with resources):
+  ```rust
+  pub struct TelemetryResources<'r> {
+      pub serial: Owned<SerialPort>,
+  }
+
+  impl<'r> ResourceBindings<'r> for TelemetryResources<'r> {
+      type Binding = TelemetryBinding;
+
+      fn from_bindings(
+          mgr: &'r mut ResourceManager,
+          map: Option<&ResourceBindingMap<Self::Binding>>,
+      ) -> CuResult<Self> {
+          let map = map.expect("serial binding");
+          let serial = mgr.take(map.get(TelemetryBinding::Serial).unwrap().typed())?;
+          Ok(Self { serial })
+      }
+  }
+
+  impl CuTask for TelemetryTask {
+      type Resources<'r> = TelemetryResources<'r>;
+
+      fn new(_cfg: Option<&ComponentConfig>, res: Self::Resources<'_>) -> CuResult<Self> {
+          Ok(Self { serial: res.serial.0 })
+      }
+  }
+  ```
+
+- **Messages must implement `Deserialize`**  
+  Why: every Copper message now round-trips through serde so comm systems (Zenoh bridges, Copper-to-Copper, Copper-to-foreign) stay compatible across transports with the flexibility of serde. `CuMsgPayload` now requires `DeserializeOwned`. ([#648])
+
+## New Features
+
+- **Resources system (bundles + two-phase init + exports)**  
+  Define hardware endpoints and shared system services (serial ports, buses, thread pools, memory arenas, etc.) in `copperconfig.ron` and bind them by name to tasks/bridges. Think of it as a hardware abstraction/wiring layer: tasks ask for named resources and the config decides which board resource they get. Resource tables are now rendered in DAGs. ([#557], [#580], [#581], [#579], [#562], [#619], [#631])  
+  ![Resource tables in DAGs](imgs/v0.12-fc-resource-table.png)
+
+- **Multi-output tasks**  
+  Tasks can emit multiple outputs natively, unlocking richer graph topologies. ([#635])  
+  ![Multi-output DAG](imgs/v0.12-multi-output-dag.png)
+
+- **Mission/DAG rendering upgrades**  
+  Custom SVG renderer, clearer layout, legend/credit, and CuGraph helpers for repeated patterns. ([#588], [#642], [#589], [#611], [#556])  
+  Generate your own with: `cargo run -p cu29-runtime --bin cu29-rendercfg -- examples/<app>/copperconfig.ron --mission <id>` (writes `output.svg`, add `--open` to preview)  
+  ![DAG rendering](imgs/v0.12-dag-rendering.png)
+
+- **Logging additions**  
+  New textlogs support, a temporary EOF marker to recover logs cleanly after abrupt power loss (think yanking a drone battery), and FC log extraction helpers. ([#623], [#535], [#593])
+
+## Flight Controller SDK (MVP+)
+
+This is now a strong base for autonomous flying machines on off-the-shelf hardware, with Copper handling the control, logging, and radio/ESC plumbing.
+
+- **STM32 baseline + DSHOT**  
+  STM32 reference stack with ELRS + storage, plus STM32 DSHOT support. ([#546], [#575], [#577])
+
+- **Video + OSD + tuning**  
+  Video transmission support, battery voltage on OSD, and tuning/airmode improvements. ([#602], [#621], [#622], [#624], [#598])
+
+- **Sensors and AHRS**  
+  BMI088 driver + logging, updated MPU9250 registry driver, generic IMU payload, and base AHRS task. MSP sensor decoding into the FC pipeline. ([#592], [#552], [#536], [#540], [#630])
+
+- **Optical flow mission**  
+  The `flow` mission is the base FC graph plus the optical flow sensor and its logging, so you can toggle it without rewriting the baseline mission. ([#647])
+
+## Enhancements
+
+- **CuError cause chaining** for clearer error context. ([#608])
+- **Default double-buffering for Copperlists**. ([#578])
+- **Cu-bincode fork** to stabilize embedded serialization. ([#576])
+- **Worktree and justfile polish** for dev workflows. ([#597], [#605], [#606], [#607])
+
+## Bug Fixes
+
+- Multi-input routing bug fixed. ([#604])
+- Background task determinism restored. ([#533])
+- Consolemon exit crash fixed. ([#555])
+- `no_std` logmon compile fix. ([#550])
+- Compile test now emits distinct errors per channel. ([#570])
+
+## Dependency Updates
+
+- `defmt` 1.0 ([#634])
+- `buddy_system_allocator` 0.12 ([#636])
+- `embedded-alloc` 0.7 ([#599])
+- `linux-embedded-hal` 0.4 ([#539])
+- `bevy` 0.17 ([#590])
+- `iceoryx2` 0.8 ([#587])
+- `rerun` 0.28 ([#574])
+- `cached-path` 0.10 ([#573])
+- `svg` 0.18 ([#601])
+- `tui-widgets` 0.7 ([#600])
+
+## Special thanks
+
+- [Yang Zhou](https://github.com/makeecat) for release engineering work (CI refactors, parallelism, and caching) that kept the pace of this release.
+
+---
+
 # v0.11.0 - 2025-11-26
 
 ## High Level
