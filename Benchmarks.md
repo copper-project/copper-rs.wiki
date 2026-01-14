@@ -2,7 +2,7 @@ Those are the results from the Copper Caterpillar benchmark, stress testing the 
 
 Conditions: if possible the framework needs to deterministically log every single task output.
 
-## Copper
+## Copper [Full determinism]
 ```
 Task     Min        Max         Mean   Stddev  Ø Jitter  Max Jitter
 src      9 ns       16.250 µs   15 ns  17 ns   6 ns      16.240 µs
@@ -27,7 +27,7 @@ End2End  200 ns     165.930 µs  269 ns 111 ns  29 ns     165.651 µs
 ```
 
 
-## ROS2 Jazzy.
+## ROS2 Jazzy [Non-deterministic logging]
 ``` 
 Task            Min         Max       Mean      Stddev     Jitter  Max Jitter
   src        5.460 us   21.790 us  14.099 us    4.173 us   4.198 us   13.190 us
@@ -50,7 +50,32 @@ Task            Min         Max       Mean      Stddev     Jitter  Max Jitter
   End2End  531.307 us  372.774 ms  64.145 ms  116.788 ms  28.675 ms   99.990 ms
 ```
 
-## Horus 
+
+## dora-rs [No determinism]
+```
+Task            Min         Max        Mean     Stddev     Jitter  Max Jitter
+src       12.473 us  138.856 us   27.583 us   7.937 us   7.367 us  113.012 us
+ct-0      23.050 us  232.393 us   38.916 us   9.426 us   7.147 us  200.693 us
+gpio-0    23.410 us  229.243 us   36.884 us   7.607 us   6.006 us  188.513 us
+ct-1      24.230 us  230.773 us   38.940 us   7.827 us   5.925 us  198.453 us
+gpio-1    22.691 us  221.653 us   37.871 us   7.613 us   6.271 us  188.073 us
+ct-2      25.291 us  231.763 us   40.015 us   7.644 us   6.093 us  189.803 us
+gpio-2    21.540 us  185.332 us   38.238 us   8.569 us   6.510 us  145.932 us
+ct-3      25.751 us  186.022 us   40.595 us   8.568 us   6.522 us  140.741 us
+gpio-3    22.191 us  192.583 us   38.282 us   9.192 us   6.693 us  158.373 us
+ct-4      24.830 us  198.073 us   40.413 us   9.129 us   6.601 us  162.022 us
+gpio-4    22.541 us  191.303 us   37.903 us   8.023 us   6.480 us  157.532 us
+ct-5      24.730 us  194.512 us   40.259 us   8.250 us   6.428 us  153.441 us
+gpio-5    21.250 us  182.382 us   37.718 us   8.061 us   6.490 us  152.132 us
+ct-6      24.121 us  157.732 us   39.902 us   7.953 us   6.458 us  121.792 us
+gpio-6    20.870 us  139.071 us   37.288 us   7.741 us   6.436 us  108.250 us
+ct-7      23.641 us  142.061 us   39.581 us   8.026 us   6.685 us  112.720 us
+gpio-7    22.860 us  395.534 us   38.793 us   9.949 us   6.704 us  352.914 us
+End2End  262.093 us  737.848 us  357.926 us  43.518 us  30.188 us  377.285 us
+```
+
+
+## Horus [Deterministic]
 ```
 Task            Min         Max        Mean     Stddev     Jitter  Max Jitter
 src        4.110 us   70.151 us   36.467 us  15.213 us   9.616 us   48.771 us
@@ -73,25 +98,3 @@ gpio-7       660 ns   27.001 us    1.405 us   2.001 us     575 ns   25.881 us
 End2End  170.973 us  422.748 us  306.218 us  52.525 us  42.404 us  166.743 us
 ```
 
-dora-rs 
-```
-Task            Min         Max        Mean     Stddev     Jitter  Max Jitter
-src       12.473 us  138.856 us   27.583 us   7.937 us   7.367 us  113.012 us
-ct-0      23.050 us  232.393 us   38.916 us   9.426 us   7.147 us  200.693 us
-gpio-0    23.410 us  229.243 us   36.884 us   7.607 us   6.006 us  188.513 us
-ct-1      24.230 us  230.773 us   38.940 us   7.827 us   5.925 us  198.453 us
-gpio-1    22.691 us  221.653 us   37.871 us   7.613 us   6.271 us  188.073 us
-ct-2      25.291 us  231.763 us   40.015 us   7.644 us   6.093 us  189.803 us
-gpio-2    21.540 us  185.332 us   38.238 us   8.569 us   6.510 us  145.932 us
-ct-3      25.751 us  186.022 us   40.595 us   8.568 us   6.522 us  140.741 us
-gpio-3    22.191 us  192.583 us   38.282 us   9.192 us   6.693 us  158.373 us
-ct-4      24.830 us  198.073 us   40.413 us   9.129 us   6.601 us  162.022 us
-gpio-4    22.541 us  191.303 us   37.903 us   8.023 us   6.480 us  157.532 us
-ct-5      24.730 us  194.512 us   40.259 us   8.250 us   6.428 us  153.441 us
-gpio-5    21.250 us  182.382 us   37.718 us   8.061 us   6.490 us  152.132 us
-ct-6      24.121 us  157.732 us   39.902 us   7.953 us   6.458 us  121.792 us
-gpio-6    20.870 us  139.071 us   37.288 us   7.741 us   6.436 us  108.250 us
-ct-7      23.641 us  142.061 us   39.581 us   8.026 us   6.685 us  112.720 us
-gpio-7    22.860 us  395.534 us   38.793 us   9.949 us   6.704 us  352.914 us
-End2End  262.093 us  737.848 us  357.926 us  43.518 us  30.188 us  377.285 us
-```
