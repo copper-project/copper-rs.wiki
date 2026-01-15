@@ -127,6 +127,59 @@ This is now a strong base for autonomous flying machines on off-the-shelf hardwa
 
 - [Yang Zhou](https://github.com/makeecat) for release engineering work (CI refactors, parallelism, and caching) that kept the pace of this release.
 
+<!-- v0.12.0 PR links -->
+[#533]: https://github.com/copper-project/copper-rs/pull/533
+[#535]: https://github.com/copper-project/copper-rs/pull/535
+[#539]: https://github.com/copper-project/copper-rs/pull/539
+[#546]: https://github.com/copper-project/copper-rs/pull/546
+[#550]: https://github.com/copper-project/copper-rs/pull/550
+[#552]: https://github.com/copper-project/copper-rs/pull/552
+[#555]: https://github.com/copper-project/copper-rs/pull/555
+[#556]: https://github.com/copper-project/copper-rs/pull/556
+[#557]: https://github.com/copper-project/copper-rs/pull/557
+[#562]: https://github.com/copper-project/copper-rs/pull/562
+[#570]: https://github.com/copper-project/copper-rs/pull/570
+[#573]: https://github.com/copper-project/copper-rs/pull/573
+[#574]: https://github.com/copper-project/copper-rs/pull/574
+[#575]: https://github.com/copper-project/copper-rs/pull/575
+[#576]: https://github.com/copper-project/copper-rs/pull/576
+[#577]: https://github.com/copper-project/copper-rs/pull/577
+[#578]: https://github.com/copper-project/copper-rs/pull/578
+[#579]: https://github.com/copper-project/copper-rs/pull/579
+[#580]: https://github.com/copper-project/copper-rs/pull/580
+[#581]: https://github.com/copper-project/copper-rs/pull/581
+[#587]: https://github.com/copper-project/copper-rs/pull/587
+[#588]: https://github.com/copper-project/copper-rs/pull/588
+[#589]: https://github.com/copper-project/copper-rs/pull/589
+[#590]: https://github.com/copper-project/copper-rs/pull/590
+[#592]: https://github.com/copper-project/copper-rs/pull/592
+[#593]: https://github.com/copper-project/copper-rs/pull/593
+[#597]: https://github.com/copper-project/copper-rs/pull/597
+[#598]: https://github.com/copper-project/copper-rs/pull/598
+[#599]: https://github.com/copper-project/copper-rs/pull/599
+[#600]: https://github.com/copper-project/copper-rs/pull/600
+[#601]: https://github.com/copper-project/copper-rs/pull/601
+[#602]: https://github.com/copper-project/copper-rs/pull/602
+[#604]: https://github.com/copper-project/copper-rs/pull/604
+[#605]: https://github.com/copper-project/copper-rs/pull/605
+[#606]: https://github.com/copper-project/copper-rs/pull/606
+[#607]: https://github.com/copper-project/copper-rs/pull/607
+[#608]: https://github.com/copper-project/copper-rs/pull/608
+[#611]: https://github.com/copper-project/copper-rs/pull/611
+[#619]: https://github.com/copper-project/copper-rs/pull/619
+[#621]: https://github.com/copper-project/copper-rs/pull/621
+[#622]: https://github.com/copper-project/copper-rs/pull/622
+[#623]: https://github.com/copper-project/copper-rs/pull/623
+[#624]: https://github.com/copper-project/copper-rs/pull/624
+[#630]: https://github.com/copper-project/copper-rs/pull/630
+[#631]: https://github.com/copper-project/copper-rs/pull/631
+[#634]: https://github.com/copper-project/copper-rs/pull/634
+[#635]: https://github.com/copper-project/copper-rs/pull/635
+[#636]: https://github.com/copper-project/copper-rs/pull/636
+[#642]: https://github.com/copper-project/copper-rs/pull/642
+[#647]: https://github.com/copper-project/copper-rs/pull/647
+[#648]: https://github.com/copper-project/copper-rs/pull/648
+
 ---
 
 # v0.11.0 - 2025-11-26
