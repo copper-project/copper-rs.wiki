@@ -1,5 +1,8 @@
 Those are the results from the Copper Caterpillar benchmark, stress testing the latency overhead of robotics middleware.
 
+**Lower is better. LOG SCALE**
+<img width="1080" height="456" alt="image" src="https://github.com/user-attachments/assets/2426bb62-4a80-4d7e-b163-965987e946bd" />
+
 Conditions: if possible the framework needs to deterministically log every single task output.
 
 ## Copper [Fully deterministic]
