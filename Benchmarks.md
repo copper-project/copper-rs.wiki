@@ -6,7 +6,10 @@ Those are the results from the Copper Caterpillar benchmark, stress testing the 
 
 Conditions: if possible the framework needs to deterministically log every single task output.
 
-## Copper [Fully deterministic] [Benchmark code](https://github.com/copper-project/copper-rs/tree/master/examples/cu_caterpillar)
+## Copper [Fully deterministic] 
+
+[Benchmark code](https://github.com/copper-project/copper-rs/tree/master/examples/cu_caterpillar)
+
 ```
 Task          Min           Max         Mean       Stddev     Jitter      Max Jitter
 src           9 ns         23.041 µs    13 ns      19 ns      5 ns        23.031 µs
@@ -37,6 +40,11 @@ sudo chrt -f 80 ../../target/screaming/cu-caterpillar
 ```
 
 ## ROS2 Jazzy [Non-deterministic logging]
+
+Vanilla out of the box config.
+
+[Benchmark code](https://github.com/copper-project/copper-rs/tree/master/examples/ros_caterpillar)
+
 ``` 
 Task            Min         Max        Mean      Stddev      Jitter  Max Jitter
 src        9.640 us  109.382 us   39.887 us   14.000 us   12.896 us   73.961 us
@@ -61,6 +69,11 @@ End2End  489.747 us    1.363 ms    1.001 ms  266.350 us  244.091 us  770.909 us
 
 
 ## dora-rs [Non-deterministic logging]
+
+Vanilla out of the box config.
+
+[Benchmark code](https://github.com/copper-project/copper-rs/tree/master/examples/dora_caterpillar)
+
 ```
 Task            Min         Max        Mean     Stddev     Jitter  Max Jitter
 src       12.473 us  138.856 us   27.583 us   7.937 us   7.367 us  113.012 us
@@ -85,6 +98,12 @@ End2End  262.093 us  737.848 us  357.926 us  43.518 us  30.188 us  377.285 us
 
 
 ## Horus [Deterministic]
+
+Deterministic configuration.
+
+[Benchmark code](https://github.com/copper-project/copper-rs/tree/master/examples/horus_caterpillar)
+
+
 ```
 Task            Min         Max        Mean     Stddev     Jitter  Max Jitter
 src        1.220 us   27.061 us    8.272 us   4.609 us   4.063 us   24.080 us
