@@ -29,25 +29,25 @@ End2End  200 ns     165.930 µs  269 ns 111 ns  29 ns     165.651 µs
 
 ## ROS2 Jazzy [Non-deterministic logging]
 ``` 
-Task            Min         Max       Mean      Stddev     Jitter  Max Jitter
-  src        5.460 us   21.790 us  14.099 us    4.173 us   4.198 us   13.190 us
-  ct-0       7.520 us   49.600 us  29.072 us   12.604 us   7.505 us   24.061 us
-  gpio-0        10 ns       50 ns      31 ns       11 ns      11 ns       20 ns
-  ct-1      11.710 us   34.420 us  20.132 us    7.503 us   6.819 us   21.090 us
-  gpio-1        30 ns       50 ns      39 ns        8 ns       8 ns       20 ns
-  ct-2       9.350 us   37.721 us  25.131 us    9.852 us   6.979 us   23.881 us
-  gpio-2        20 ns       90 ns      41 ns       21 ns      25 ns       60 ns
-  ct-3       5.981 us   37.481 us  21.899 us    8.878 us   6.963 us   26.421 us
-  gpio-3        10 ns       80 ns      42 ns       23 ns      23 ns       50 ns
-  ct-4       6.440 us   38.940 us  27.459 us    9.692 us   6.069 us   27.270 us
-  gpio-4        20 ns       50 ns      31 ns        7 ns       8 ns       30 ns
-  ct-5      10.680 us   53.521 us  24.401 us   11.248 us   7.042 us   40.491 us
-  gpio-5        10 ns       50 ns      28 ns       10 ns       8 ns       20 ns
-  ct-6       6.990 us   37.771 us  23.076 us    8.659 us   5.643 us   19.719 us
-  gpio-6        20 ns       50 ns      33 ns        8 ns       6 ns       20 ns
-  ct-7       8.200 us   34.681 us  17.586 us    8.328 us   6.202 us   25.721 us
-  gpio-7        20 ns       90 ns      43 ns       21 ns      17 ns       60 ns
-  End2End  531.307 us  372.774 ms  64.145 ms  116.788 ms  28.675 ms   99.990 ms
+Task            Min         Max        Mean      Stddev      Jitter  Max Jitter
+src        9.640 us  109.382 us   39.887 us   14.000 us   12.896 us   73.961 us
+ct-0      33.870 us  200.652 us  118.628 us   39.627 us   37.286 us  145.231 us
+gpio-0    36.481 us  179.183 us  112.441 us   36.312 us   34.283 us  112.872 us
+ct-1      38.330 us  195.153 us  114.098 us   34.291 us   32.761 us  117.882 us
+gpio-1    33.331 us  186.943 us  115.215 us   34.760 us   32.096 us  119.911 us
+ct-2      49.851 us  187.203 us  127.321 us   37.011 us   34.523 us  123.021 us
+gpio-2    49.080 us  227.773 us  116.513 us   33.809 us   32.018 us  104.222 us
+ct-3      53.601 us  201.662 us  117.278 us   34.520 us   32.005 us  112.642 us
+gpio-3    44.470 us  165.552 us  104.015 us   27.142 us   24.574 us   95.052 us
+ct-4      53.880 us  171.622 us  113.354 us   30.828 us   26.051 us  100.452 us
+gpio-4    45.360 us  157.232 us   98.470 us   25.799 us   24.251 us   75.520 us
+ct-5      57.451 us  165.253 us  110.800 us   26.610 us   25.607 us   83.361 us
+gpio-5    43.031 us  189.073 us   98.054 us   29.255 us   26.550 us  122.702 us
+ct-6      51.251 us  222.393 us  106.866 us   30.459 us   27.673 us   99.251 us
+gpio-6    35.740 us  156.332 us   94.196 us   29.924 us   26.729 us   92.701 us
+ct-7      36.560 us  171.342 us   98.403 us   30.115 us   28.064 us  123.923 us
+gpio-7    40.851 us  140.922 us   94.233 us   23.581 us   23.390 us   86.100 us
+End2End  489.747 us    1.363 ms    1.001 ms  266.350 us  244.091 us  770.909 us
 ```
 
 
