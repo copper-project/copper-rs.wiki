@@ -41,6 +41,8 @@ cargo build --profile screaming
 sudo chrt -f 80 ../../target/screaming/cu-caterpillar
 ```
 
+Note: at that scale we are measuring how much it takes to ... measure time. Copper has basically 0 overhead lockless comms.
+
 ## ROS2 Jazzy [Non-deterministic logging]
 
 Vanilla out of the box config.
