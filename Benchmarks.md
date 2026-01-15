@@ -33,7 +33,7 @@ End2End     200 ns         39.215 µs   218 ns      73 ns      7 ns        38.99
 ```
 
 Ran with:
-```bash
+```Bash
 cd examples/cu_caterpillar
 cargo build --profile screaming
 sudo chrt -f 80 ../../target/screaming/cu-caterpillar
