@@ -265,6 +265,9 @@ We are waiting for a couple of rp2350-based FC boards to test it in flight but i
 [#498]: https://github.com/copper-project/copper-rs/pull/498
 [#499]: https://github.com/copper-project/copper-rs/pull/499
 [#500]: https://github.com/copper-project/copper-rs/pull/500
+[#503]: https://github.com/copper-project/copper-rs/pull/503
+[#504]: https://github.com/copper-project/copper-rs/pull/504
+[#506]: https://github.com/copper-project/copper-rs/pull/506
 [#507]: https://github.com/copper-project/copper-rs/pull/507
 [#509]: https://github.com/copper-project/copper-rs/pull/509
 [#510]: https://github.com/copper-project/copper-rs/pull/510
@@ -329,6 +332,7 @@ Major milestone: **baremetal** support lands across the stack, SD/eMMC logging b
 [#459]: https://github.com/copper-project/copper-rs/pull/459
 [#460]: https://github.com/copper-project/copper-rs/pull/460
 [#461]: https://github.com/copper-project/copper-rs/pull/461
+[#462]: https://github.com/copper-project/copper-rs/pull/462
 [#466]: https://github.com/copper-project/copper-rs/pull/466
 [#467]: https://github.com/copper-project/copper-rs/pull/467
 [#468]: https://github.com/copper-project/copper-rs/pull/468
@@ -386,9 +390,12 @@ Point release improving simulation control, fixing task indexing bugs, and refre
 
 
 <!-- v0.9.1 PR/issue links -->
+[#414]: https://github.com/copper-project/copper-rs/pull/414
+[#415]: https://github.com/copper-project/copper-rs/pull/415
 [#416]: https://github.com/copper-project/copper-rs/pull/416
 [#419]: https://github.com/copper-project/copper-rs/pull/419
 [#420]: https://github.com/copper-project/copper-rs/pull/420
+[#423]: https://github.com/copper-project/copper-rs/pull/423
 [#424]: https://github.com/copper-project/copper-rs/pull/424
 [#425]: https://github.com/copper-project/copper-rs/pull/425
 [#426]: https://github.com/copper-project/copper-rs/pull/426
@@ -547,7 +554,7 @@ The log checked out OK.
 
 ```
 
-- Added a runtime rate target configuration (#410): Copper can be **too** fast, especially with the introduction of background tasks. We added a way to rate limit the CopperList creation, exactly like a frame rate limiter would work in games because probably your robot doesn't need 500KHz refresh rates normal use cases.
+- Added a runtime rate target configuration ([#410]): Copper can be **too** fast, especially with the introduction of background tasks. We added a way to rate limit the CopperList creation, exactly like a frame rate limiter would work in games because probably your robot doesn't need 500KHz refresh rates normal use cases.
 
 For example limit at 100Hz:
 
@@ -559,7 +566,7 @@ For example limit at 100Hz:
     tasks: [
 ```
 
-- Adds a way to disable logging for some tasks. (#407)
+- Adds a way to disable logging for some tasks. ([#407])
 
 With the determinism built in Copper, you might not want to log everything. We added a way to disable the logging of any task output.
 It will keep the metadata of the output though (Time of Validity, Status string ....)
@@ -603,17 +610,17 @@ type MyTemporalData = CuStampData<f64, ()>;
 // And use them directly as a field in your tasks.
 ```
 
-- **resim implemented for cu-caterpillar** (#364): added that to our venerable example to test out various logger features easily.
-- **cargo cubuild** (#365): helps you debug when a change causes a code compilation error in the generated code. Just use that instead of `build` and it will insert the generated code at the macros spot and compile it.
+- **resim implemented for cu-caterpillar** ([#364]): added that to our venerable example to test out various logger features easily.
+- **cargo cubuild** ([#365]): helps you debug when a change causes a code compilation error in the generated code. Just use that instead of `build` and it will insert the generated code at the macros spot and compile it.
 - **CuCompactString**: Better log and debug output showing the string nicely.
 
 ## Bug fixes
 
-- Unified Logger Poisoned lock (#390): We had a cascading error when the main thread would panic and drop the logger.
-- Task DAG in the Monitoring UI is slow (#391): Thanks to Matthew Ashton-Knochel from working with tui-nodes folks to optimise the direct rendering mode of it.
-- Restored the original log debug behavior (#381): if nothing is specified -> debug builds enable log-debug, -> release buids enable log-info.  if anything is specified, it will repect the user's choice.
-- Unconditionally install ctrl-c handler (#375): instead of relying on user's code to handle that as it can cause easy log corruption.
-- Fix CuCompactString initialization CuListsManager (#409): a zero init of the copper list created status strings that are all 24x `\\0`. This fixes it with a correct initialzation that set them at length 0 instead. It was wasting a bunch of log space for no reason.
+- Unified Logger Poisoned lock ([#390]): We had a cascading error when the main thread would panic and drop the logger.
+- Task DAG in the Monitoring UI is slow ([#391]): Thanks to Matthew Ashton-Knochel from working with tui-nodes folks to optimise the direct rendering mode of it.
+- Restored the original log debug behavior ([#381]): if nothing is specified -> debug builds enable log-debug, -> release buids enable log-info.  if anything is specified, it will repect the user's choice.
+- Unconditionally install ctrl-c handler ([#375]): instead of relying on user's code to handle that as it can cause easy log corruption.
+- Fix CuCompactString initialization CuListsManager ([#409]): a zero init of the copper list created status strings that are all 24x `\\0`. This fixes it with a correct initialzation that set them at length 0 instead. It was wasting a bunch of log space for no reason.
 
 ## Dependency updates
 
