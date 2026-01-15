@@ -258,6 +258,23 @@ We are waiting for a couple of rp2350-based FC boards to test it in flight but i
 
 - [Yang Zhou](https://github.com/makeecat) for making our Weekly CI keep up with this crazy pace of development!
 
+<!-- v0.11.0 PR/issue links -->
+[#490]: https://github.com/copper-project/copper-rs/pull/490
+[#491]: https://github.com/copper-project/copper-rs/pull/491
+[#495]: https://github.com/copper-project/copper-rs/pull/495
+[#498]: https://github.com/copper-project/copper-rs/pull/498
+[#499]: https://github.com/copper-project/copper-rs/pull/499
+[#500]: https://github.com/copper-project/copper-rs/pull/500
+[#507]: https://github.com/copper-project/copper-rs/pull/507
+[#509]: https://github.com/copper-project/copper-rs/pull/509
+[#510]: https://github.com/copper-project/copper-rs/pull/510
+[#511]: https://github.com/copper-project/copper-rs/pull/511
+[#512]: https://github.com/copper-project/copper-rs/pull/512
+[#513]: https://github.com/copper-project/copper-rs/pull/513
+[#514]: https://github.com/copper-project/copper-rs/pull/514
+[#516]: https://github.com/copper-project/copper-rs/pull/516
+[#526]: https://github.com/copper-project/copper-rs/pull/526
+
 ---
 
 # v0.10.0 - 2025-10-19
@@ -293,6 +310,35 @@ Major milestone: **baremetal** support lands across the stack, SD/eMMC logging b
 
 - **Stabilized std/no_std/sim combos** and removed legacy `host` feature in favor of explicit `std` flags where applicable. ([#462])  
 - **Config & runtime refactors** for embedded storage backends in `CuApplication`. ([#472])  
+
+
+<!-- v0.10.0 PR/issue links -->
+[#444]: https://github.com/copper-project/copper-rs/pull/444
+[#446]: https://github.com/copper-project/copper-rs/pull/446
+[#447]: https://github.com/copper-project/copper-rs/pull/447
+[#449]: https://github.com/copper-project/copper-rs/pull/449
+[#450]: https://github.com/copper-project/copper-rs/pull/450
+[#451]: https://github.com/copper-project/copper-rs/pull/451
+[#452]: https://github.com/copper-project/copper-rs/pull/452
+[#453]: https://github.com/copper-project/copper-rs/pull/453
+[#454]: https://github.com/copper-project/copper-rs/pull/454
+[#455]: https://github.com/copper-project/copper-rs/pull/455
+[#456]: https://github.com/copper-project/copper-rs/pull/456
+[#457]: https://github.com/copper-project/copper-rs/pull/457
+[#458]: https://github.com/copper-project/copper-rs/pull/458
+[#459]: https://github.com/copper-project/copper-rs/pull/459
+[#460]: https://github.com/copper-project/copper-rs/pull/460
+[#461]: https://github.com/copper-project/copper-rs/pull/461
+[#466]: https://github.com/copper-project/copper-rs/pull/466
+[#467]: https://github.com/copper-project/copper-rs/pull/467
+[#468]: https://github.com/copper-project/copper-rs/pull/468
+[#470]: https://github.com/copper-project/copper-rs/pull/470
+[#472]: https://github.com/copper-project/copper-rs/pull/472
+[#473]: https://github.com/copper-project/copper-rs/pull/473
+[#474]: https://github.com/copper-project/copper-rs/pull/474
+[#476]: https://github.com/copper-project/copper-rs/pull/476
+[#477]: https://github.com/copper-project/copper-rs/pull/477
+[#478]: https://github.com/copper-project/copper-rs/pull/478
 
 ---
 
@@ -337,6 +383,20 @@ Point release improving simulation control, fixing task indexing bugs, and refre
 - `cudarc` → **0.17.0**. ([#419])
 - GitHub Actions: `Jimver/cuda-toolkit` **0.2.26 → 0.2.27**. ([#425])
 - GitHub Actions: `actions/checkout` **v5**. ([#423])
+
+
+<!-- v0.9.1 PR/issue links -->
+[#416]: https://github.com/copper-project/copper-rs/pull/416
+[#419]: https://github.com/copper-project/copper-rs/pull/419
+[#420]: https://github.com/copper-project/copper-rs/pull/420
+[#424]: https://github.com/copper-project/copper-rs/pull/424
+[#425]: https://github.com/copper-project/copper-rs/pull/425
+[#426]: https://github.com/copper-project/copper-rs/pull/426
+[#427]: https://github.com/copper-project/copper-rs/pull/427
+[#428]: https://github.com/copper-project/copper-rs/pull/428
+[#429]: https://github.com/copper-project/copper-rs/pull/429
+[#430]: https://github.com/copper-project/copper-rs/pull/430
+[#431]: https://github.com/copper-project/copper-rs/pull/431
 
 ---
 
@@ -564,6 +624,21 @@ type MyTemporalData = CuStampData<f64, ()>;
 - glam -> 0.30.x
 - thiserror -> 2.x
 
+<!-- v0.9.0 PR/issue links -->
+[#364]: https://github.com/copper-project/copper-rs/pull/364
+[#365]: https://github.com/copper-project/copper-rs/pull/365
+[#369]: https://github.com/copper-project/copper-rs/pull/369
+[#375]: https://github.com/copper-project/copper-rs/pull/375
+[#381]: https://github.com/copper-project/copper-rs/pull/381
+[#390]: https://github.com/copper-project/copper-rs/pull/390
+[#391]: https://github.com/copper-project/copper-rs/pull/391
+[#407]: https://github.com/copper-project/copper-rs/pull/407
+[#409]: https://github.com/copper-project/copper-rs/pull/409
+[#410]: https://github.com/copper-project/copper-rs/pull/410
+
+
+---
+
 # v0.8.0 - 2025-05-26
 
 ## High level
@@ -623,6 +698,21 @@ cu29 = { version = "0.7.0", features = ["log-level-debug"] }
 * **`iceoryx2-bb-log`** bumped to 0.6.1 ([#340](https://github.com/copper-project/copper-rs/pull/340))
 * **`uom`** bumped to 0.37.0 ([#339](https://github.com/copper-project/copper-rs/pull/339))
 * **Other crates**: `cached-path`, `iyes_perf_ui`, `faer`, `ron`, `petgraph`, `nix`, etc. updated to support Bevy 0.16 and latest Rust editions.
+
+<!-- v0.8.0 PR/issue links -->
+[#190]: https://github.com/copper-project/copper-rs/issues/190
+[#294]: https://github.com/copper-project/copper-rs/pull/294
+[#303]: https://github.com/copper-project/copper-rs/pull/303
+[#316]: https://github.com/copper-project/copper-rs/pull/316
+[#328]: https://github.com/copper-project/copper-rs/pull/328
+[#332]: https://github.com/copper-project/copper-rs/pull/332
+[#334]: https://github.com/copper-project/copper-rs/pull/334
+[#337]: https://github.com/copper-project/copper-rs/pull/337
+[#338]: https://github.com/copper-project/copper-rs/pull/338
+[#343]: https://github.com/copper-project/copper-rs/pull/343
+[#345]: https://github.com/copper-project/copper-rs/pull/345
+[#348]: https://github.com/copper-project/copper-rs/pull/348
+
 
 ---
 
@@ -707,6 +797,19 @@ They can be transformed back and forth with `into()` from [Faer](https://github.
 - **Bevy perf-ui** is back (overlay for bevy) and can be used in your simulations (see cu-balancebot) [#263] Thanks [@AS1100K](https://github.com/AS1100K)!
 
 And finally special thanks to [@makeecat](https://github.com/makeecat) for the ongoing help on the CI/CD that starts to be a complicated piece of machinery at this point.
+
+<!-- v0.7.0 PR/issue links -->
+[#239]: https://github.com/copper-project/copper-rs/pull/239
+[#240]: https://github.com/copper-project/copper-rs/pull/240
+[#244]: https://github.com/copper-project/copper-rs/pull/244
+[#245]: https://github.com/copper-project/copper-rs/pull/245
+[#246]: https://github.com/copper-project/copper-rs/pull/246
+[#247]: https://github.com/copper-project/copper-rs/pull/247
+[#248]: https://github.com/copper-project/copper-rs/pull/248
+[#251]: https://github.com/copper-project/copper-rs/pull/251
+[#263]: https://github.com/copper-project/copper-rs/pull/263
+
+---
 
 # v0.6.0 - 2025-01-20
 
@@ -805,6 +908,8 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 - **X11 support for Bevy on Linux**: Apparently some people have not migrated to Wayland yet :P. Thanks [@Paulotten](https://github.com/paulotten)
 
 - Missing ./logs would make cu-balancebot-sim crash: thanks [@vsenn](https://github.com/vsenn) for reporting this.
+
+---
 
 # v0.5.1 - 2024-12-05
 
