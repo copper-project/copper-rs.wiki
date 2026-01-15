@@ -26,7 +26,7 @@ gpio-7        0 ns         28.249 µs     6 ns      14 ns      4 ns        28.24
 End2End     200 ns         39.215 µs   218 ns      73 ns      7 ns        38.995 µs
 ```
 Ran with:
-```
+```bash
 cd examples/cu_caterpillar
 cargo build --profile screaming
 sudo chrt -f 80 ../../target/screaming/cu-caterpillar
