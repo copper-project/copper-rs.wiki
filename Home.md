@@ -2,9 +2,10 @@
 
 <img src="imgs/cu29.png" width="80" align="right" alt="Copper logo" />
 
-Copper is a deterministic robotics runtime written in Rust. Think of it as a "game engine for robots": describe your system declaratively, compile the schedule, and run deterministically from cloud simulation down to embedded controllers.
+Copper is a deterministic robotics runtime written in Rust. Think of it as a "game engine for robots": describe your system declaratively and Copper will create as custom scheduler and run it deterministically from cloud simulation down to embedded controllers.
 
 **Why Copper**
+
 - ⚡ Sub-microsecond latency with a zero-alloc, data-oriented runtime. Comparative benchmarks with ROS2 and others [here](Benchmarks)
 - ⏱️ Deterministic replay for debugging and certification.
 - 🧠 Interoperable with ROS 2 via bridges.
