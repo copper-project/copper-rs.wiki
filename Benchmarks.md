@@ -8,6 +8,8 @@ Conditions: if possible the framework needs to deterministically log every singl
 
 ## Copper [Fully deterministic] 
 
+Vanilla Copper Application and config.
+
 [Benchmark code](https://github.com/copper-project/copper-rs/tree/master/examples/cu_caterpillar)
 
 ```
