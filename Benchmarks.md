@@ -6,7 +6,7 @@ Those are the results from the Copper Caterpillar benchmark, stress testing the 
 
 Conditions: if possible the framework needs to deterministically log every single task output.
 
-## Copper [Fully deterministic]
+## Copper [Fully deterministic] [Benchmark code](https://github.com/copper-project/copper-rs/tree/master/examples/cu_caterpillar)
 ```
 Task          Min           Max         Mean       Stddev     Jitter      Max Jitter
 src           9 ns         23.041 µs    13 ns      19 ns      5 ns        23.031 µs
