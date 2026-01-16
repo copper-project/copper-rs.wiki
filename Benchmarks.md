@@ -2,7 +2,7 @@ Those are the results from the Copper Caterpillar benchmark, stress testing the 
 
 **Lower is better. LOG SCALE**
 
-<img width="1080" height="456" alt="image" src="https://github.com/user-attachments/assets/2426bb62-4a80-4d7e-b163-965987e946bd" />
+<img width="1347" height="567" alt="perf" src="https://github.com/user-attachments/assets/f491eb85-4eb4-4de0-85e0-f0ab325af1f1" />
 
 Conditions: if possible the framework needs to deterministically log every single task output.
 
