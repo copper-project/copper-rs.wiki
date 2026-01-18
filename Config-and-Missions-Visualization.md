@@ -1,13 +1,12 @@
 In order to visualize a configuration and the mission you can use this command:
 
 ```bash
-cargo run -p cu29-runtime --bin cu29-rendercfg -- examples/cu_bridge_test/copperconfig.ron
+cd examples/cu_bridge_test
+just dag
 ```
 
 It should produce a file in the current directory called `output.svg` containing a graph like this with all the missions:
-
-<img width="744" height="1778" alt="image" src="https://github.com/user-attachments/assets/a7f881fc-3868-43c3-b609-6b93839aa449" />
-
+<img width="949" height="1777" alt="image" src="https://github.com/user-attachments/assets/f7781f70-fde3-42a6-a1dc-fd9bfff390b1" />
 
 You can also list the missions from the config or only render a specific mission check `--help` for details:
 ```
