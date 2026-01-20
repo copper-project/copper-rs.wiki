@@ -13,18 +13,16 @@ Copper is a deterministic robotics runtime written in Rust. Think of it as a "ga
 
 > Ready to get started? Check out the [README](https://github.com/copper-project/copper-rs#readme) or jump into [Build and Deploy a Copper Application](Build-and-Deploy-a-Copper-Application).
 
----
-## What's New
 
-- 📝 [Copper Release Notes](Copper-Release-Notes)
 
 ## Start Here
 
 | Topic | What you'll get |
 | --- | --- |
-| [Project Templates](Project-Templates) | Scaffold a new Copper project quickly. |
-| [Copper Application Overview](Copper-Application-Overview) | A minimal task graph and runtime walkthrough. |
+
+| 🧭 [Copper Application Overview](Copper-Application-Overview) | A minimal task graph and runtime walk through. |
 | 🚀 [Build and Deploy a Copper Application](Build-and-Deploy-a-Copper-Application) | Project structure, build artifacts, and deployment flow. |
+| 📋 [Project Templates](Project-Templates) | Scaffold a new Copper project quickly. |
 | ⚙️ [Copper Configuration file Reference](Copper-RON-Configuration-Reference) | The RON schema for tasks, messages, and connections. |
 | [Copper Runtime Overview](Copper-Runtime-Overview) | Core runtime concepts and SDK capabilities. |
 | 🗺️ [Copper Configuration and Mission Visualization](Config-and-Missions-Visualization) | Render task graphs and mission definitions. |
@@ -43,6 +41,11 @@ Copper is a deterministic robotics runtime written in Rust. Think of it as a "ga
 | :--: | :--: | :--: |
 | [![Task lifecycle](imgs/lifecycle.svg)](Task-Lifecycle) | [![Deployment](imgs/deployment.svg)](Build-and-Deploy-a-Copper-Application) | [![Missions](imgs/missions.svg)](Config-and-Missions-Visualization) |
 
+---
+
+## What's New
+
+- 📝 [Copper Release Notes](Copper-Release-Notes)
 ## Resources
 
 - 🧱 [List of available components](Available-Components)
