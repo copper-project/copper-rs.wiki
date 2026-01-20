@@ -35,6 +35,7 @@ Copper is a deterministic robotics runtime written in Rust. Think of it as a "ga
 | 🧰 [Resources](Resources) | Wire hardware and shared services into tasks and bridges. |
 | 🔧 [Baremetal Development](Baremetal-Development) | Running Copper as a bare-metal runtime. |
 | 🖥️ [Supported Platforms](Supported-Platforms) | Desktop, mobile, and embedded targets. |
+| 💡 [Contribution Ideas](Ideas) | Larger ideas we would love to collaborate on. |
 
 ## Visual Overview
 
