@@ -19,7 +19,6 @@ Copper is a deterministic robotics runtime written in Rust. Think of it as a "ga
 
 | Topic | What you'll get |
 | --- | --- |
-
 | 🧭 [Copper Application Overview](Copper-Application-Overview) | A minimal task graph and runtime walk through. |
 | 🚀 [Build and Deploy a Copper Application](Build-and-Deploy-a-Copper-Application) | Project structure, build artifacts, and deployment flow. |
 | 📋 [Project Templates](Project-Templates) | Scaffold a new Copper project quickly. |
