@@ -1,3 +1,13 @@
+# v0.13.0 - WIP
+
+## Breaking API Changes
+- [#682]: `ComponentConfig::get<T>()` and `Node::get_param<T>()` now return `Result<Option<T>, ConfigError>` instead of `Option<T>` to propagate type conversion errors; `CuConfig::serialize_ron()` and `deserialize_ron()` now return `CuResult` instead of panicking. See migration guide in the PR description.
+
+
+<!-- v0.13.0 PR links -->
+[#682]: https://github.com/copper-project/copper-rs/pull/682
+
+
 # v0.12.0 - 2026-01-15
 
 ## High Level
