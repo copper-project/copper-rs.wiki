@@ -3,7 +3,7 @@ We are honored you are considering Copper Robotics for your internship!
 We are looking for passionate and curious minds, so share anything that represents your passion:
 
 - any contribution to projects
-- any personal projects and don't be shy we all tried stuff, show what you learn
+- any personal projects and don't be shy we all tried stuff, show what you learned along the way
 
 We assembled ideas on our Idea Box page, pick one if something really resonate with what you would enjoy to do and proudly show off at the end of the internship.
 
