@@ -1,9 +1,5 @@
 # Idea Box
 
-This document describes a set of technical project ideas that reflect the current direction of Copper and copper-rs. Each topic is scoped to be concrete, technically meaningful, and aligned with the core goals of the platform. The intent is to clarify what each project involves and why it is relevant.
-
----
-
 ## Systems ideas
 
 ### Running the full Copper robotics stack in a browser for resimulation
@@ -14,9 +10,9 @@ This project explores running the Copper runtime and core system components insi
 
 The work likely involves:
 - Compiling parts of the Copper runtime to WebAssembly.
-- Providing browser-compatible abstractions for time, IO, and scheduling.
+- Providing browser-compatible abstractions for time & IO.
 - Deterministic replay of recorded execution traces, including message ordering and timing.
-- Basic tooling for stepping through time, inspecting state, and visualizing system behavior.
+- If we have time: Basic tooling for stepping through time, inspecting state, and visualizing system behavior.
 
 **Relevance to Copper**
 
@@ -34,7 +30,7 @@ This is systems-level work involving compilers, runtime design, and execution se
 
 **Description**
 
-This project investigates running Copper as a guest operating system under a hypervisor instead of as a userspace runtime on Linux. The focus is on bootstrapping, isolation, and mapping Copper’s execution model onto virtualized hardware.
+This project investigates running Copper as a guest operating system under a hypervisor instead of as a userspace runtime on Linux or baremetal. The focus is on bootstrapping, isolation, and mapping Copper’s execution model onto virtualized hardware.
 
 Key areas include:
 - Defining the minimal virtual hardware required by Copper.
@@ -44,7 +40,7 @@ Key areas include:
 
 **Relevance to Copper**
 
-Copper is designed around explicit ownership of execution and time. Running as a guest OS makes these boundaries explicit and removes many implicit dependencies on the host system. This work helps clarify Copper’s position in the system stack and informs future work around isolation, safety, and deployment models.
+This RT supervisor deployment is really interesting for applications where the BOM cost is critical, with one safe/RT component running copper on one Guest and a traditional OS on the other for the UI.
 
 **Technical depth**
 
