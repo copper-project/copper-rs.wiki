@@ -1,6 +1,6 @@
 We are honored you are considering Copper Robotics for your internship!
 
-We are looking for passionate and curious minds, so share anything that represents you passion:
+We are looking for passionate and curious minds, so share anything that represents your passion:
 
 - any contribution to projects
 - any personal projects and don't be shy we all tried stuff, show what you learn
