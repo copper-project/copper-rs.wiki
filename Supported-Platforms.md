@@ -35,3 +35,5 @@ But can ALSO run baremetal on microcontrollers. Here it is on our reference plat
 [Copper baremetal development](https://github.com/copper-project/copper-rs/wiki/Baremetal-Development) if you are interested to deploy Copper as an actual Operating System.
 
 <img width="500" src="https://github.com/copper-project/copper-rs/wiki/imgs/baremetal-w-camera.jpg" alt="graph"/>
+
+We also support the [nvidia jetson](Using-Copper-an-NVidia-Jetson)
