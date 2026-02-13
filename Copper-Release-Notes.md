@@ -1,11 +1,115 @@
 # v0.13.0 - WIP
 
+## High Level
+
+This release focuses on developer experience and runtime observability: Reflection/Schema support, remote and time-travel debugging APIs, richer MCAP exports, and a new Rerun-based visualization path. On the runtime side, Linux/std resource wiring is now centralized, the units stack is standardized through `cu29-units`, and simulation/determinism tooling has been strengthened.
+
 ## Breaking API Changes
-- [#682]: `ComponentConfig::get<T>()` and `Node::get_param<T>()` now return `Result<Option<T>, ConfigError>` instead of `Option<T>` to propagate type conversion errors; `CuConfig::serialize_ron()` and `deserialize_ron()` now return `CuResult` instead of panicking. See migration guide in the PR description.
+
+- **Config getters now propagate conversion errors**  
+  `ComponentConfig::get<T>()` and `Node::get_param<T>()` now return `Result<Option<T>, ConfigError>` (instead of `Option<T>`), and `CuConfig::serialize_ron()` / `deserialize_ron()` now return `CuResult` instead of panicking. ([#682])
+- **Reflection is now an explicit feature flag**  
+  If you relied on reflection being implicitly enabled, add the explicit feature in your crate configuration. ([#796])
+- **Units migrated to `cu29-units`**  
+  Repository-wide refactor removes direct `uom` usage in favor of `cu29::units`; update imports and type paths accordingly. ([#815], [#824], [#827])
+
+## New Features
+
+- **Reflection/Schema + debugger APIs**  
+  Added Reflection & Schema support with debug-session integration, plus remote debug and time-travel debugger APIs. ([#793], [#798], [#744], [#792])
+- **Richer log tooling and visualization**  
+  New `cu29-logviz` (Rerun-based visualization), logreader added to workspace templates, and MCAP export precision/progress improvements using exact reflected schemas. ([#768], [#771], [#661], [#688], [#797])
+- **Centralized Linux/std resources**  
+  `cu-linux-resources` introduces centralized serial/I2C/GPIO resource management and migrates Linux/std components to consume shared resource bindings. ([#790])
+- **GNSS payloads + u-blox reference implementation**  
+  Standardized GNSS payloads landed with a concrete u-blox reference path. ([#803])
+- **Bridge and simulation capabilities**  
+  Added simulation callbacks for bridges, sim-mode bridge getters, and `cu_iceoryx2_bridge` to replace separate source/sink split in that stack. ([#722], [#788], [#709])
+- **Config/runtime ergonomics**  
+  Structured `ComponentConfig` deserialization via `cu29-value` for safer typed config handling. ([#762])
+- **Console monitoring upgrades**  
+  Added DAG log stats, DAG layout caching, bandwidth/disk stats, mouse + clipboard support, and headless-mode fallback logging. ([#691], [#699], [#667], [#672], [#723], [#741])
+
+## Enhancements
+
+- **Determinism and CI confidence**  
+  Added determinism record/resim CI coverage in `cu-caterpillar`, plus faster/cleaner embedded CI with cache improvements and expanded CodeQL coverage. ([#774], [#761], [#754], [#757])
+- **Developer workflow**  
+  Switched from pre-commit to `prek` and improved project-level lint/check automation. ([#783], [#787], [#718])
+
+## Bug Fixes
+
+- **Determinism/runtime correctness**  
+  Fixed multiple determinism issues and a runtime iteration early-return bug. ([#727], [#789])
+- **Resource and simulation fixes**  
+  Fixed shared-resource test bindings, Linux resource defaults, and follow-up breakages from the Linux resource migration. ([#752], [#809], [#801], [#802])
+- **Monitoring and logging stability**  
+  Fixed monitoring indirection issues and made stderr capture failures non-fatal in console monitoring flows. ([#735], [#734], [#724])
+
+## Dependency Updates
+
+- `bevy` 0.18 ([#664])
+- `rerun` 0.29 ([#770])
+- `rp235x` 0.4 and `pio` 0.3 ([#782])
+- `rand` 0.10 ([#794])
+- `pyo3` 0.28 ([#777])
+- `nix` 0.31 ([#714])
+- `glam` 0.31 -> 0.32 updates across crates ([#713], [#813])
+- `jsonschema` 0.41 ([#814])
 
 
 <!-- v0.13.0 PR links -->
+[#661]: https://github.com/copper-project/copper-rs/pull/661
+[#664]: https://github.com/copper-project/copper-rs/pull/664
+[#667]: https://github.com/copper-project/copper-rs/pull/667
+[#672]: https://github.com/copper-project/copper-rs/pull/672
 [#682]: https://github.com/copper-project/copper-rs/pull/682
+[#688]: https://github.com/copper-project/copper-rs/pull/688
+[#691]: https://github.com/copper-project/copper-rs/pull/691
+[#699]: https://github.com/copper-project/copper-rs/pull/699
+[#709]: https://github.com/copper-project/copper-rs/pull/709
+[#713]: https://github.com/copper-project/copper-rs/pull/713
+[#714]: https://github.com/copper-project/copper-rs/pull/714
+[#718]: https://github.com/copper-project/copper-rs/pull/718
+[#722]: https://github.com/copper-project/copper-rs/pull/722
+[#723]: https://github.com/copper-project/copper-rs/pull/723
+[#724]: https://github.com/copper-project/copper-rs/pull/724
+[#727]: https://github.com/copper-project/copper-rs/pull/727
+[#734]: https://github.com/copper-project/copper-rs/pull/734
+[#735]: https://github.com/copper-project/copper-rs/pull/735
+[#741]: https://github.com/copper-project/copper-rs/pull/741
+[#744]: https://github.com/copper-project/copper-rs/pull/744
+[#752]: https://github.com/copper-project/copper-rs/pull/752
+[#754]: https://github.com/copper-project/copper-rs/pull/754
+[#757]: https://github.com/copper-project/copper-rs/pull/757
+[#761]: https://github.com/copper-project/copper-rs/pull/761
+[#762]: https://github.com/copper-project/copper-rs/pull/762
+[#768]: https://github.com/copper-project/copper-rs/pull/768
+[#770]: https://github.com/copper-project/copper-rs/pull/770
+[#771]: https://github.com/copper-project/copper-rs/pull/771
+[#774]: https://github.com/copper-project/copper-rs/pull/774
+[#777]: https://github.com/copper-project/copper-rs/pull/777
+[#782]: https://github.com/copper-project/copper-rs/pull/782
+[#783]: https://github.com/copper-project/copper-rs/pull/783
+[#787]: https://github.com/copper-project/copper-rs/pull/787
+[#788]: https://github.com/copper-project/copper-rs/pull/788
+[#789]: https://github.com/copper-project/copper-rs/pull/789
+[#790]: https://github.com/copper-project/copper-rs/pull/790
+[#792]: https://github.com/copper-project/copper-rs/pull/792
+[#793]: https://github.com/copper-project/copper-rs/pull/793
+[#794]: https://github.com/copper-project/copper-rs/pull/794
+[#796]: https://github.com/copper-project/copper-rs/pull/796
+[#797]: https://github.com/copper-project/copper-rs/pull/797
+[#798]: https://github.com/copper-project/copper-rs/pull/798
+[#801]: https://github.com/copper-project/copper-rs/pull/801
+[#802]: https://github.com/copper-project/copper-rs/pull/802
+[#803]: https://github.com/copper-project/copper-rs/pull/803
+[#809]: https://github.com/copper-project/copper-rs/pull/809
+[#813]: https://github.com/copper-project/copper-rs/pull/813
+[#814]: https://github.com/copper-project/copper-rs/pull/814
+[#815]: https://github.com/copper-project/copper-rs/pull/815
+[#824]: https://github.com/copper-project/copper-rs/pull/824
+[#827]: https://github.com/copper-project/copper-rs/pull/827
 
 
 # v0.12.0 - 2026-01-15
