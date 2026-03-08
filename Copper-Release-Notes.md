@@ -1,3 +1,28 @@
+# v0.14.0 - TBD
+
+## High Level
+
+This release expands runtime monitoring with a dedicated safety monitor path and multi-monitor composition, while keeping one-monitor configuration straightforward.
+
+## Config/API Updates
+
+- **Single-monitor configs use `monitor` as the standard form**  
+  For one monitor, prefer:
+  ```ron
+  monitor: (type: "your_monitor::Type")
+  ```
+- **Multiple monitors use `monitors`**  
+  For monitor fan-out, use:
+  ```ron
+  monitors: [
+      (type: "monitor_a::Type"),
+      (type: "monitor_b::Type"),
+  ]
+  ```
+- **Backward-compatible parsing for both forms**  
+  Config deserialization accepts both `monitor` and `monitors`, so existing configurations continue to load.
+
+
 # v0.13.0 - 2026-02-13
 
 ## High Level
