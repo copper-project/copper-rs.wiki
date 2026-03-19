@@ -1,26 +1,163 @@
-# v0.14.0 - TBD
+# v0.14.0 - 2026-03-19
 
 ## High Level
 
-This release expands runtime monitoring with a dedicated safety monitor path and multi-monitor composition, while keeping one-monitor configuration straightforward.
+This release makes Copper much easier to explore and debug without relaxing its realtime design center. The headline feature is Python: Copper now has a Python task bridge for rapidly prototyping one task (and a smooth path towards a Rust migration).
+Monitoring also gets a v1 redesign with multi-monitor composition and a dedicated safety monitor, while the web assembly (runtime in browser) demo path, ROS2 bridge support, and reference components all moved forward.
+
+## Breaking API Changes
+
+- **Task and bridge lifecycle callbacks now receive `&CuContext` instead of `&RobotClock`**  
+  Why: callbacks now get the runtime clock *and* execution metadata such as the current CopperList id and task identity. That context is also the common shape used by simulation, monitoring, and Python integration. Update lifecycle methods on `CuSrcTask`, `CuTask`, `CuSinkTask`, and `CuBridge`. ([#857])  
+  Before:
+  ```rust
+  fn process(&mut self, clock: &RobotClock, input: &Self::Input<'_>, output: &mut Self::Output<'_>) -> CuResult<()>
+  ```
+  After:
+  ```rust
+  fn process(&mut self, ctx: &CuContext, input: &Self::Input<'_>, output: &mut Self::Output<'_>) -> CuResult<()>
+  ```
+
+- **Custom monitor implementations must port to Monitoring v1**  
+  Why: the monitor API is now explicit and typed instead of being assembled through late setters. `CuMonitor::new` now receives `CuMonitoringMetadata` and `CuMonitoringRuntime`, `process_copperlist` receives a `CopperListView`, and `process_error` now uses `ComponentId` plus `CuComponentState`. Old `set_topology(...)` and `set_copperlist_info(...)` hooks are gone because that data is part of the construction metadata. This is what enables multi-monitor composition and the dedicated safety-monitor path. ([#860], [#868], [#877])  
+  Old signatures:
+  ```rust
+  fn new(config: &CuConfig, taskids: &'static [&'static str]) -> CuResult<Self>;
+  fn process_copperlist(&self, msgs: &[&CuMsgMetadata]) -> CuResult<()>;
+  fn process_error(&self, taskid: usize, step: CuTaskState, error: &CuError) -> Decision;
+  ```
+  New signatures:
+  ```rust
+  fn new(metadata: CuMonitoringMetadata, runtime: CuMonitoringRuntime) -> CuResult<Self>;
+  fn process_copperlist(&self, ctx: &CuContext, view: CopperListView<'_>) -> CuResult<()>;
+  fn process_error(&self, component_id: ComponentId, step: CuComponentState, error: &CuError) -> Decision;
+  ```
+
+- **If you build with `reflect`, payload types now need proper reflection metadata**  
+  Why: schema/debug/export/Python flows rely more directly on reflected payloads. Under the `reflect` feature, `CuMsgPayload` now requires `Reflect` and `TypePath`. In practice that usually means deriving `Reflect` on your message payloads and checking any wrappers/generic payload types still satisfy the bound. ([#893], [#894])
+
+## New Features
+
+- **Python support for tasks**  
+  Copper now ships `cu-python-task`, which lets one `CuTask` run in Python in either `process` or `embedded` mode. That path is explicitly for experimentation only: it is a good way to validate an algorithm quickly, but it is a bad fit for production because every call crosses the Rust/Python boundary, allocates, and copies data. The intended workflow is still: prototype one task in Python, then rewrite it in Rust. ([#895], [#896], [#931], [#935])
+
+- **Monitoring v1: composable monitors plus a dedicated safety monitor**  
+  Copper's monitoring API is now strong enough to separate concerns cleanly. You can keep a focused safety policy, a UI monitor, and a lighter logging/debug monitor instead of merging all of that into one monitor implementation. A new `cu_safetymon` adds configurable decisions for lock failures, panics, and shutdown conditions. ([#860], [#868], [#877])
+
+- **Webassembly as a new target! After CPUs, MCUS, now Copper can run directly in browsers! (mainly for live demos at the moment)**  
+  The shared `cu_tuimon` model and new `cu_bevymon` backend let Copper's live monitor run inside Bevy, and selected demos now run in the browser through wasm/Trunk. This matters because users can try a real Copper app, inspect the live monitor, and understand the task graph without needing hardware first. The BalanceBot and flight-controller demos are now much stronger showcase/reference apps for that flow. ([#901], [#902], [#905], [#906], [#919], [#920])
+
+- **ROS2 bridge and integration surface expansion**  
+  `cu_ros2_bridge` is now bidirectional, adds liveliness tokens, and supports a `ring` queue mode for ROS2 payload paths. This makes it much easier to slot Copper into an existing ROS2 environment while keeping the bridge idiomatic on the Copper side. ([#834], [#899], [#914])
+
+- **New components and reference integrations**  
+  Added `cu_dps310` (barometer/thermometer), `cu_ist8310` (magnetometer), and `cu_feetech` (Feetech servo bus for STS3215/SO101). GNSS is now wired through the flight-controller reference path as well, which makes the main example stack more representative of a real robot application. ([#844], [#845], [#846], [#882])
 
 ## Config/API Updates
 
-- **Single-monitor configs use `monitor` as the standard form**  
+- **Single-monitor configs use `monitor`, multi-monitor fan-out uses `monitors`**  
   For one monitor, prefer:
   ```ron
   monitor: (type: "your_monitor::Type")
   ```
-- **Multiple monitors use `monitors`**  
-  For monitor fan-out, use:
+  For fan-out, use:
   ```ron
   monitors: [
       (type: "monitor_a::Type"),
       (type: "monitor_b::Type"),
   ]
   ```
-- **Backward-compatible parsing for both forms**  
-  Config deserialization accepts both `monitor` and `monitors`, so existing configurations continue to load.
+  Config deserialization accepts both forms, so existing configurations continue to load. ([#868], [#877])
+
+- **Bridges now support `run_in_sim`**  
+  Bridges can now opt in or out of running their real implementation in simulation mode, just like sources and sinks already could. The bridge default is `true` to preserve historical behavior. This is useful for middleware-style bridges that should stay live during simulation. ([#862])
+
+- **Multi-output graphs can mark an output as intentionally not connected**  
+  Use `dst: "__nc__"` when a task or source exposes more outputs than a given mission wants to consume. That keeps the graph wiring explicit instead of forcing fake sinks or ad hoc workarounds, and Copper now supports partial wiring of multi-output sources directly. ([#883])
+
+- **Tasks can now accept up to 12 inputs**  
+  The generic tuple support for task inputs was extended from 5 to 12, which removes a lot of unnecessary merger tasks in larger graphs. ([#880])
+
+## Enhancements
+
+- **Runtime/debug/export plumbing got deeper**  
+  Runtime lifecycle records are now a first-class log section and remote debug gained snapshot caching. Together with the new Python iterators, recorded runs are much more useful for debugging and offline inspection. ([#842], [#850], [#896])
+
+- **`cu29-value` got broader data coverage**  
+  `cu29-value` now supports Python conversions and 128-bit integers, which matters for reflection, config-like value transport, and cross-language tooling. ([#929], [#935])
+
+- **Reference demos are more coherent**  
+  The flight controller and BalanceBot examples now share the same optional Bevy monitor pattern, browser demo path, and much better overlays/UI. That makes them stronger examples for new users evaluating Copper. ([#863], [#865], [#871], [#919], [#920])
+
+## Bug Fixes
+
+- **Background task logging correctness**  
+  Fixed stale CopperList values leaking from previous iterations on background tasks. ([#934])
+
+- **Simulation and timing stability**  
+  Fixed unstable sim timings and corrected downstream timing propagation on bridges. ([#847], [#926])
+
+- **Mission/logreader correctness**  
+  Multi-mission `gen_cumsgs!` generation now includes all CopperList message types. ([#849])
+
+- **ROS2 compatibility fixes**  
+  Fixed ROS2 Humble type-hash handling and Zenoh attachment formatting issues. ([#838], [#839])
+
+## Dependency Updates
+
+- `jsonschema` 0.42 -> 0.45 ([#837], [#878], [#916])
+- `rerun` 0.30 ([#879])
+- `gstreamer` 0.25 ([#856])
+- `hf-hub` 0.5.0 ([#855])
+- `uf-ahrs` 0.2.0 ([#915])
+
+
+<!-- v0.14.0 PR links -->
+[#834]: https://github.com/copper-project/copper-rs/pull/834
+[#837]: https://github.com/copper-project/copper-rs/pull/837
+[#838]: https://github.com/copper-project/copper-rs/pull/838
+[#839]: https://github.com/copper-project/copper-rs/pull/839
+[#842]: https://github.com/copper-project/copper-rs/pull/842
+[#844]: https://github.com/copper-project/copper-rs/pull/844
+[#845]: https://github.com/copper-project/copper-rs/pull/845
+[#846]: https://github.com/copper-project/copper-rs/pull/846
+[#847]: https://github.com/copper-project/copper-rs/pull/847
+[#849]: https://github.com/copper-project/copper-rs/pull/849
+[#850]: https://github.com/copper-project/copper-rs/pull/850
+[#855]: https://github.com/copper-project/copper-rs/pull/855
+[#856]: https://github.com/copper-project/copper-rs/pull/856
+[#857]: https://github.com/copper-project/copper-rs/pull/857
+[#860]: https://github.com/copper-project/copper-rs/pull/860
+[#862]: https://github.com/copper-project/copper-rs/pull/862
+[#863]: https://github.com/copper-project/copper-rs/pull/863
+[#865]: https://github.com/copper-project/copper-rs/pull/865
+[#868]: https://github.com/copper-project/copper-rs/pull/868
+[#871]: https://github.com/copper-project/copper-rs/pull/871
+[#877]: https://github.com/copper-project/copper-rs/pull/877
+[#878]: https://github.com/copper-project/copper-rs/pull/878
+[#879]: https://github.com/copper-project/copper-rs/pull/879
+[#880]: https://github.com/copper-project/copper-rs/pull/880
+[#882]: https://github.com/copper-project/copper-rs/pull/882
+[#883]: https://github.com/copper-project/copper-rs/pull/883
+[#893]: https://github.com/copper-project/copper-rs/pull/893
+[#894]: https://github.com/copper-project/copper-rs/pull/894
+[#895]: https://github.com/copper-project/copper-rs/pull/895
+[#896]: https://github.com/copper-project/copper-rs/pull/896
+[#899]: https://github.com/copper-project/copper-rs/pull/899
+[#901]: https://github.com/copper-project/copper-rs/pull/901
+[#902]: https://github.com/copper-project/copper-rs/pull/902
+[#905]: https://github.com/copper-project/copper-rs/pull/905
+[#906]: https://github.com/copper-project/copper-rs/pull/906
+[#914]: https://github.com/copper-project/copper-rs/pull/914
+[#915]: https://github.com/copper-project/copper-rs/pull/915
+[#916]: https://github.com/copper-project/copper-rs/pull/916
+[#919]: https://github.com/copper-project/copper-rs/pull/919
+[#920]: https://github.com/copper-project/copper-rs/pull/920
+[#926]: https://github.com/copper-project/copper-rs/pull/926
+[#929]: https://github.com/copper-project/copper-rs/pull/929
+[#931]: https://github.com/copper-project/copper-rs/pull/931
+[#934]: https://github.com/copper-project/copper-rs/pull/934
+[#935]: https://github.com/copper-project/copper-rs/pull/935
 
 
 # v0.13.0 - 2026-02-13
