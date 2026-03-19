@@ -26,6 +26,7 @@ Structured log strings are interned and indexed at compile time. Runtime logging
 - Compile-time runtime generation with deterministic scheduling.
 - Log readers that export Copper logs using Rust Serde formats.
 - Structured log reader for efficient debug and telemetry data.
+- Experimental Python support for offline log analysis and single-task prototyping. See [Python Support](Python-Support).
 - A growing set of components and drivers (see [Available Components](Available-Components)).
 - Deterministic log replay and resimulation.
 - A minimal simulation environment for hardware-free testing.
