@@ -1,3 +1,132 @@
+# v0.15.0 - 2026-03-31
+
+## High Level
+
+This release pushes Copper from "deterministic robot runtime" toward "deterministic fleet runtime". The big theme is distributed Copper: one static multi-subsystem configuration can now describe a whole swarm-style deployment, stamp out many robot instances with per-instance overrides, and replay the resulting distributed logs deterministically.
+On the runtime side, CopperList I/O can now move off the main loop, an optional parallel execution path keeps multiple CopperLists in flight while preserving ordered commit/logging, and host-side cadence control got a tighter high-precision limiter.
+
+## Breaking API Changes
+
+- **`cu29-helpers` is retired; generated app builders are now the migration path**  
+  `cu29-helpers` now exists only as a compatibility stub that points downstream users to the generated builder API. If you previously relied on helper-based setup, migrate to the generated app builder and configure log path, clock, logger, config override, resources, and `instance_id` there. ([#975])  
+  New style:
+  ```rust
+  let mut app = MyApp::builder()
+      .with_log_path(log_path, slab_size)?
+      .build()?;
+  ```
+
+## New Features
+
+- **Distributed Copper for multi-robot and swarm-style deployments**  
+  Copper now understands an explicit multi-Copper umbrella config with `subsystems`, `interconnects`, and optional per-instance overrides. Generated apps can target one subsystem with `#[copper_runtime(config = "multi_copper.ron", subsystem = "...")]`, and the builder can inject an `instance_id` so the same static subsystem graph can be reused across many robots. This is the main building block for fleet deployments where every robot keeps the same type-safe topology but carries its own calibration, identity, or mission parameters. ([#958], [#976])
+
+- **Deterministic distributed replay**  
+  Replay is no longer only a single-process story. Copper can now discover distributed logs, validate them against a strict multi-Copper topology, reconstruct one replayable app per `(instance_id, subsystem_id)`, and replay the whole fleet in a stable causal order. This is the strongest new debugging capability in `v0.15`: if a multi-robot run failed in the field, Copper can now replay the interaction between all recorded subsystems instead of forcing you to debug them one at a time. ([#964])
+
+- **Async CopperList logging and optional parallel runtime execution**  
+  `async-cl-io` offloads CopperList serialization/logging to a dedicated std thread, and `parallel-rt` adds an ordered stage pipeline that can keep multiple CopperLists in flight at once without giving up deterministic ordered commit/logging. The new `cu_async_cl_io_bench`, `cu_runtime_matrix`, and `cu_parallel_mandelbrot` examples exist specifically to make those runtime tradeoffs visible and testable. ([#940], [#942], [#945])
+
+- **High-precision runtime rate limiter**  
+  `runtime.rate_target_hz` now has an optional `high-precision-limiter` mode that uses a hybrid sleep/spin loop for tighter host-side cadence. This is aimed at applications that want a bounded execution rate without the looser timing of a pure sleep-based limiter. ([#988])
+
+## Config/API Updates
+
+- **Per-instance config overlays make fleets practical to manage**  
+  A multi-Copper config can now declare an `instance_overrides_root`, letting each robot instance keep a small overlay file instead of copying and forking an entire subsystem graph. Example:
+  ```ron
+  (
+      subsystems: [
+          (
+              id: "robot",
+              config: "robot_base.ron",
+          ),
+      ],
+      interconnects: [],
+      instance_overrides_root: "instances",
+  )
+  ```
+  Then `instances/17/robot.ron` can override only the fields that differ:
+  ```ron
+  (
+      set: [
+          (
+              path: "tasks/reporter/config",
+              value: {
+                  "label": "robot-17",
+                  "gyro_bias": [0.012, -0.004, 0.008],
+              },
+          ),
+      ],
+  )
+  ```
+  In practice, that means one static robot graph can be deployed as robot `17`, `42`, or `500` with different calibration or identity, while the generated code and topology stay identical. ([#976])
+
+- **Subsystem-aware generated apps and builders**  
+  `#[copper_runtime(...)]` now accepts `subsystem = "..."` for multi-Copper configs, builders carry `instance_id`, and the generated runtime preserves subsystem identity in lifecycle/debug/replay metadata. That makes subsystem-specific logs, replay registration, and per-instance app construction type-safe instead of stringly runtime glue. ([#958], [#964], [#974])
+
+- **`resources!` now supports explicit owned vs borrowed resource bindings**  
+  Resource wiring got clearer: the `resources!` macro can now express whether a task/bridge takes ownership of a resource or borrows it from the `ResourceManager`. This matters because multi-instance deployments and richer runtime generation make resource lifetime mistakes easier to make if ownership stays implicit. ([#963])
+
+- **Builder-centric runtime construction is now the standard path**  
+  The runtime construction refactor consolidates generated application setup around the builder API, and the old direct `CuRuntime::new(...)` family is now clearly secondary/deprecated. This is the same migration path used to replace `cu29-helpers`. ([#974], [#975])
+
+## Enhancements
+
+- **Distributed graph tooling and examples got much stronger**  
+  `rendercfg` now understands subsystem rendering, `cu_zenoh_bridge_demo` gained multi-Copper validation/provenance helpers, and `cu_distributed_resim_demo` gives a concrete three-subsystem/two-instance replay example. Together these make the distributed story much easier to learn and validate locally. ([#958], [#964], [#972])
+
+- **Unified log and runtime plumbing are more robust under load**  
+  Added an opt-in `mmap` fsync mode for unified logs, fixed flushing of closed sections behind an open prefix, and added better runtime stress coverage around async I/O, parallel CopperLists, and background work. This is mostly infrastructure, but it directly supports the new concurrency/distributed features above. ([#943], [#944], [#945])
+
+- **Python task prototyping handles shared-memory payloads better**  
+  Python integration now has shared-memory-backed `CuHandle` support and Python-side bindings/bootstrap support for those buffers, which reduces extra copies for the subset of payloads already represented as shared-memory handles. That keeps the "prototype in Python, move to Rust later" workflow more practical for image-like payloads. ([#954])
+
+## Bug Fixes
+
+- **Config resolution and runtime statistics correctness**  
+  Fixed include-path resolution when configs include children via parent paths, corrected monitor bandwidth reporting, and fixed live-statistics overflow in the runtime. These are the kinds of bugs that become much more visible once you start wiring together larger distributed graphs. ([#946], [#953], [#968])
+
+- **Determinism/stress test correctness**  
+  Fixed the deterministic stress test so it checks the right contract, which matters because `v0.15` leans much harder on concurrency and replay claims than earlier releases. ([#951])
+
+- **Host/TUI build stability fixes**  
+  Fixed TUI feature breakage and removed a vestigial ALSA dependency from the Bevy/TUI path. ([#981], [#982])
+
+## Dependency Updates
+
+- `avian3d` 0.5.0 -> 0.6.1 ([#949])
+- `soft-ratatui` 0.2 updates/backports ([#984])
+- `embedded-io` bump and small embedded dependency cleanup ([#985], [#986])
+
+
+<!-- v0.15.0 PR links -->
+[#940]: https://github.com/copper-project/copper-rs/pull/940
+[#942]: https://github.com/copper-project/copper-rs/pull/942
+[#943]: https://github.com/copper-project/copper-rs/pull/943
+[#944]: https://github.com/copper-project/copper-rs/pull/944
+[#945]: https://github.com/copper-project/copper-rs/pull/945
+[#946]: https://github.com/copper-project/copper-rs/pull/946
+[#949]: https://github.com/copper-project/copper-rs/pull/949
+[#951]: https://github.com/copper-project/copper-rs/pull/951
+[#953]: https://github.com/copper-project/copper-rs/pull/953
+[#954]: https://github.com/copper-project/copper-rs/pull/954
+[#958]: https://github.com/copper-project/copper-rs/pull/958
+[#963]: https://github.com/copper-project/copper-rs/pull/963
+[#964]: https://github.com/copper-project/copper-rs/pull/964
+[#968]: https://github.com/copper-project/copper-rs/pull/968
+[#972]: https://github.com/copper-project/copper-rs/pull/972
+[#974]: https://github.com/copper-project/copper-rs/pull/974
+[#975]: https://github.com/copper-project/copper-rs/pull/975
+[#976]: https://github.com/copper-project/copper-rs/pull/976
+[#981]: https://github.com/copper-project/copper-rs/pull/981
+[#982]: https://github.com/copper-project/copper-rs/pull/982
+[#984]: https://github.com/copper-project/copper-rs/pull/984
+[#985]: https://github.com/copper-project/copper-rs/pull/985
+[#986]: https://github.com/copper-project/copper-rs/pull/986
+[#988]: https://github.com/copper-project/copper-rs/pull/988
+
+
 # v0.14.0 - 2026-03-19
 
 ## High Level
