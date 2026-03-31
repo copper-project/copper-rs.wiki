@@ -2,8 +2,9 @@
 
 ## High Level
 
-This release pushes Copper from "deterministic robot runtime" toward "deterministic fleet runtime". The big theme is distributed Copper: one static multi-subsystem configuration can now describe a whole swarm-style deployment, stamp out many robot instances with per-instance overrides, and replay the resulting distributed logs deterministically.
-On the runtime side, CopperList I/O can now move off the main loop, an optional parallel execution path keeps multiple CopperLists in flight while preserving ordered commit/logging, and host-side cadence control got a tighter high-precision limiter.
+This release pushes Copper from "deterministic robot runtime" toward "deterministic distributed runtime". The big theme is distributed Copper: not only as a multi-subsystem configuration (sub components of one robot) but also we can now describe a whole swarm-style deployment by stamping out many robot instances with per-instance overrides, and replay the resulting distributed logs deterministically.
+
+On the runtime side, CopperList I/O can now move off the main loop, an optional parallel execution path keeps multiple CopperLists in flight boosting the general throughput while preserving ordered commit/logging, and host-side cadence control got a tighter high-precision limiter if you need to controlled minimum tick generation.
 
 ## Breaking API Changes
 
