@@ -11,5 +11,55 @@ The framework is designed to give as many chances as possible for the tasks to d
 
 In the critical loop, no allocation should occur, messages are pre-allocated and reused.
 
+## Latched state updates
+
+For low-rate "sticky" state, do not keep re-sending the full value every cycle and do not assume Copper will implicitly remember the previous output. Instead, send a payload that explicitly describes how downstream state should evolve.
+
+Copper provides:
+
+* `CuLatchedStateUpdate<T>` with `NoChange`, `Set(T)`, and `Clear`
+* `CuLatchedState<T>` as the consumer-side cache
+
+Semantics:
+
+* `NoChange` means "keep whatever value was already latched"
+* `Set(T)` means "replace the latched value with this one"
+* `Clear` means "the previously latched value is no longer valid"
+
+Typical producer pattern:
+
+* emit `Set(...)` when calibration / transforms / metadata first become available
+* emit `NoChange` on later cycles while the cached value stays valid
+* emit `Clear` if the cached value must be invalidated
+
+Typical consumer pattern:
+
+* store a `CuLatchedState<T>` inside the task struct
+* when an update message arrives, call `state.update(update)`
+* read the cached value with `state.get()` and skip work until it exists
+
+```rust
+pub struct DepthProjector {
+    calibration: CuLatchedState<Calibration>,
+}
+
+fn process(&mut self, _clock: &RobotClock, input: &Self::Input<'_>,
+           output: &mut Self::Output<'_>) -> CuResult<()> {
+    if let Some(update) = input.payload() {
+        self.calibration.update(update);
+    }
+
+    let Some(calibration) = self.calibration.get() else {
+        return Ok(());
+    };
+
+    // Use the cached calibration until a future Set(...) or Clear arrives.
+    output.set_payload(project_depth_with(calibration));
+    Ok(())
+}
+```
+
+This is useful for calibration bundles, static transforms, map updates, and other state that is usually unchanged but must still be deterministic in logs and replay. Because the updates are part of the message stream, replay and resimulation see the same state transitions as the live run.
+
 Note on freeze / thaw: A task internal state can be serialized to give the opportunity for the framework to "snapshot" the system, it would be at a low rate (ie. ~ a second). 
 You can think of it a little bit as a "key frame" in a video. It is useful at replay to be able to jump into a state without having to replay all the previous messages.

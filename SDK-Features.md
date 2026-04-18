@@ -12,4 +12,4 @@ Copper ships with a set of runtime and tooling capabilities designed for determi
 6. Deterministic log replay and resimulation.
 7. Simulation support for testing before hardware is ready.
 
-See [Available Components](Available-Components) for the current component list.
+See the [Copper Component Catalog](https://cdn.copper-robotics.com/catalog/index.html) for the current component list.

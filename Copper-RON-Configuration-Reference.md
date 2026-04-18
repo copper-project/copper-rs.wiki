@@ -21,9 +21,16 @@ Tasks are declared under the `tasks` array. Each task entry is a tuple with the 
 
 - `id` – unique identifier of the task.
 - `type` – fully qualified Rust type of the task implementation.
+- `kind` *(optional but recommended)* – declares which Copper task trait the type implements:
+  `source`, `task`, or `sink`.
 - `config` *(optional)* – map of parameters passed to the task.
 - `missions` *(optional)* – list of mission ids in which this task is active.
-- `background` *(optional)* – when set to `true`, the task runs on a background thread.
+- `background` *(optional)* – background execution policy for single-output sources and regular single-input tasks with outputs.
+  `true` is kept for compatibility and is equivalent to `"next"`.
+  Valid values:
+  `true` / `"next"` – launch the current input once the previous background run is released.
+  `"previous"` – keep one pending untreated input while another run is in flight.
+  `"closest"` – like `"previous"`, but it may wait one cycle for a predicted fresher input.
 - `logging` *(optional)* – `{ enabled: bool }` to enable or disable message logging for this task.
 
 Example:
@@ -32,10 +39,15 @@ Example:
 (
     id: "task1",
     type: "tasks::ExampleTask",
-    background: true,
+    kind: task,
+    background: "previous",
     logging: (enabled: false),
 )
 ```
+
+`kind` avoids relying on DAG shape to distinguish `CuSrcTask`, `CuTask`, and
+`CuSinkTask`. Older configs still infer this when the graph is unambiguous, but explicit
+`kind` is the preferred form.
 
 ## Connections
 
@@ -45,6 +57,10 @@ Connections are declared under `cnx` as tuples describing edges between tasks:
 - `dst` – id of the destination task.
 - `msg` – Rust type of the message carried.
 - `missions` *(optional)* – restrict the connection to specific missions.
+
+If a source or regular task intentionally produces an output that nobody consumes in the
+current mission, declare it explicitly with `dst: "__nc__"`. That keeps the output message
+type known to the runtime without adding a fake sink.
 
 Example:
 
@@ -95,6 +111,10 @@ runtime: (
 
 This acts as a rate limiter for Copper list execution.
 
+On std targets, enabling the `high-precision-limiter` crate feature keeps the same
+configuration field but changes the implementation to a tighter hybrid sleep/spin limiter
+for higher-rate loops.
+
 ## Missions
 
 Configurations may define multiple missions, each representing an alternative task graph:
@@ -119,6 +139,72 @@ includes: [
 ```
 
 Included files are processed recursively. Parameters are substituted in the included text using the `{{param}}` syntax. Merging behaviour and further details are described in `doc/modular_config.md`.
+
+## Multi-Copper Instance Overrides
+
+Multi-Copper umbrella configs may declare an optional `instance_overrides_root`:
+
+```ron
+(
+    subsystems: [
+        (id: "robot", config: "robot_base.ron"),
+    ],
+    interconnects: [],
+    instance_overrides_root: "instances",
+)
+```
+
+This enables a convention-based lookup for per-instance config overlays:
+
+```text
+instances/<instance_id>/<subsystem_id>.ron
+```
+
+For `instance_id = 17` and subsystem `robot`, Copper probes:
+
+```text
+instances/17/robot.ron
+```
+
+If the file exists, it is applied as an overlay on top of the subsystem's base config.
+
+Overlay files currently support a `set` array. Each entry targets one existing task, resource,
+or bridge config map:
+
+```ron
+(
+    set: [
+        (
+            path: "tasks/imu/config",
+            value: {
+                "gyro_bias": [0.012, -0.004, 0.008],
+            },
+        ),
+        (
+            path: "resources/board/config",
+            value: {
+                "imu_bus": "/dev/robot17-imu",
+            },
+        ),
+        (
+            path: "bridges/radio/config",
+            value: {
+                "mtu": 64,
+            },
+        ),
+    ],
+)
+```
+
+Rules:
+
+- Supported paths are only `tasks/<id>/config`, `resources/<id>/config`, and `bridges/<id>/config`.
+- `value` must be a config map.
+- The overlay merges keys into the existing config map for that object.
+- Unknown ids are rejected as configuration errors.
+- Instance overlays do not change topology. They only mutate existing config blocks.
+
+See `examples/cu_instance_overrides_demo/` for a minimal working example.
 
 ## Example
 
