@@ -62,20 +62,16 @@ impl CuSrcTask for FlippingSource {
 
 fn main() {
     let logger_path = "/tmp/mylogfile.copper";
-    let copper_ctx =
-        basic_copper_setup(&PathBuf::from(logger_path), true).expect("Failed to setup logger.");
-
-    debug!("Logger created at {}.", logger_path);
-
-    let clock = copper_ctx.clock;
 
     debug!("Creating application... ");
-    let mut application =
-        MyApplication::new(clock.clone(), copper_ctx.unified_logger.clone())
-            .expect("Failed to create runtime.");
-    debug!("Running... starting clock: {}.", clock.now());
+    let mut application = MyApplication::builder()
+        .with_log_path(logger_path, Some(10 * 1024 * 1024))
+        .expect("Failed to setup logger.")
+        .build()
+        .expect("Failed to create runtime.");
+    debug!("Running... starting clock: {}.", application.clock().now());
     application.run().expect("Failed to run application.");
-    debug!("End of program: {}.", clock.now());
+    debug!("End of program: {}.", application.clock().now());
 }
 ```
 

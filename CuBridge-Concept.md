@@ -10,6 +10,8 @@
      - an ID (used in the mission file to connect),
      - a payload type,
      - an optional default route/topic/path (used if the mission doesn’t override it).
+ - Tx channels skip `send` by default when the upstream `CuMsg` has no payload.
+     - Prefix a `tx_channels!` entry with `[publish_empty]` when metadata-only sends are part of that channel's contract.
  - Implement CuBridge:
      - Specify which channel sets are Tx/Rx.
      - new receives bridge-level config plus per-channel configs (including any mission route overrides) so you can set baud, QoS, topic names, etc.
@@ -29,6 +31,7 @@
  - Per-iteration order:
      - Rx channels behave like sources: receive is called before any tasks that consume that channel’s output.
      - Tx channels behave like sinks: send is called after the upstream task(s) that feed that channel have run.
+         - If the Tx input `CuMsg` is empty, the runtime skips `send` unless that channel was declared with `[publish_empty]`.
      - If a bridge has both Rx and Tx used in the same dataflow, the runtime linearizes them: Rx → tasks → Tx on that bridge, preserving dependencies.
  - Unconnected channels:
      - If an Rx channel is never connected, its receive is never called.

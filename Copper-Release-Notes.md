@@ -1163,10 +1163,10 @@ And you are good to go for starting Copper, creating tasks, etc...
 
 - **Log parameter in RON**: Added the section_size parameter in the RON file. It is useful to tune your logging throughput.
 
-- **Builder pattern for the Copper Application**: we made the CopperContext official and change the app init to be with a cool builder pattern like:
+- **Builder pattern for the Copper Application**: we moved app init to the generated builder, for example:
 ```Rust
   let mut application = CaterpillarApplicationBuilder::new()
-        .with_context(&copper_ctx)
+        .with_log_path("logs/my-app.copper", Some(10 * 1024 * 1024))?
         .build()
         .expect("Failed to create application.");
 ```
