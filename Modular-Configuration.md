@@ -107,19 +107,24 @@ Parameter values can be:
 
 When merging included configurations with the main configuration, Copper follows these rules:
 
-1. **Tasks**:
-   - Tasks from included files are added to the main configuration
-   - If a task with the same ID already exists in the main configuration, the main configuration's task takes precedence
-   - Tasks from later includes override tasks from earlier includes with the same ID
+1. **Tasks, resources, bridges, and missions**:
+   - Entries from included files are added to the main configuration
+   - If an entry with the same ID already exists, the existing entry takes precedence
+   - The main file is processed first, so main-file entries win over included entries
+   - Among includes, the first definition of an ID wins; later duplicate IDs are ignored
 
 2. **Connections**:
    - Connections from included files are added to the main configuration
-   - If a connection with the same source and destination already exists, the main configuration's connection takes precedence
-   - Connections from later includes override connections from earlier includes with the same source and destination
+   - Connections are considered duplicates only when `src`, `dst`, and `msg` all match
+   - Duplicate connections merge their `missions` filters instead of replacing one another
 
-3. **Monitor and Logging**:
-   - If a monitor or logging configuration is defined in the main file, it takes precedence over included configurations
-   - If the main file doesn't define a monitor or logging configuration, the first included file with such configurations is used
+3. **Monitors**:
+   - Monitors from included files are added when their `type` is not already present
+   - If the main file defines a monitor of the same `type`, the main monitor takes precedence
+
+4. **Logging and runtime settings**:
+   - If `logging` or `runtime` is defined in the main file, it takes precedence
+   - If the main file omits one of these sections, the first included file that defines it supplies it
 
 ## Nested Includes
 
@@ -251,7 +256,7 @@ Create configurations for different deployment environments:
 Choose the appropriate environment in your main configuration:
 
 ```ron
-// main_config.ron
+// robot_config.ron
 (
     tasks: [
         // Common tasks
@@ -343,11 +348,13 @@ This will generate two motor tasks with different IDs, pins, and directions.
 
 ## Limitations
 
-1. **Order Dependency**: The order of includes matters, as later includes can override earlier ones.
+1. **Order Dependency**: The order of includes matters. For duplicate IDs, the first definition wins; later duplicates are ignored.
 
 2. **Parameter Scope**: Parameters are only applied to the specific include where they're defined. If you want to use the same parameter across multiple includes, you need to specify it for each include.
 
 3. **Error Handling**: If an included file cannot be found, Copper will return an error. Make sure all included files are available at the specified paths.
+
+4. **Circular Includes**: Avoid include cycles. Copper processes includes recursively and does not rely on circular-include resolution as part of normal configuration loading.
 
 ## Examples
 

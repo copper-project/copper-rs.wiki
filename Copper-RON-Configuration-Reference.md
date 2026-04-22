@@ -1,10 +1,10 @@
 # Copper RON Configuration Reference
 
-This guide explains how to configure a Copper application using RON files. It summarises the available sections and options based on the source code and example configurations.
+This guide explains how to configure a Copper application using RON files. It summarises the top-level sections and options supported by the current runtime configuration schema.
 
 ## Basic Structure
 
-A Copper configuration is a RON file containing tasks, connections and optional sections such as monitoring, logging or runtime settings. The minimal form looks like:
+A Copper configuration is a RON file containing tasks, connections and optional sections such as resources, bridges, monitoring, logging, missions, includes, or runtime settings. The minimal form looks like:
 
 ```ron
 (
@@ -24,14 +24,14 @@ Tasks are declared under the `tasks` array. Each task entry is a tuple with the 
 - `kind` *(optional but recommended)* – declares which Copper task trait the type implements:
   `source`, `task`, or `sink`.
 - `config` *(optional)* – map of parameters passed to the task.
+- `resources` *(optional)* – map of task-local resource bindings to `bundle.resource` references.
 - `missions` *(optional)* – list of mission ids in which this task is active.
-- `background` *(optional)* – background execution policy for single-output sources and regular single-input tasks with outputs.
-  `true` is kept for compatibility and is equivalent to `"next"`.
-  Valid values:
-  `true` / `"next"` – launch the current input once the previous background run is released.
-  `"previous"` – keep one pending untreated input while another run is in flight.
-  `"closest"` – like `"previous"`, but it may wait one cycle for a predicted fresher input.
-- `logging` *(optional)* – `{ enabled: bool }` to enable or disable message logging for this task.
+- `background` *(optional)* – boolean. `true` runs an eligible source or regular task on the background thread pool. Omit it or set `false` for foreground execution.
+- `run_in_sim` *(optional)* – boolean controlling whether a source or sink uses the real implementation in simulation mode instead of a generated stub. It is ignored for regular tasks.
+- `logging` *(optional)* – per-task message logging settings:
+  - `enabled` – boolean, defaults to `true`.
+  - `codec` – default logging codec id for this task's outputs.
+  - `codecs` – map from message type to logging codec id.
 
 Example:
 
@@ -40,7 +40,8 @@ Example:
     id: "task1",
     type: "tasks::ExampleTask",
     kind: task,
-    background: "previous",
+    background: true,
+    resources: { "i2c": "board.i2c0" },
     logging: (enabled: false),
 )
 ```
@@ -49,14 +50,73 @@ Example:
 `CuSinkTask`. Older configs still infer this when the graph is unambiguous, but explicit
 `kind` is the preferred form.
 
+## Resources
+
+Top-level `resources` declare resource bundles that tasks and bridges can bind to:
+
+```ron
+resources: [
+    (
+        id: "board",
+        provider: "cu_linux_resources::LinuxResources",
+        config: { "serial_device": "/dev/ttyUSB0" },
+    ),
+]
+```
+
+Each resource bundle entry supports:
+
+- `id` – bundle id used by task and bridge `resources` maps.
+- `provider` – Rust type that provides the bundle.
+- `config` *(optional)* – provider-specific configuration map.
+- `missions` *(optional)* – mission ids in which the bundle is available.
+
+Tasks and bridges refer to bundle slots with `bundle.resource` strings:
+
+```ron
+resources: { "serial": "board.serial0" }
+```
+
+## Bridges
+
+Top-level `bridges` declare bridge components and their graph-facing channels:
+
+```ron
+bridges: [
+    (
+        id: "radio",
+        type: "bridges::RadioBridge",
+        resources: { "serial": "board.serial0" },
+        channels: [
+            Rx(id: "telemetry_in", route: "robot/telemetry"),
+            Tx(id: "commands_out", route: "robot/commands"),
+        ],
+    ),
+]
+```
+
+Each bridge supports:
+
+- `id` – bridge id.
+- `type` – Rust bridge type.
+- `config` *(optional)* – bridge-specific configuration map.
+- `resources` *(optional)* – bridge-local resource bindings to `bundle.resource` references.
+- `missions` *(optional)* – mission ids in which the bridge is active.
+- `run_in_sim` *(optional)* – boolean. Bridges run as their real implementation in simulation by default.
+- `channels` – list of `Rx(...)` and `Tx(...)` channel declarations.
+
+Each `Rx` or `Tx` channel has an `id`, plus optional `route` and `config` fields. `Rx` channels produce messages into the Copper graph and can be used as connection sources. `Tx` channels consume messages from the graph and can be used as connection destinations.
+
 ## Connections
 
-Connections are declared under `cnx` as tuples describing edges between tasks:
+Connections are declared under `cnx` as tuples describing edges between tasks and bridge channels:
 
 - `src` – id of the source task.
 - `dst` – id of the destination task.
 - `msg` – Rust type of the message carried.
 - `missions` *(optional)* – restrict the connection to specific missions.
+
+Bridge channel endpoints use `bridge_id/channel_id` syntax. A bridge `Rx` channel can appear as `src`; a bridge `Tx` channel can appear as `dst`.
 
 If a source or regular task intentionally produces an output that nobody consumes in the
 current mission, declare it explicitly with `dst: "__nc__"`. That keeps the output message
@@ -66,17 +126,26 @@ Example:
 
 ```ron
 (src: "task0", dst: "task1", msg: "i32")
+(src: "radio/telemetry_in", dst: "task1", msg: "messages::Telemetry")
+(src: "task1", dst: "radio/commands_out", msg: "messages::Command")
 ```
 
 ## Monitoring
 
-The optional `monitor` section selects a monitoring component and its parameters:
+The optional `monitor` section selects one monitoring component and its parameters. The `monitors` spelling accepts a list:
 
 ```ron
 monitor: (
     type: "cu_consolemon::CuConsoleMon",
     config: { "verbosity": 2 },
 )
+
+monitors: [
+    (
+        type: "cu_consolemon::CuConsoleMon",
+        config: { "verbosity": 2 },
+    ),
+]
 ```
 
 ## Logging
@@ -84,9 +153,11 @@ monitor: (
 The `logging` section tunes Copper’s structured log. Options mirror the fields of `LoggingConfig` defined in `core/cu29_runtime/src/config.rs`:
 
 - `enable_task_logging` – controls per-task logging (defaults to `true`).
+- `copperlist_count` – number of preallocated CopperLists compiled into the runtime. If set, it must be at least `1`.
 - `slab_size_mib` – size of each memory mapped slab in MiB.
 - `section_size_mib` – pre‑allocated size per log section in MiB.
 - `keyframe_interval` – number of copperlists between two keyframes (default `100`).
+- `codecs` – named logging codec specs reusable by per-task `logging.codec` and `logging.codecs`.
 
 Example from `examples/cu_logging_size`:
 
@@ -97,7 +168,36 @@ logging: (
 )
 ```
 
-The library validates that `section_size_mib` does not exceed `slab_size_mib`.
+Example with codecs:
+
+```ron
+(
+    logging: (
+        slab_size_mib: 64,
+        section_size_mib: 8,
+        codecs: [
+            (
+                id: "png",
+                type: "cu_png_codec::CuPngCodec",
+            ),
+        ],
+    ),
+    tasks: [
+        (
+            id: "image_task",
+            type: "tasks::ImagePassThrough",
+            logging: (
+                codecs: {
+                    "cu_sensor_payloads::CuImage<Vec<u8>>": "png",
+                },
+            ),
+        ),
+    ],
+    cnx: [],
+)
+```
+
+The library validates that `section_size_mib` does not exceed `slab_size_mib`. Log file paths are supplied by the generated app builder, typically with `with_log_path(...)`; `file` and `level` are not `logging` RON fields.
 
 ## Runtime Settings
 
@@ -109,7 +209,7 @@ runtime: (
 )
 ```
 
-This acts as a rate limiter for Copper list execution.
+This acts as a rate limiter for Copper list execution. `rate_target_hz` must be between `1` and `1_000_000_000` when set.
 
 On std targets, enabling the `high-precision-limiter` crate feature keeps the same
 configuration field but changes the implementation to a tighter hybrid sleep/spin limiter
@@ -123,7 +223,7 @@ Configurations may define multiple missions, each representing an alternative ta
 missions: [ (id: "A"), (id: "B") ]
 ```
 
-Tasks and connections can specify a `missions` array to belong only to selected missions. See `examples/cu_missions/copperconfig.ron` for a complete example.
+Tasks, resources, bridges and connections can specify a `missions` array to belong only to selected missions. See `examples/cu_missions/copperconfig.ron` for a complete example.
 
 ## Modular Configuration
 
@@ -138,7 +238,7 @@ includes: [
 ]
 ```
 
-Included files are processed recursively. Parameters are substituted in the included text using the `{{param}}` syntax. Merging behaviour and further details are described in `doc/modular_config.md`.
+Included files are processed recursively. Parameters are substituted in the included text using the `{{param}}` syntax. Merging behaviour and further details are described in the [Modular Configuration guide](Modular-Configuration).
 
 ## Multi-Copper Instance Overrides
 
@@ -208,14 +308,14 @@ See `examples/cu_instance_overrides_demo/` for a minimal working example.
 
 ## Example
 
-A more complete configuration demonstrating several features is provided in `examples/modular_config_example/main_config.ron`:
+A more complete configuration demonstrating several features is provided in `examples/modular_config_example/copperconfig.ron`:
 
 ```ron
 (
     tasks: [],
     cnx: [],
     monitor: ( type: "cu_consolemon::CuConsoleMon" ),
-    logging: ( file: "robot.copper", level: "debug" ),
+    logging: ( enable_task_logging: true, keyframe_interval: 100 ),
     includes: [
         ( path: "base.ron", params: {} ),
         ( path: "motors.ron", params: { "id": "left",  "pin": 4, "direction": "forward" } ),
