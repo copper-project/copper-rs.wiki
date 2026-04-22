@@ -4,7 +4,7 @@ Copper ships templates to bootstrap new projects quickly. Use them to get a runn
 
 ## Prerequisites
 
-- Rust toolchain (rustup)
+- Rust 1.95 or newer (rustup with the latest stable toolchain is recommended)
 - `cargo-generate`: `cargo install cargo-generate`
 - Optional: `just` for helper commands (see [Task Automation with just](Task-Automation-with-Just))
 
