@@ -5,64 +5,72 @@ Copper ships templates to bootstrap new projects quickly. Use them to get a runn
 ## Prerequisites
 
 - Rust 1.95 or newer (rustup with the latest stable toolchain is recommended)
-- `cargo-generate`: `cargo install cargo-generate`
+- `cargo-cunew`: `cargo install cargo-cunew`
+- Optional for template development: `cargo-generate`: `cargo install cargo-generate`
 - Optional: `just` for helper commands (see [Task Automation with just](Task-Automation-with-Just))
 
 ## Choose a template
 
 | Template | Use it for |
 | --- | --- |
-| `cu_project` | Single-crate project for quick experiments. |
-| `cu_full` | Multi-crate workspace with `apps/` and `components/`. |
+| `project` / `cu_project` | Single-crate project for quick experiments. |
+| `workspace` / `cu_full` | Multi-crate workspace with `apps/` and `components/`. |
 
-## Generate from a local checkout
+## Preferred path: cargo-cunew
 
-1. Clone the repo and move into the templates directory:
-
-```bash
-git clone https://github.com/copper-project/copper-rs
-cd copper-rs/templates
-```
-
-2. Generate a workspace or single-crate project:
+Generate a single-crate project:
 
 ```bash
-# Workspace template
-cargo +stable generate \
-    --path cu_full \
-    --name my_workspace \
-    --destination . \
-    --define copper_source=local \
-    --define copper_root_path=../..
-
-# Single-crate template
-cargo +stable generate \
-    --path cu_project \
-    --name my_project \
-    --destination . \
-    --define copper_source=local \
-    --define copper_root_path=../..
-```
-
-3. Move into the generated project and run it:
-
-```bash
-cd ../my_workspace
-cargo run -p my-workspace
-
-# or for the single-crate project
-cd ../my_project
+cargo cunew my_project
+cd my_project
 cargo run
 ```
 
-### Template variables
+Generate a workspace:
 
-- `copper_source=local`: use the local `copper-rs` checkout.
-- `copper_root_path=../..`: path from the generated project back to the Copper repo root. Adjust if your layout differs.
+```bash
+cargo cunew --template workspace my_workspace
+cd my_workspace
+cargo run -p cu_example_app
+```
 
-If you omit `--name` or `--define`, `cargo-generate` will prompt you interactively.
+Choose a dependency source:
+
+- default `--source crates.io`: resolves the latest stable Copper crate versions from crates.io
+- `--source git`: uses the Copper git repo, plus optional `--git-branch`, `--git-tag`, or `--git-rev`
+- `--source local --copper-root /path/to/copper-rs`: points generated manifests at a local checkout
+
+## Direct template path for development
+
+The template source of truth now lives under:
+
+```text
+support/cargo_cunew/templates/
+```
+
+You can still use it directly with `cargo-generate` from a repo checkout:
+
+```bash
+cargo +stable generate \
+    --path support/cargo_cunew/templates/cu_project \
+    --name my_project \
+    --destination . \
+    --define copper_source=local \
+    --define copper_root_path=/absolute/path/to/copper-rs
+```
+
+Or for the workspace template:
+
+```bash
+cargo +stable generate \
+    --path support/cargo_cunew/templates/cu_full \
+    --name my_workspace \
+    --destination . \
+    --define copper_source=local \
+    --define copper_root_path=/absolute/path/to/copper-rs
+```
 
 ## Shortcuts
 
-- `cargo cunew` is an alias for `cargo generate`.
-- The `templates/justfile` includes `just gen-workspace` and `just gen-project` for standard names.
+- `cd support/cargo_cunew/templates && just gen-project`
+- `cd support/cargo_cunew/templates && just gen-workspace`

@@ -11,7 +11,7 @@ Then some tooling depending of what you need, all of them are optional:
 ```bash
 $ sudo apt install git
 $ cargo install just                                           # to use the justfiles in the repo
-$ sudo apt install libssl-dev; cargo install cargo-generate    # if you want to use the copper project and workspace templates
+$ cargo install cargo-cunew                                    # if you want the Copper project/workspace scaffolder
 ```
 
 Clone the repo and test drive Copper with an example
@@ -35,7 +35,6 @@ $ scp ../../target/aarch64-unknown-linux-musl/release/cu-caterpillar jetson:
 $ ssh jetson
 $ ./cu-caterpillar
 ```
-
 
 
 
