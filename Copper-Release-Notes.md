@@ -1,3 +1,47 @@
+# v1.0.0-rc2 - 2026-05-10
+
+## High Level
+
+Between `v1.0.0-rc1` on 2026-05-01 and `v1.0.0-rc2` on 2026-05-10, Copper did not add a new major runtime capability or open up a new configuration surface. This release is mostly about stabilizing the V1 contract: keeping the public API delta intentionally small, fixing places where the runtime contract was still looser than the implementation, and making one more part of the engineering process explicit and reviewable.
+
+If `rc1` was the point where Copper declared its first V1 application-facing surface, `rc2` is the point where we start sanding down the edges on that surface instead of expanding it.
+
+## API Changes Since rc1
+
+The public API diff from `rc1` to `rc2` is intentionally small.
+
+- **New safety-case authoring surface: `#[safety_case]`, `safety_check!`, and `safety_check_eq!`**  
+  Copper can now attach structured safety-case IDs and requirement checks directly to tests or helper functions, and export that metadata through the opt-in `safety-ids` flow. The rationale is static traceability: keep safety evidence close to the code and test that justifies it, instead of pushing that mapping into ad hoc external documents or runtime-only conventions. ([#1075])
+
+- **`CuLogCodec` now exposes `source_payload_handle_bytes(&self, payload: &P) -> usize`**  
+  This is a low-level trait addition for custom logging codecs. Some codecs read from handle-backed payload storage directly rather than first copying into a temporary buffer, which is exactly the kind of zero-copy behavior Copper wants. The runtime and monitors still need accurate byte accounting in that case, so codecs must now report the source handle-backed residency explicitly. The rationale is correctness of observability without sacrificing the memory model. ([#1089])
+
+- **`CuListsManager::create()` now requires `P: CuListZeroedInit`**  
+  This is the only signature tightening in the low-level CopperList allocation path. Copper reuses zeroed CopperList storage, and some payload tuples need explicit post-zero fixups before reuse is valid. `rc2` makes that requirement explicit in the type system instead of leaving it as an implementation detail. The rationale is to align the public contract with the actual runtime lifecycle guarantees and keep this class of bug from hiding behind "it happens to work" behavior. Most application authors using generated runtimes will not see this directly; it mainly affects crates that work with `CuListsManager` themselves. ([#1084])
+
+There are no broad application-model changes in `rc2`: the `cu29::prelude`, `#[copper_runtime(...)]`, generated builders, task/bridge traits, and RON graph model introduced in `rc1` remain the same shape. That is the main point of this release.
+
+## Stability And Correctness
+
+- **CopperList lifecycle guarantees are now tested more directly**  
+  `rc2` adds much better coverage around CopperList initialization, reuse, ordering, monotonic IDs, and exhaustion behavior. That matters because these are not just internal queue details; they are part of the determinism and replay story Copper is claiming as part of V1. ([#1084])
+
+- **A runtime lifetime bug was fixed before final V1 stabilization**  
+  The repro case from [#1085] uncovered a runtime lifetime issue that is now fixed in [#1090]. This is exactly the kind of correctness fix we want to land before calling the surface stable rather than after. ([#1090])
+
+- **Monitoring and tooling got small but important hardening fixes**  
+  Byte accounting for typed codecs is now correct, `cu_consolemon` no longer installs a double panic handler, `cu_tuimon` fixes a graph height estimation bug, and the released-version behavior of `just rcfg` / `just dag` is cleaner. None of these are headline features, but they reduce avoidable friction in the host-side workflow around the now-stable runtime. ([#1070], [#1078], [#1088], [#1089])
+
+<!-- v1.0.0-rc2 PR links -->
+[#1070]: https://github.com/copper-project/copper-rs/pull/1070
+[#1075]: https://github.com/copper-project/copper-rs/pull/1075
+[#1078]: https://github.com/copper-project/copper-rs/pull/1078
+[#1084]: https://github.com/copper-project/copper-rs/pull/1084
+[#1085]: https://github.com/copper-project/copper-rs/issues/1085
+[#1088]: https://github.com/copper-project/copper-rs/pull/1088
+[#1089]: https://github.com/copper-project/copper-rs/pull/1089
+[#1090]: https://github.com/copper-project/copper-rs/pull/1090
+
 # v1.0.0-rc1 - 2026-05-01
 
 ## High Level
