@@ -1,3 +1,125 @@
+# v1.0.0 - TBD
+
+## High Level
+
+Copper V1 is the point where the application-facing runtime contract becomes something users can build on without expecting churn every few weeks. Since `v1.0.0-rc2`, the work is less about adding another big graph abstraction and more about finishing the last user-facing edges before calling the surface stable: named execution pools, handle-aware logging, clearer resource ownership, typed debug state, structured log access from the debugger, and a much stronger replay/keyframe story.
+
+The theme is: V1 should feel static, inspectable, and replayable in the places robotics users actually care about. A control pipeline can declare which work is background, a camera pipeline can avoid logging frames nobody consumed, a debugger can inspect task state as typed data instead of opaque JSON, and replay should preserve real task/controller state instead of replaying through conveniently empty defaults.
+
+## Final V1 Surface Polish
+
+- **Background work can now be assigned to named thread pools from RON**
+  `runtime.thread_pools` can declare named pools with thread counts, optional CPU affinity, scheduling policy (`Fair`, `Nice`, `Fifo`, `RoundRobin`), and `on_error` behavior (`Warn` or `Strict`). A task can keep the old compact form, `background: true`, which uses the default `background` pool, or target a specific pool with `background: (pool: "vision")`. The reserved `rt` pool config drives `parallel-rt` stage-worker scheduling rather than background task dispatch.
+  The user reason is control: real robots often need to keep the latency-sensitive runtime path separate from heavier background work such as vision, logging, planning, or slow adapters. This keeps that choice declarative and visible in the same static robot graph instead of hiding it in runtime thread setup code. ([#1134])
+
+- **Handle-backed payload logging can now avoid writing payload bytes that nobody used**
+  Node logging gained `handle_content: all|touched_only|none`. The default remains `all`, preserving existing behavior. `touched_only` writes the full handle payload only if a consumer marks the handle as touched, while `none` keeps only metadata. `CuHandle` now exposes `mark_touched`, `was_touched`, `with_touched_inner`, `payload_should_log`, `logging_mode`, and ownership helpers such as `strong_count` / `is_unique`; composite payloads can opt in with `HandleContentAware`.
+  The user reason is log size and replay practicality for large shared payloads. Camera frames and shared-memory buffers can dominate a log even when downstream code only needed timing, status, or metadata for that tick. V1 now has a typed, explicit way to make that tradeoff without changing the message graph and without silently dropping bytes by default. ([#1122], [#1123])
+
+- **Task debug state is now an explicit part of the task trait surface**
+  `CuSrcTask`, `CuTask`, `CuSinkTask`, async task wrappers, and simulation placeholders now have default debug-state hooks: `register_debug_state_types`, `debug_state_type_path`, and `with_debug_state`. Most tasks get the old behavior automatically by exposing the task struct itself. Tasks with hardware handles, ignored fields, third-party internals, or a cleaner public view can now expose a purpose-built debug-state type instead. `CuAhrs`, for example, now exposes quaternion, Euler angles, gyro bias, sample period, and filter gains as a typed debug view. ([#1146])
+
+- **Remote-debug schemas now describe scalar data precisely**
+  Debug schema descriptors moved from a loose string `field_type` to `scalar_kind: Option<DebugScalarKind>`, covering concrete scalar kinds such as `f32`, `u64`, `bool`, and `String`, while preserving semantic tags such as time and duration.
+  The user reason is tooling quality: a debugger can render sliders, numeric columns, charts, timestamps, and nullable fields from the schema instead of guessing from strings or from serialized values after the fact. This is a small API break for tooling that consumed `DebugFieldDescriptor::field_type`, but it is the right shape to lock before V1. ([#1146])
+
+- **Structured logs can carry their runtime origin**
+  The structured log macros still support context-free calls like `debug!("...")`, but they now also accept `debug!(ctx, "...")`, `info!(ctx, "...")`, `warning!(ctx, "...")`, `error!(ctx, "...")`, and `critical!(ctx, "...")`. When a `CuContext` is supplied, the log entry records the CopperList id, component id, and task index. The Python structured-log entry wrapper exposes those origin fields too. ([#1100])
+
+- **Structured log formatting handles mixed positional and named arguments correctly**
+  Inline captured arguments and mixed `{}` / `{name}` formatting are preserved in the structured log path and rebuilt text output. The user-facing result is that the structured log stays the source of truth; users do not need a separate ad hoc text log because a format string was too complex for reconstruction. ([#1102])
+
+- **Resource bindings now distinguish owned, shared, and borrowed resources cleanly**
+  `resources!` now treats `Shared<T>` as a cloned `Arc<T>` handle and `Borrowed<T>` as a direct borrow from the `ResourceManager`. That is a better fit for common robotics resources such as buses, global logs, shared board services, and adapters that must be held by several tasks for the life of the application. The macro also no longer depends on declaration order when owned and shared resources are mixed. ([#1107], [#1129])
+
+- **Resource bundle slot names are now canonical instead of guessed from casing**
+  `bundle_resources!` can declare explicit slot names, for example `I2c1 = "i2c1"`, and generated resource binding tables resolve config paths through `NamedResourceBundleDecl` rather than reconstructing Rust enum variants from strings.
+  The user reason is boring but important: config names like `linux.i2c1` and board-specific names such as `bmi088_acc_cs` should round-trip exactly and should not depend on acronym casing rules inside the derive macro. ([#1112])
+
+- **Safety check macros were trimmed before the V1 contract is frozen**
+  `safety_check!` and `safety_check_eq!` now take stable IDs plus the condition/equality being checked; they no longer take a free-form description literal at each assertion site. The generated failure message names the safety check and requirement IDs.
+  This is an rc2-to-v1 cleanup: the stable evidence contract should be the case/check/requirement IDs and the code being asserted, not duplicated prose embedded in every assertion macro call. Existing rc2 call sites with a description argument need to drop that argument. ([#1095])
+
+## Replay, Debugging, And Observability
+
+- **Remote debug can read structured logs directly**
+  The remote debug API now exposes `logs.strings` and `logs.list`. A debug client can page through structured log entries, get rendered messages, raw parameter values, numeric parameter projections, message template indexes, and the runtime origin captured by contextual log macros. This makes logs part of the same inspectable replay session as timeline, schema, and task state. ([#1131])
+
+- **State inspection no longer has to expose raw task internals**
+  Debug sessions now use the task debug-state hooks when building stack schemas and when reading task state. That means a task can keep opaque or ignored runtime internals private while still exposing the values a user wants to inspect during replay. For users building tools, this also means `state.inspect`, `state.read`, and schema output line up with the task's declared debug view. ([#1146])
+
+- **Replay and remote-debug keyframe behavior is stricter and less surprising**
+  Remote debug now handles forward navigation across keyframes, repeated replay from keyframe anchors, and replay output snapshots more reliably. Shared-memory transport settings were also tuned so local debug sessions do not over-lock memory for ordinary inspector traffic. ([#1149], [#1150], [#1151])
+
+- **More task, bridge, and component state is actually frozen and thawed**
+  The flight-controller example and `cu_pid` now preserve controller state across freeze/thaw. The broader component pass also moved many sources, bridges, tasks, and examples away from empty `Freezable` defaults where state matters for replay. Async task wrappers now snapshot their buffered output and async scheduling state, and they refuse to freeze while background work is still in progress.
+  The user reason is replay correctness: keyframes are only useful if they restore the state that affects the next tick. A replay that restarts a PID integral, calibration state, bridge buffer, or background-task output is not a faithful replay. ([#1153], [freezable-followup])
+
+- **GStreamer-backed image payloads replay without live GStreamer**
+  `CuGstBuffer` now has separate live and replay representations. Recorded buffers decode into replay bytes and can be read by downstream tasks without initializing GStreamer. This matters for camera pipelines where replay should work on an analysis machine that has the log but not the live camera source or GStreamer pipeline state. ([#1113])
+
+## New Robotics Components And Examples
+
+- **UWB ranging support with the RYUW122 module**
+  Copper now includes `cu_ryuw122`, ranging payloads in `cu_sensor_payloads`, protocol parsing, and a probe example for two-device ranging. This adds a concrete low-cost UWB path for users building localization, proximity, or peer-distance experiments. ([#1121])
+
+- **Range accumulation and triangulation tasks**
+  New `cu_peer_range_accumulator` and `cu_peer_triangulation` tasks turn peer range observations into retained range state and triangulated positions, with an executable example showing the workflow end to end. The accumulator keeps a retention window so applications can evolve toward RSSI filtering or other freshness policies without changing the basic payload model. ([#1126])
+
+- **Richer reference applications are available from the main checkout again**
+  The V1 repo now includes the larger examples and benchmark-style reference applications users kept needing for orientation: the flight controller, RP balancebot, ELRS/BDShot demo, Feetech demo, GNSS u-blox demo, human-pose demo, and several comparison/throughput benchmarks. The important user-facing effect is discoverability: the core docs can point at realistic apps without making users chase a separate example repository first. ([#1144])
+
+- **Safety monitor behavior now has safety-case coverage**
+  `cu_safetymon` now carries safety-case checks for watchdog timing validation, configured fault codes, and turning runtime errors into shutdown decisions. For users adopting the safety-id workflow, monitor behavior is part of the generated safety evidence instead of being an untagged runtime component. ([#1130])
+
+## Fixes Since rc2
+
+- **Generated replay templates work with the current replay callback contract**
+  `cargo-cunew` project and workspace templates now pass both the process clock and mock callback clock through replay/resim setup, so generated apps have a working one-shot replay and remote-debug starting point. ([#1099])
+
+- **Resource macro ordering no longer leaks borrow-checker internals**
+  A `resources!` declaration can put owned resources after shared resources without producing an avoidable borrow conflict in generated code. Users can order resource fields by readability instead of by macro implementation constraints. ([#1107])
+
+- **Resource config names round-trip for acronym-heavy slots**
+  Resource bindings such as `i2c1` now resolve through declared slot names. This fixes real board-resource names where Rust variant casing and config casing are intentionally different. ([#1112])
+
+- **Structured log argument capture is correct for inline and mixed formatting**
+  Structured logs now preserve inline captured arguments and rebuild messages with both named and positional placeholders. ([#1102])
+
+- **TUI monitor host identity works on Windows**
+  `cu_tuimon` now uses a portable hostname path for native host identity, fixing the monitor footer on Windows without changing the browser path. ([#1128])
+
+- **Replay/debug no longer gets stuck around keyframe jumps**
+  Remote-debug navigation now replays when crossing a keyframe and avoids the frozen second-replay behavior observed when jumping repeatedly from keyframe state. ([#1149], [#1151])
+
+- **Flight-controller and PID replay preserve controller state**
+  PID integral/error/output state and flight-controller task state now survive freeze/thaw, making replay from keyframes meaningful for the reference controller instead of restarting important controller internals. ([#1153])
+
+<!-- v1.0.0 links -->
+[#1095]: https://github.com/copper-project/copper-rs/pull/1095
+[#1099]: https://github.com/copper-project/copper-rs/pull/1099
+[#1100]: https://github.com/copper-project/copper-rs/pull/1100
+[#1102]: https://github.com/copper-project/copper-rs/pull/1102
+[#1107]: https://github.com/copper-project/copper-rs/pull/1107
+[#1112]: https://github.com/copper-project/copper-rs/pull/1112
+[#1113]: https://github.com/copper-project/copper-rs/pull/1113
+[#1121]: https://github.com/copper-project/copper-rs/pull/1121
+[#1122]: https://github.com/copper-project/copper-rs/pull/1122
+[#1123]: https://github.com/copper-project/copper-rs/pull/1123
+[#1126]: https://github.com/copper-project/copper-rs/pull/1126
+[#1128]: https://github.com/copper-project/copper-rs/pull/1128
+[#1129]: https://github.com/copper-project/copper-rs/pull/1129
+[#1130]: https://github.com/copper-project/copper-rs/pull/1130
+[#1131]: https://github.com/copper-project/copper-rs/pull/1131
+[#1134]: https://github.com/copper-project/copper-rs/pull/1134
+[#1144]: https://github.com/copper-project/copper-rs/pull/1144
+[#1146]: https://github.com/copper-project/copper-rs/pull/1146
+[#1149]: https://github.com/copper-project/copper-rs/pull/1149
+[#1150]: https://github.com/copper-project/copper-rs/pull/1150
+[#1151]: https://github.com/copper-project/copper-rs/pull/1151
+[#1153]: https://github.com/copper-project/copper-rs/pull/1153
+[freezable-followup]: https://github.com/copper-project/copper-rs/commit/07d5ee82eeacec7fea03271413e8127e0f490f25
+
 # v1.0.0-rc2 - 2026-05-10
 
 ## High Level

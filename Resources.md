@@ -47,14 +47,14 @@ In code, either implement `ResourceBindings` manually or use the `resources!` ma
 use cu29::prelude::*;
 
 resources!({
-    bus => Borrowed<TelemetryBus>,
+    bus => Shared<TelemetryBus>,
 });
 
 impl CuTask for TelemetryTask {
     type Resources<'r> = Resources;
     // ...
     fn new_with(_cfg: Option<&ComponentConfig>, resources: Self::Resources<'_>) -> CuResult<Self> {
-        Ok(Self { bus: resources.bus.0 })
+        Ok(Self { bus: resources.bus })
     }
 }
 ```
@@ -62,7 +62,8 @@ impl CuTask for TelemetryTask {
 Notes:
 
 - `Owned<T>` means the task takes exclusive ownership (common for peripherals).
-- `Borrowed<T>` (macro form) or shared `Arc<T>` means the resource can be reused by multiple consumers.
+- `Shared<T>` means the task receives an owned `Arc<T>` cloned from a shared resource registered by the bundle.
+- `Borrowed<T>` means the task borrows `&T` from the `ResourceManager` for the lifetime of its resource binding.
 - Use `missions: [...]` on resource entries to scope bundles to specific missions.
 - See [Copper Configuration file Reference](Copper-RON-Configuration-Reference) for the full schema.
 
