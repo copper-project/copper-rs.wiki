@@ -1,10 +1,10 @@
-# v1.0.0 - TBD
+# v1.0.0 - 2026-07-02
 
 ## High Level
 
-Copper V1 is the point where the application-facing runtime contract becomes something users can build on without expecting churn every few weeks. Since `v1.0.0-rc2`, the work is less about adding another big graph abstraction and more about finishing the last user-facing edges before calling the surface stable: named execution pools, handle-aware logging, clearer resource ownership, typed debug state, structured log access from the debugger, and a much stronger replay/keyframe story.
+Copper V1 is the point where the application-facing runtime contract becomes something users can build on without expecting churn every few weeks. Since `v1.0.0-rc2`, the work is less about adding another big graph abstraction and more about finishing the last user-facing edges before calling the surface stable: named execution pools, handle-aware logging, clearer resource ownership, typed debug state, structured log access from the debugger, memory-allocation monitoring, and a much stronger replay/keyframe story.
 
-The theme is: V1 should feel static, inspectable, and replayable in the places robotics users actually care about. A control pipeline can declare which work is background, a camera pipeline can avoid logging frames nobody consumed, a debugger can inspect task state as typed data instead of opaque JSON, and replay should preserve real task/controller state instead of replaying through conveniently empty defaults.
+The theme is: V1 should feel static, inspectable, and replayable in the places robotics users actually care about. A control pipeline can declare which work is background, a camera pipeline can avoid logging frames nobody consumed, a debugger can inspect task state as typed data instead of opaque JSON, a CI job can fail if realtime lifecycle code allocates, and replay should preserve real task/controller state instead of replaying through conveniently empty defaults.
 
 ## Final V1 Surface Polish
 
@@ -42,18 +42,24 @@ The theme is: V1 should feel static, inspectable, and replayable in the places r
 
 ## Replay, Debugging, And Observability
 
-- **Remote debug can read structured logs directly**
-  The remote debug API now exposes `logs.strings` and `logs.list`. A debug client can page through structured log entries, get rendered messages, raw parameter values, numeric parameter projections, message template indexes, and the runtime origin captured by contextual log macros. This makes logs part of the same inspectable replay session as timeline, schema, and task state. ([#1131])
+- **Remote debug can read structured logs directly, including replay-generated logs**
+  The remote debug API now exposes `logs.strings` and `logs.list`. A debug client can page through structured log entries, get rendered messages, raw parameter values, numeric parameter projections, message template indexes, and the runtime origin captured by contextual log macros. Live log listeners are now chainable and scoped, so replay/navigation can capture the structured logs it generates without stealing console or monitor listeners. This makes logs part of the same inspectable replay session as timeline, schema, and task state. ([#1131], [#1169])
+
+- **Remote-debug timeline and replay queries are faster and more page-friendly**
+  Debug sessions now resolve CopperList and timestamp targets through indexed lookups, `timeline.list` can page over a target range with keyframe metadata, and `nav.replay` can replay batches with optional CopperList, payload, raw, replayed-output, and state snapshots. The user-facing result is better large-log tooling: inspectors can load timelines, scrub by time, and collect replay pages without driving the replay engine one request at a time. ([#1156], [#1160])
+
+- **Heap allocations can be monitored per task and bridge lifecycle step**
+  The new `cu_memmon` monitor uses the `cu29/memory_monitoring` counting allocator and derive-inserted lifecycle scopes to report allocation/deallocation deltas for task and bridge `start`, `preprocess`, `process`, `postprocess`, and `stop` paths, including `parallel-rt` execution. It reports per-call process peaks, lifetime balance/leaks, and can run in `realtime_strict` mode where allocations in realtime lifecycle steps become fatal monitor errors. Project templates and reference apps now include commented hooks for enabling it. ([#1135], [#1172])
 
 - **State inspection no longer has to expose raw task internals**
   Debug sessions now use the task debug-state hooks when building stack schemas and when reading task state. That means a task can keep opaque or ignored runtime internals private while still exposing the values a user wants to inspect during replay. For users building tools, this also means `state.inspect`, `state.read`, and schema output line up with the task's declared debug view. ([#1146])
 
 - **Replay and remote-debug keyframe behavior is stricter and less surprising**
-  Remote debug now handles forward navigation across keyframes, repeated replay from keyframe anchors, and replay output snapshots more reliably. Shared-memory transport settings were also tuned so local debug sessions do not over-lock memory for ordinary inspector traffic. ([#1149], [#1150], [#1151])
+  Remote debug now handles forward navigation across keyframes, keyframe restoration ordering, repeated replay from keyframe anchors, and replay output snapshots more reliably. Shared-memory transport settings were also tuned so local debug sessions do not over-lock memory for ordinary inspector traffic. ([#1149], [#1150], [#1151], [#1154])
 
 - **More task, bridge, and component state is actually frozen and thawed**
   The flight-controller example and `cu_pid` now preserve controller state across freeze/thaw. The broader component pass also moved many sources, bridges, tasks, and examples away from empty `Freezable` defaults where state matters for replay. Async task wrappers now snapshot their buffered output and async scheduling state, and they refuse to freeze while background work is still in progress.
-  The user reason is replay correctness: keyframes are only useful if they restore the state that affects the next tick. A replay that restarts a PID integral, calibration state, bridge buffer, or background-task output is not a faithful replay. ([#1153], [freezable-followup])
+  The user reason is replay correctness: keyframes are only useful if they restore the state that affects the next tick. A replay that restarts a PID integral, calibration state, bridge buffer, or background-task output is not a faithful replay. ([#1153], [#1155])
 
 - **GStreamer-backed image payloads replay without live GStreamer**
   `CuGstBuffer` now has separate live and replay representations. Recorded buffers decode into replay bytes and can be read by downstream tasks without initializing GStreamer. This matters for camera pipelines where replay should work on an analysis machine that has the log but not the live camera source or GStreamer pipeline state. ([#1113])
@@ -90,10 +96,16 @@ The theme is: V1 should feel static, inspectable, and replayable in the places r
   `cu_tuimon` now uses a portable hostname path for native host identity, fixing the monitor footer on Windows without changing the browser path. ([#1128])
 
 - **Replay/debug no longer gets stuck around keyframe jumps**
-  Remote-debug navigation now replays when crossing a keyframe and avoids the frozen second-replay behavior observed when jumping repeatedly from keyframe state. ([#1149], [#1151])
+  Remote-debug navigation now replays when crossing a keyframe, restores keyframes in the right sequence, and avoids the frozen second-replay behavior observed when jumping repeatedly from keyframe state. ([#1149], [#1151], [#1154])
 
 - **Flight-controller and PID replay preserve controller state**
-  PID integral/error/output state and flight-controller task state now survive freeze/thaw, making replay from keyframes meaningful for the reference controller instead of restarting important controller internals. ([#1153])
+  PID integral/error/output state and flight-controller task state now survive freeze/thaw, and the wider component set now implements real freeze/thaw behavior where replay depends on it. That makes replay from keyframes meaningful for the reference controller and less likely to hide reset-to-default behavior in sources, bridges, and async wrappers. ([#1153], [#1155])
+
+- **ROS2 bridge payloads use the expected CDR little-endian encoding**
+  `cu_ros2_bridge` now serializes Copper payloads with CDR little-endian encapsulation, matching ROS2 wire expectations for scalar and sensor payloads. The fix is covered by an end-to-end ROS2 interoperability test so the bridge does not silently regress back to the wrong byte order. ([#1176])
+
+- **Example and monitor compatibility was refreshed for the final branch**
+  The release branch includes final workspace build fixes for component feature combinations and support-tool dependencies, the Bevy monitor/demo has been ported to Bevy 0.19, and the balancebot simulation registers the Bevy types it needs. These are not new runtime concepts, but they keep the reference apps usable as V1 examples. ([#1136], [#1143], [#1162])
 
 <!-- v1.0.0 links -->
 [#1095]: https://github.com/copper-project/copper-rs/pull/1095
@@ -112,13 +124,23 @@ The theme is: V1 should feel static, inspectable, and replayable in the places r
 [#1130]: https://github.com/copper-project/copper-rs/pull/1130
 [#1131]: https://github.com/copper-project/copper-rs/pull/1131
 [#1134]: https://github.com/copper-project/copper-rs/pull/1134
+[#1135]: https://github.com/copper-project/copper-rs/pull/1135
+[#1136]: https://github.com/copper-project/copper-rs/pull/1136
+[#1143]: https://github.com/copper-project/copper-rs/pull/1143
 [#1144]: https://github.com/copper-project/copper-rs/pull/1144
 [#1146]: https://github.com/copper-project/copper-rs/pull/1146
 [#1149]: https://github.com/copper-project/copper-rs/pull/1149
 [#1150]: https://github.com/copper-project/copper-rs/pull/1150
 [#1151]: https://github.com/copper-project/copper-rs/pull/1151
 [#1153]: https://github.com/copper-project/copper-rs/pull/1153
-[freezable-followup]: https://github.com/copper-project/copper-rs/commit/07d5ee82eeacec7fea03271413e8127e0f490f25
+[#1154]: https://github.com/copper-project/copper-rs/pull/1154
+[#1155]: https://github.com/copper-project/copper-rs/pull/1155
+[#1156]: https://github.com/copper-project/copper-rs/pull/1156
+[#1160]: https://github.com/copper-project/copper-rs/pull/1160
+[#1162]: https://github.com/copper-project/copper-rs/pull/1162
+[#1169]: https://github.com/copper-project/copper-rs/pull/1169
+[#1172]: https://github.com/copper-project/copper-rs/pull/1172
+[#1176]: https://github.com/copper-project/copper-rs/pull/1176
 
 # v1.0.0-rc2 - 2026-05-10
 
