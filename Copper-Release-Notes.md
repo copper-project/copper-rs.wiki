@@ -1,3 +1,31 @@
+# v1.0.1 - 2026-07-22
+
+## High Level
+
+Copper v1.0.1 fixes simulation code generation, resolved configuration bundling, rate limiting, ROS 2 Humble image interoperability, ExpressLRS BLE channel mapping, RON formatting, dependency resolution, and Rust 1.97 lint compatibility.
+
+## Fixes
+
+- **Multi-output sources can be excluded cleanly in simulation.** Generated simulation placeholders now preserve the complete output tuple instead of selecting only one output type, allowing `run_in_sim: false` on multi-output sources. ([#1187])
+- **ExpressLRS BLE arming follows current EdgeTX channel mappings.** The flight-controller simulator reads CH5 as the arm axis and CH6 as the flight-mode axis, while retaining the existing HID-button fallback. ([#1192])
+- **RON formatting tolerates deleted tracked files.** Local formatting and CI skip `.ron` paths that Git still reports after the file has been removed. ([#1193])
+- **Bundled runtime configuration preserves the resolved source order.** Include-expanded standalone and multi-Copper configurations are embedded without losing mission task order, keeping generated task configuration aligned with runtime code. ([#1196])
+- **Fresh dependency resolution respects Copper's Rust 1.95 MSRV.** Cargo resolver 3 now prefers dependency releases compatible with the workspace `rust-version`. ([#1198])
+- **`CuRateLimit` no longer drifts off phase.** The limiter preserves the requested output phase across mismatched input cadences, propagates input timestamps, rejects invalid rates, and re-anchors after replay or simulation time rewinds. ([#1201])
+- **ROS 2 Humble image encoding is compatible with `cv_bridge`.** The Humble feature uses the legacy YUV422 encoding names, accepts common packed pixel aliases, and rejects planar formats Humble cannot consume before publishing them. ([#1218])
+- **Release checks are stable on current toolchains.** Rust 1.97 Clippy findings are fixed and public API snapshots use a pinned nightly. ([#1182], [#1183])
+
+<!-- v1.0.1 links -->
+[#1182]: https://github.com/copper-project/copper-rs/pull/1182
+[#1183]: https://github.com/copper-project/copper-rs/pull/1183
+[#1187]: https://github.com/copper-project/copper-rs/pull/1187
+[#1192]: https://github.com/copper-project/copper-rs/pull/1192
+[#1193]: https://github.com/copper-project/copper-rs/pull/1193
+[#1196]: https://github.com/copper-project/copper-rs/pull/1196
+[#1198]: https://github.com/copper-project/copper-rs/pull/1198
+[#1201]: https://github.com/copper-project/copper-rs/pull/1201
+[#1218]: https://github.com/copper-project/copper-rs/pull/1218
+
 # v1.0.0 - 2026-07-02
 
 ## High Level
