@@ -27,7 +27,7 @@ Tasks are declared under the `tasks` array. Each task entry is a tuple with the 
 - `resources` *(optional)* – map of task-local resource bindings to `bundle.resource` references.
 - `missions` *(optional)* – list of mission ids in which this task is active.
 - `background` *(optional)* – boolean. `true` runs an eligible source or regular task on the background thread pool. Omit it or set `false` for foreground execution.
-- `run_in_sim` *(optional)* – boolean controlling whether a source or sink uses the real implementation in simulation mode instead of a generated stub. It is ignored for regular tasks.
+- `run_in_sim` *(optional)* – boolean controlling whether a source or sink uses the real implementation in simulation mode instead of a generated stub. **Since v1.1:** generated source stubs preserve the complete output pack for multi-output sources, so the simulation callback can fill every port in place. It is ignored for regular tasks.
 - `logging` *(optional)* – per-task message logging settings:
   - `enabled` – boolean, defaults to `true`.
   - `codec` – default logging codec id for this task's outputs.
@@ -239,6 +239,33 @@ includes: [
 ```
 
 Included files are processed recursively. Parameters are substituted in the included text using the `{{param}}` syntax. Merging behaviour and further details are described in the [Modular Configuration guide](Modular-Configuration).
+
+**Since v1.1:** An include can be selected by Cargo features at compile time:
+
+```ron
+includes: [
+    (
+        path: "graph/jetson_mipi.ron",
+        when: Feature("jetson-mipi"),
+    ),
+]
+```
+
+Supported predicates are `Feature("name")`, `Not(predicate)`, `All([predicates])`, and
+`Any([predicates])`. A rejected include is skipped before its file is read, parsed, or
+validated, so its tasks, connections, and message types do not enter generated Rust.
+
+Applications using feature predicates must forward their Cargo feature set from `build.rs`:
+
+```rust
+fn main() {
+    cu29_build::emit_cargo_features();
+}
+```
+
+Add `cu29-build` under `[build-dependencies]`. Keep the matching component dependency
+optional in `Cargo.toml`; target-specific dependencies can additionally be placed under a
+`[target.'cfg(...)'.dependencies]` table. See `examples/cu_feature_gated_camera`.
 
 ## Multi-Copper Instance Overrides
 

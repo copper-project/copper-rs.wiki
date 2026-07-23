@@ -101,6 +101,27 @@ impl ResourceBundle for BoardBundle {
 
 Embedded note: if you need to build resources from handles created in `main` (for example, HAL peripherals), use `ResourceManager::add_bundle_prebuilt` to insert them during runtime setup.
 
+## CUDA pools
+
+**Since v1.1:** On supported host platforms, enable `cu29`'s `cuda` feature to expose
+`cu29::pool::cuda::{CuCudaPool, CudaSliceWrapper}`. `CuCudaPool::new` returns a
+registered `Arc` pool whose `acquire` method produces
+`CuHandle<CudaSliceWrapper<T>>`. Tasks can forward clones of that handle through
+the graph and use `as_cuda_slice` or `as_cuda_slice_mut` when calling CUDA-aware
+libraries.
+
+A resource bundle is the preferred place to create the shared `CudaContext` and
+device pool. Give each task its own stream unless stream sharing is an explicit
+part of the component contract. Cudarc tracks accesses to a `CudaSlice` across
+streams, so consumers should obtain pointers through its `DevicePtr` and
+`DevicePtrMut` APIs rather than caching raw pointers across task boundaries.
+
+CUDA allocations are process-local and do not currently have a replayable wire
+representation. Configure nodes producing CUDA handles with
+`logging: (handle_content: none)` so Copper records message metadata without
+trying to serialize device contents. Use `CuHandle::storage_id` as a diagnostic
+when validating that adjacent tasks forwarded the same allocation.
+
 ## Examples
 
 - `https://github.com/copper-project/copper-rs/tree/master/examples/cu_resources_test` - End-to-end example with owned vs shared resources, mission-specific bundles, and bridge bindings.
