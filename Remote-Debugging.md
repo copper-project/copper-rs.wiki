@@ -12,7 +12,7 @@ Replay binaries should use the standard CLI contract:
 --replay-log-base <replay-output>
 ```
 
-`cu29::replay::ReplayCli` provides this contract for a dedicated replay binary. Use `ReplayArgs` with `#[command(flatten)]` when the binary has additional application-specific arguments. Each remote-debug session should write to its own replay log path so multiple inspectors do not collide.
+`cu29::replay::ReplayCli` provides this contract for a dedicated replay binary. Use `ReplayArgs` with `#[command(flatten)]` when the binary has additional application-specific arguments. Each replay-server process should write to its own replay log path.
 
 The flight-controller compute replay target is one example:
 
@@ -33,6 +33,12 @@ After `session.open`, a client can use:
 | State | `state.inspect`, `state.read`, `state.search` |
 | Schema | `schema.get_stack`, `schema.get_type`, `schema.get_outputs` |
 | Logs | `logs.strings`, `logs.list` |
+
+## Session lease
+
+A replay server permits one active debug session. While otherwise idle, the debugger sends a session-scoped `health.ping` every second. Any request carrying the active `session_id` also renews the lease. If no session-scoped request arrives for 3 seconds, the server closes the session automatically and another debugger can connect. A `health.ping` without `session_id` checks whether the server is reachable but does not renew the lease.
+
+While the lease is active, a second `session.open` fails with `SessionBusy`. Run another replay-server process with a different `--debug-base` and `--replay-log-base` when two independent logs or timeline cursors must be inspected concurrently.
 
 `schema.get_outputs` accepts separate `page` and `field_page` values so tools can page both output slots and large field catalogs.
 
