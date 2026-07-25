@@ -13,6 +13,7 @@
 - [Copper Bridge concept](CuBridge-Concept)
 - [Resources](Resources)
 - [Modular Configuration](Modular-Configuration)
+- [Remote Debugging and Replay Inspection](Remote-Debugging)
 
 **Embedded**
 - [Baremetal Development](Baremetal-Development)
