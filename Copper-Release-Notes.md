@@ -1,3 +1,18 @@
+# v1.0.2 - 2026-08-07
+
+## High Level
+
+Copper v1.0.2 is a focused compatibility release that fixes backend-independent 3D transform accessors and adds the ROS 2 Jazzy image profile alongside the existing Humble support.
+
+## Fixes
+
+- **`Transform3D` accessors now agree across the `glam` and fallback backends.** Translation is read from the correct backend representation, and rotation is returned as a dimensionless row matrix instead of angle quantities. This corrects the column-major/row-major mismatch that could produce incorrect accessor results when `glam` was enabled. The `rotation()` return type changes from `[[Angle; 3]; 3]` to `[[f32; 3]; 3]` or `[[f64; 3]; 3]`, so callers that explicitly relied on the old angle-typed signature must update. ([#1259])
+- **ROS 2 Jazzy images use the encodings supported by its released `cv_bridge`.** The new `jazzy` feature selects the legacy `yuv422_yuy2` and `yuv422` names for YUYV and UYVY images and rejects planar formats that Jazzy cannot consume. `humble` and `jazzy` are mutually exclusive; unlike Humble, Jazzy retains ROS type hashes. ([#1234])
+
+<!-- v1.0.2 links -->
+[#1234]: https://github.com/copper-project/copper-rs/pull/1234
+[#1259]: https://github.com/copper-project/copper-rs/pull/1259
+
 # v1.0.1 - 2026-07-22
 
 ## High Level
