@@ -1,3 +1,81 @@
+# v1.1.0 - 2026-08-08
+
+## High Level
+
+Copper v1.1 adds a static, policy-driven model for computations that can improve their answer when more time is available. `CuAnytimeTask` splits work into a required `base()` result and bounded `refine()` quanta; the generated runtime places those quanta directly into the deterministic execution plan or runs a complete job on a named background pool. The first substantial component built on the model is an RRT* path planner with deterministic replay.
+
+The release also makes more of a robot's build-time structure explicit: Cargo features can select RON graph fragments, RON can generate SI-typed and expression-backed Rust constants, and frame-typed transforms can be composed at compile time. New plan and log-statistics tooling then shows both the schedule Copper generated and the timing it observed on the robot.
+
+## Anytime Computation And Planning
+
+- **`CuAnytimeTask` makes bounded refinement part of the generated runtime.** An anytime task implements `base()` and `refine()` and reports whether its output improved, converged, or aborted. Its RON `anytime:` policy can bound work by refinement count, time, input age, quality target/floor, and stalled refinements. Foreground refinement quanta are expanded into the static execution plan, including `parallel-rt`; `max_refines` is therefore required for foreground placement. Status stamps remain inline and policies without time bounds avoid unnecessary clock reads on the realtime path. ([#1205], [#1216], [#1232])
+- **Anytime jobs can run in a background pool.** Combining `anytime:` with `background: true` or a named pool runs one complete job per worker invocation, including its per-job lifecycle hooks, while forwarding the task's debug-state view. This is the placement for algorithms whose useful refinement window may exceed one CopperList period. ([#1248])
+- **Anytime execution remains deterministic and inspectable.** Replay tests exercise base/refine execution from recorded CopperLists, and graph rendering marks anytime nodes distinctly. ([#1239], [#1240])
+- **`cu-rrt-star` is the first reusable anytime planner component.** The dimension-generic RRT* core supports 2D and 3D points, fixed-capacity SoA storage, deterministic randomness through `CuRng`, unit-typed distances and quality, and a small remote-debug state. The shipped Copper task plans collision-free 2D paths, while `cu_anytime_rrt_star` demonstrates closed-loop navigation under quick and thorough refinement policies. ([#1247])
+
+## Static Configuration And Robot Geometry
+
+- **Cargo features can select complete RON graph fragments.** An include can use `when: Feature(...)` with `Not`, `All`, and `Any` predicates, and multi-Copper interconnects can use the same predicates. `cu29-build` centralizes build-script setup and forwards the active feature set so proc-macro code generation, runtime config reload, `rendercfg`, and multi-Copper validation all resolve the same static topology. Existing applications should call `cu29_build::setup()` once from `build.rs`. ([#1202], [#1203], [#1206], [#1235])
+- **RON configuration can generate compile-time Rust constants.** Numeric constants can select storage, physical quantity, unit, and module; values are normalized into coherent SI quantities. Expression constants name an explicit Rust type and const expression, allowing generated values to call const constructors and compose other constants. Includes use the normal root-first precedence, and a runtime config that disagrees with a baked constant emits a warning instead of silently changing the compiled robot. ([#1258])
+- **Static transforms can carry units and frame relationships at compile time.** `TypedTransform3D<T, Parent, Child>` has const constructors, frame-checked `then()` composition, and an `at()` conversion to the existing stamped runtime message. Mismatched frame chains fail to compile, and static robot geometry has no extra runtime storage cost. ([#1261])
+
+## Execution Plans, Logs, And Remote Debugging
+
+- **`just plan` renders the exact per-CopperList schedule.** The SVG shows serial and `parallel-rt` projections, resource constraints, and the base/refine phases of anytime nodes. The project templates expose the workflow without requiring users to assemble the underlying command line. ([#1242])
+- **`just plan-log` overlays what happened on the generated plan.** `log-stats` now exports schedule traces, stage percentiles, residual time, and resource overlaps from the unified log. The planner can append proportional typical and slowest observed timelines, so users can compare intended ordering with measured task duration while keeping the log as the source of truth. Feature and mission selection are resolved consistently during export. ([#1245], [#1249], [#1250], [#1251])
+- **Remote debug handles richer state without embedding large buffers in the value tree.** Schemas now describe maps and enum variants, while `CuHandle` contents travel as deferred attachments. Linux shared-memory limits are checked before serving, and a heartbeat lease permits one active replay controller at a time so concurrent inspectors cannot mutate the same replay timeline. ([#1224], [#1225], [#1229])
+
+## Payloads, Resources, And Platforms
+
+- **Spatial payloads now share a unit-typed vocabulary.** `Point2`/`Point3`, `BBox`, pixel aliases, and point-transform operations use `cu29-units`; fixed-capacity point SoAs provide bulk distance, interpolation, containment, and transform kernels in `no_std`. The generic SoA derive now supports generic structs and rejects decoding data whose recorded length exceeds the destination capacity. ([#1254], [#1256])
+- **Depth maps have a first-class payload.** `CuDepthMap` carries typed length samples, bulk access, scale metadata, and integer encodings. The flight-controller compute graph uses encoded ZED depth maps rather than treating depth as an untyped image buffer. ([#1231], [#1244])
+- **Randomized tasks can use a replay-friendly RNG resource.** `cu-rng` provides a seedable ChaCha8 stream through the normal resource-binding system on both `std` and `no_std`; the same seed produces the same stream across platforms. It is deterministic infrastructure, not a cryptographic RNG. ([#1181])
+- **CUDA pools are available to application tasks.** The `cuda` feature publicly exposes `CuCudaPool` and its device slice wrapper, registers custom pools for monitoring, and adds a process-local `CuHandle::storage_id()` for verifying that a pooled allocation was forwarded without replacement. ([#1212])
+- **Cortex-R targets have a native raw clock backend.** Bare-metal ARMv7-R can use the PMU cycle counter with software rollover extension instead of falling through to the Cortex-M DWT implementation. ([#1179])
+
+## Reference Application And Compatibility Notes
+
+- **The flight-controller example is now a multi-Copper MCU/compute application.** Feature-selected graph fragments compose the firmware, simulator, and end-to-end deployments from shared RON; the compute side adds ZED/VitFly autonomy, its own unified log and replay debugger, and a deterministic forest simulation. This is the main integration example for feature-composed graphs, typed subsystem interconnects, encoded depth, and separate replayable runtimes. ([#1184], [#1194], [#1197], [#1199], [#1200], [#1204], [#1228], [#1244])
+- **Custom `CuArrayVec` element types now need `Clone`.** This bound supports reflected/debuggable fixed-capacity values; downstream generic wrappers around `CuArrayVec<T, N>` may need to add the same bound. ([#1224])
+- **The fixes from v1.0.1 and v1.0.2 are included.** Those entries below cover simulation placeholders, resolved-config order, rate limiting, ROS 2 Humble/Jazzy image compatibility, transform accessors, dependency resolution, and release-tooling fixes without duplicating them here.
+
+<!-- v1.1.0 links -->
+[#1179]: https://github.com/copper-project/copper-rs/pull/1179
+[#1181]: https://github.com/copper-project/copper-rs/pull/1181
+[#1184]: https://github.com/copper-project/copper-rs/pull/1184
+[#1194]: https://github.com/copper-project/copper-rs/pull/1194
+[#1197]: https://github.com/copper-project/copper-rs/pull/1197
+[#1199]: https://github.com/copper-project/copper-rs/pull/1199
+[#1200]: https://github.com/copper-project/copper-rs/pull/1200
+[#1202]: https://github.com/copper-project/copper-rs/pull/1202
+[#1203]: https://github.com/copper-project/copper-rs/pull/1203
+[#1204]: https://github.com/copper-project/copper-rs/pull/1204
+[#1205]: https://github.com/copper-project/copper-rs/pull/1205
+[#1206]: https://github.com/copper-project/copper-rs/pull/1206
+[#1212]: https://github.com/copper-project/copper-rs/pull/1212
+[#1216]: https://github.com/copper-project/copper-rs/pull/1216
+[#1224]: https://github.com/copper-project/copper-rs/pull/1224
+[#1225]: https://github.com/copper-project/copper-rs/pull/1225
+[#1228]: https://github.com/copper-project/copper-rs/pull/1228
+[#1229]: https://github.com/copper-project/copper-rs/pull/1229
+[#1231]: https://github.com/copper-project/copper-rs/pull/1231
+[#1232]: https://github.com/copper-project/copper-rs/pull/1232
+[#1235]: https://github.com/copper-project/copper-rs/pull/1235
+[#1239]: https://github.com/copper-project/copper-rs/pull/1239
+[#1240]: https://github.com/copper-project/copper-rs/pull/1240
+[#1242]: https://github.com/copper-project/copper-rs/pull/1242
+[#1244]: https://github.com/copper-project/copper-rs/pull/1244
+[#1245]: https://github.com/copper-project/copper-rs/pull/1245
+[#1247]: https://github.com/copper-project/copper-rs/pull/1247
+[#1248]: https://github.com/copper-project/copper-rs/pull/1248
+[#1249]: https://github.com/copper-project/copper-rs/pull/1249
+[#1250]: https://github.com/copper-project/copper-rs/pull/1250
+[#1251]: https://github.com/copper-project/copper-rs/pull/1251
+[#1254]: https://github.com/copper-project/copper-rs/pull/1254
+[#1256]: https://github.com/copper-project/copper-rs/pull/1256
+[#1258]: https://github.com/copper-project/copper-rs/pull/1258
+[#1261]: https://github.com/copper-project/copper-rs/pull/1261
+
 # v1.0.2 - 2026-08-07
 
 ## High Level
