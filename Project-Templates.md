@@ -74,3 +74,5 @@ cargo +stable generate \
 
 - `cd support/cargo_cunew/templates && just gen-project`
 - `cd support/cargo_cunew/templates && just gen-workspace`
+
+Generated projects include `just dag` for graph topology and `just plan` for the exact generated process order. `just plan-log` uses the default Copper log, while `just plan log=logs/<app>.copper` selects one explicitly; both add packed, proportional observed task timing through the generated typed logreader. Local and published/git dependency modes resolve the matching first-party renderer automatically.
