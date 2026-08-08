@@ -15,6 +15,52 @@ A Copper configuration is a RON file containing tasks, connections and optional 
 
 Most examples name the file `copperconfig.ron` and reference it with the `#[copper_runtime(config = "...")]` attribute.
 
+## Compile-Time Constants
+
+The optional top-level `constants` array generates Rust constants as part of
+`#[copper_runtime]`. A numeric constant has a required `id` and `value`, plus optional
+placement and representation fields:
+
+```ron
+constants: [
+    (id: "MAX_DETECTIONS", storage: usize, value: 64),
+    (
+        id: "CAMERA_OFFSET",
+        module: "frames::camera",
+        quantity: length,
+        unit: millimeter,
+        value: [180.0, 0.0, 310.0],
+    ),
+]
+```
+
+- `module` defaults to `constants`; an explicit relative Rust module path creates a
+  generated module tree.
+- `storage` defaults to `f32` and accepts Rust integer types, `f32`, or `f64`.
+- `quantity` selects an SI quantity type. `unit` defaults to that quantity's coherent SI
+  unit, and configured values are normalized when compiled.
+
+A typed expression constant replaces `value` and all numeric representation fields with
+both `type` and `expression`:
+
+```ron
+(
+    id: "WORLD_TO_ROBOT",
+    module: "transforms",
+    type: "cu_transform::TypedTransform3D<f32, cu_transform::WorldFrame, cu_transform::RobotFrame>",
+    expression: "cu_transform::TypedTransform3D::<f32, cu_transform::WorldFrame, cu_transform::RobotFrame>::from_translation_euler_xyz(crate::frames::robot::TRANSLATION, crate::frames::robot::ROTATION)",
+)
+```
+
+The expression may call const constructors and methods, use struct literals, and reference
+other constants. Rust checks the declared type and const-evaluability. Paths use normal Rust
+scope in the generated module; prefer dependency-qualified paths and `crate::...` for
+application or generated items.
+
+Constants are baked into the binary and merge through `includes` with root-first
+precedence on `(module, id)`. A runtime configuration that changes a compiled constant
+produces a warning and does not replace the baked value.
+
 ## Tasks
 
 Tasks are declared under the `tasks` array. Each task entry is a tuple with the following fields:
