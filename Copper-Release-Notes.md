@@ -179,7 +179,7 @@ The theme is: V1 should feel static, inspectable, and replayable in the places r
   Remote debug now handles forward navigation across keyframes, keyframe restoration ordering, repeated replay from keyframe anchors, and replay output snapshots more reliably. Shared-memory transport settings were also tuned so local debug sessions do not over-lock memory for ordinary inspector traffic. ([#1149], [#1150], [#1151], [#1154])
 
 - **More task, bridge, and component state is actually frozen and thawed**
-  The flight-controller example and `cu_pid` now preserve controller state across freeze/thaw. The broader component pass also moved many sources, bridges, tasks, and examples away from empty `Freezable` defaults where state matters for replay. Async task wrappers now snapshot their buffered output and async scheduling state, and they refuse to freeze while background work is still in progress.
+  The flight-controller example and `cu_pid` now preserve controller state across freeze/thaw. The broader component pass also moved many sources, bridges, tasks, and examples away from empty `Freezable` defaults where state matters for replay. Async task wrappers preserve in-flight background work across keyframes, so capture can continue while workers are busy and replay remains deterministic.
   The user reason is replay correctness: keyframes are only useful if they restore the state that affects the next tick. A replay that restarts a PID integral, calibration state, bridge buffer, or background-task output is not a faithful replay. ([#1153], [#1155])
 
 - **GStreamer-backed image payloads replay without live GStreamer**
