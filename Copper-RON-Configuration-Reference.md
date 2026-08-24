@@ -199,6 +199,9 @@ monitors: [
 The `logging` section tunes Copper’s structured log. Options mirror the fields of `LoggingConfig` defined in `core/cu29_runtime/src/config.rs`:
 
 - `enable_task_logging` – controls per-task logging (defaults to `true`).
+- `enable_keyframe_logging` – controls task-state keyframes (defaults to `true`). When
+  `false`, runtime generation omits keyframe capture code while CopperList and structured
+  logging remain available.
 - `copperlist_count` – number of preallocated CopperLists compiled into the runtime. If set, it must be at least `1`.
 - `slab_size_mib` – size of each memory mapped slab in MiB.
 - `section_size_mib` – pre‑allocated size per log section in MiB.
@@ -211,6 +214,15 @@ Example from `examples/cu_logging_size`:
 logging: (
     slab_size_mib: 1024,
     section_size_mib: 100,
+)
+```
+
+Background work that can remain active at a CopperList boundary can retain message logs
+without task-state snapshots:
+
+```ron
+logging: (
+    enable_keyframe_logging: false,
 )
 ```
 
