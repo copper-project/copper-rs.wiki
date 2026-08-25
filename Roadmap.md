@@ -9,6 +9,8 @@ This page tracks recently delivered features and items we plan to build next.
 - [x] Modular configuration with includes and parameterization.
 - [x] ROS2/DDS interfacing with source and sink bridges.
 - [x] Microcontroller support via `no_std` for bare-metal targets.
+- [x] MCAP export for Foxglove and ROS logging interoperability, with schemas
+  derived automatically from generated output metadata.
 
 ## Planned
 
@@ -16,4 +18,3 @@ This page tracks recently delivered features and items we plan to build next.
 - [ ] Parallel Copper Lists to improve throughput.
 - [ ] Extensible scheduling hints for compile-time optimization.
 - [ ] Swarm support using Zenoh (sink done, needs source).
-- [ ] MCAP support for Foxglove and ROS logging interoperability.
