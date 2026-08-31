@@ -2,13 +2,15 @@
 
 ## High Level
 
-Copper v1.1.1 is a focused correctness and compatibility release. It makes keyframes safe when background or parallel work is still in flight, restores direct unit payloads in builds without reflection, updates remote debugging for Zenoh 1.10, and keeps the workspace lint-clean on macOS. There are no intentional public Rust API changes.
+Copper v1.1.1 is a focused correctness and compatibility release. It makes keyframes safe when background or parallel work is still in flight, restores direct unit payloads in builds without reflection, updates remote debugging for Zenoh 1.10 with observable log indexing, fixes the flight-controller replay targets, and keeps the workspace lint-clean on macOS. There are no intentional breaking Rust API changes.
 
 ## Fixes
 
 - **Keyframes no longer abort applications with active background work.** The runtime can capture a keyframe without draining background or parallel workers. In-flight async tasks and sources record a consistent pre-run snapshot and replay the original dispatch from that state; component frames are length-delimited in generated execution order, and simulation restores regular and `run_in_sim` components while skipping substituted components. Keyframe capture remains allocation-free on the realtime path. ([#1284])
 - **Direct unit payloads compile when reflection is disabled.** Generated output metadata no longer requires every payload to implement `TypePath` in non-reflect and embedded builds. Reflection-enabled builds retain canonical type-path metadata, while non-reflect builds use the Rust type name without adding a trait bound. ([#1289])
 - **Remote debugging builds against Zenoh 1.10.** The workspace now selects the Zenoh 1.10 release line and handles its updated shared-memory provider initialization state. ([#1273])
+- **Remote debug log indexing reports real progress.** `session.open` performs a fast header-only sizing pass and emits correlated health events with scanned bytes, total bytes, and indexed CopperLists. Clients can consume those events while awaiting the RPC response, allowing TimeTraveler to show a determinate progress bar for recordings of any size. Existing `UnifiedLogRead` implementors remain source-compatible. ([#1298])
+- **Flight-controller replay debug targets match the logs they serve.** MCU replay now uses the default mission and the same mode-supervisor/autonomy graph as the simulator, fixing schema mismatches when opening fresh logs. The explicit `resim-mcu-debug` and `resim-compute-debug` recipes distinguish controller logs from compute logs, including recorded depth images. ([#1299])
 - **macOS workspace linting handles Linux-only test imports.** Imports used only by Linux ROS 2 and MCAP tests are gated with their test code, preventing `-D warnings` from rejecting the workspace on macOS. ([#1271])
 
 <!-- v1.1.1 links -->
@@ -16,6 +18,8 @@ Copper v1.1.1 is a focused correctness and compatibility release. It makes keyfr
 [#1273]: https://github.com/copper-project/copper-rs/pull/1273
 [#1284]: https://github.com/copper-project/copper-rs/pull/1284
 [#1289]: https://github.com/copper-project/copper-rs/pull/1289
+[#1298]: https://github.com/copper-project/copper-rs/pull/1298
+[#1299]: https://github.com/copper-project/copper-rs/pull/1299
 
 # v1.1.0 - 2026-08-08
 
