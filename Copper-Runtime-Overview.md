@@ -23,6 +23,10 @@ When a config contains missions, `just plan` stacks every mission by default; us
 
 Messages between tasks are recorded without copying data. Logs can be replayed exactly, making debugging and certification practical.
 
+Generated applications encode CopperList metadata as a lossless, independently decodable block. Presence planes omit absent TOVs, process times, status strings, origins, and payloads; timestamps use one absolute nanosecond base plus exact deltas; repeated status and origin values are referenced within that CopperList. Payload serialization, including configured `CuLogCodec` implementations, remains separate and unchanged.
+
+This compressed encoding is the generated default for both `std` and `no_std`. Applications that are more CPU-bound than I/O-bound can enable the `cu29/flat-copperlist-encoding` Cargo feature to restore the previous per-message flat encoding. Writers and typed readers for a log must be built with the same choice, consistent with Copper's existing version-matched log compatibility model.
+
 ## Fast Structured Logging
 
 Structured log strings are interned and indexed at compile time. Runtime logging avoids string construction overhead and keeps hot paths fast.
