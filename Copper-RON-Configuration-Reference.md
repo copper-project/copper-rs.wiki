@@ -199,10 +199,16 @@ monitors: [
 The `logging` section tunes Copper’s structured log. Options mirror the fields of `LoggingConfig` defined in `core/cu29_runtime/src/config.rs`:
 
 - `enable_task_logging` – controls per-task logging (defaults to `true`).
-- `copperlist_count` – number of preallocated CopperLists compiled into the runtime. If set, it must be at least `1`.
+- `enable_keyframe_logging` – controls task-state keyframe capture for local logging (defaults to
+  `true`). When no downstream output needs keyframes, codegen emits no freeze calls or keyframe log
+  stream and the runtime creates no keyframe capture buffers or worker.
+- `copperlist_count` – number of preallocated CopperLists compiled into the runtime. If set, it must be at least `1`. With `async-cl-io` and an active output sink, at least `2` are required: one slot stays available for real-time execution and the other `copperlist_count - 1` slots form the maximum output backlog. A saturated handoff drops the completed CopperList and increments `CopperListIoStats::dropped_copperlists_total` rather than blocking the runtime.
 - `slab_size_mib` – size of each memory mapped slab in MiB.
 - `section_size_mib` – pre‑allocated size per log section in MiB.
-- `keyframe_interval` – number of copperlists between two keyframes (default `100`).
+- `keyframe_interval` – number of copperlists between two keyframes (default `100`). With
+  `async-cl-io`, keyframes use a bounded handoff with room for two completed captures. If both are
+  still outstanding, Copper skips the next scheduled capture before freezing task state and
+  increments `CopperListIoStats::dropped_keyframes_total`.
 - `codecs` – named logging codec specs reusable by per-task `logging.codec` and `logging.codecs`.
 
 Example from `examples/cu_logging_size`:
