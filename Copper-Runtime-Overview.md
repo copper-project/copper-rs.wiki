@@ -61,8 +61,23 @@ reject missing CopperList history unless a keyframe restores state at the next
 boundary. A restart does not fill the missing history or prove completeness of
 an unobserved tail.
 
+Generated exact-output replay aligns the next allocated CopperList id with the
+recorded recovery boundary and drains pending output between offline iterations.
+This preserves IDs after a gap and prevents the replay harness from overrunning
+the bounded output pool. Production real-time execution keeps its nonblocking
+handoff. Replay harnesses explicitly restore task state from verified keyframes.
+
 Receiver allocation and file I/O stay off the real-time path. The startup packet
 cache and completed recovery-object cache have explicit receiver-local bounds in
 addition to RLC and RaptorQ bounds. Run `just logstream-receiver-check` in the source
-checkout. The two-process demonstrator, pacing, optional feedback, hybrid
-reconstruction, and dashboard API are follow-up work.
+checkout. The [two-process UDP demo](https://github.com/copper-project/copper-rs/tree/master/examples/cu_logstream_demo)
+compares the received archive with the onboard log and exercises ordinary
+logreader/replay workflows. Run `just` in `examples/cu_logstream_demo` for a clean
+link, or select `loss`, `outage`, `late`, or `restart` with `just run`. Logs stay under the
+example's own `logs/` directory. `just logstream-demo-check` from the root runs all
+scenarios, including a real receiver process restart while the sender continues.
+The display shows archived records, verified anchors, and explicit gaps.
+
+The demo runs at low rate; configured bitrate is not yet enforced. Independent
+manifest/anchor repetition, pacing, optional feedback, hybrid reconstruction,
+and dashboard APIs remain follow-up work.
