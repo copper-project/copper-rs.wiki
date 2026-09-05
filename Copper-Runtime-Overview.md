@@ -37,3 +37,32 @@ Structured log strings are interned and indexed at compile time. Runtime logging
 - A growing set of components and drivers (see the [Copper Component Catalog](https://cdn.copper-robotics.com/catalog/index.html)).
 - Deterministic log replay and resimulation.
 - A minimal simulation environment for hardware-free testing.
+
+## Received native log archives
+
+The feature-gated logstream receiver discovers a sender's manifest through any
+`CuStreamRx` resource. `SessionRouter` buffers a bounded number of packets before
+manifest discovery and accepts keyframes and anchors in any arrival order. A
+restart boundary is usable only after its manifest and keyframe digests and
+CopperList ids agree. Missing startup history is recorded as a `LateJoin` gap;
+outages and expired recovery windows also produce explicit inclusive gaps.
+
+`cu29_logstream::NativeArchive<P>` derives the expected schema from the generated
+application dataset type, validates each received CopperList, and appends its
+canonical bytes to the ordinary native `CopperList` section. Only verified
+keyframes enter `FrozenTasks`. A `StreamContinuity` section records the manifest,
+gaps, verified anchors, and receiver finalization. Use a separate archive path for
+each sender/session. This slice requires the matching full-capture native codec.
+
+Ordinary application logreaders can read the archive. `fsck` reports source gaps
+and verified anchors, and `cu29_export::stream_continuity_reader` exposes those
+records programmatically. Generated recorded replay and indexed state replay
+reject missing CopperList history unless a keyframe restores state at the next
+boundary. A restart does not fill the missing history or prove completeness of
+an unobserved tail.
+
+Receiver allocation and file I/O stay off the real-time path. The startup packet
+cache and completed recovery-object cache have explicit receiver-local bounds in
+addition to RLC and RaptorQ bounds. Run `just logstream-receiver-check` in the source
+checkout. The two-process demonstrator, pacing, optional feedback, hybrid
+reconstruction, and dashboard API are follow-up work.
