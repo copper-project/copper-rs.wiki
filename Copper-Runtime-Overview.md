@@ -73,11 +73,34 @@ addition to RLC and RaptorQ bounds. Run `just logstream-receiver-check` in the s
 checkout. The [two-process UDP demo](https://github.com/copper-project/copper-rs/tree/master/examples/cu_logstream_demo)
 compares the received archive with the onboard log and exercises ordinary
 logreader/replay workflows. Run `just` in `examples/cu_logstream_demo` for a clean
-link, or select `loss`, `outage`, `late`, or `restart` with `just run`. Logs stay under the
+link, or select `loss`, `outage`, `late`, `restart`, or `idle` with `just run`. Logs stay under the
 example's own `logs/` directory. `just logstream-demo-check` from the root runs all
 scenarios, including a real receiver process restart while the sender continues.
 The display shows archived records, verified anchors, and explicit gaps.
 
-The demo runs at low rate; configured bitrate is not yet enforced. Independent
-manifest/anchor repetition, pacing, optional feedback, hybrid reconstruction,
-and dashboard APIs remain follow-up work.
+Generated streaming destinations now have one background sender owning the
+carrier, FEC state, bounded queues, and a shared bitrate/burst budget. Byte-deficit
+scheduling gives replay and recovery weights 3:1. Ordinary packets expire after
+the configured latency from encoded-record admission. All work remains after the
+existing real-time ownership handoff; no runtime object waits for transmission.
+
+The manifest and latest complete keyframe/anchor/CopperList-boundary bundle repeat
+on a 250 ms local deadline, with overlapping requests coalesced. A transfer finishes
+before a newer bundle replaces it. `just run idle` loses the initial transmission,
+then recovers one captured CopperList with no subsequent task captures.
+
+Pacing uses `RobotClock` and requires no ground/robot time synchronization.
+Generated real-link senders use a running clock when application time is mocked.
+Shutdown stops repetition and drains only to the configured latency deadline.
+Sender counters and failures are recorded through Copper structured logging.
+The destination budget covers explicit sender buffers and continuous state;
+thread stacks, channel/allocator bookkeeping, and object-size-bounded RaptorQ
+scratch allocations remain additional. Four pending CL boundaries and two pending
+keyframes bound cross-worker skew; pressure replaces the oldest pending entries.
+
+`CuFeedbackTx`/`CuFeedbackRx` are logical packet interfaces: a shared duplex carrier
+or separate endpoints can supply them. Autonomous operation uses `OneWay<T>`;
+future validated feedback will request work through the same scheduler and
+retention limits. Feedback protocol/negotiation, adaptation, hybrid reconstruction,
+and dashboard APIs remain follow-up work. Run `just logstream-pacing-check` for
+scheduler, lifecycle, and all six UDP scenario checks.
