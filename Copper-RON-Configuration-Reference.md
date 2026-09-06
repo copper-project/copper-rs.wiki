@@ -200,16 +200,20 @@ monitors: [
 
 With `cu29/logstream` enabled, `log_streaming.destinations` declares statically
 bound packet senders. Each destination has `id`, `transport`, `link`, `fec`,
-`anchor_interval`, and `max_record_bytes`. See
+`recovery_interval`, and `max_record_bytes`. See
 [`examples/cu_logstream_demo/copperconfig.ron`](https://github.com/copper-project/copper-rs/blob/master/examples/cu_logstream_demo/copperconfig.ron)
 for a complete configuration.
 
-`anchor_interval` is directly on the destination and counts CopperLists. It must
-be a nonzero multiple of `logging.keyframe_interval`. A new anchor references a
+A **keyframe** saves task state. A **recovery point** binds that keyframe to the
+stream manifest and a CopperList boundary, so a receiver can join midway or
+resume after missing data. The receiver verifies the binding before using it.
+
+`recovery_interval` is directly on the destination and counts CopperLists. It must
+be a nonzero multiple of `logging.keyframe_interval`. A new recovery point references a
 keyframe captured at the same CopperList ID; the sender retains the latest
 complete recovery bundle for periodic retransmission. Streaming rejects a zero
 keyframe interval. `enable_keyframe_logging: false` disables local keyframe
-recording, while streaming still requests capture for its anchors.
+recording, while streaming still requests capture for its recovery points.
 
 Archival and visualization are receiver uses of the stream. Destinations have
 no `archive` or `live_viz` flags or `content` wrapper. The generated twin writes
