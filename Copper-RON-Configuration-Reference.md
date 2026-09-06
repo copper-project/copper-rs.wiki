@@ -220,6 +220,19 @@ no `archive` or `live_viz` flags or `content` wrapper. The generated twin writes
 a capture archive and exposes typed frames; `.archive_only()` disables task
 reconstruction while retaining recording.
 
+Custom receiver callbacks accept `SessionEventRef`, borrowing encoded records
+from the router. Failed delivery retains the same bytes for `drain_events` to
+retry. `event.to_owned()` explicitly allocates a retained copy. `ReceivedManifest`
+binds the decoded manifest to its verified wire bytes and is passed by reference
+to `NativeArchive::new` or `CaptureArchive::new`.
+
+Archive continuity records use borrowed slices (`StreamContinuityRecord<&[u8]>`)
+when writing; offline readers may choose owned bytes. Continuous assembly buffers
+are recycled and grow only as record sizes or concurrency require, within receiver
+limits. Once warmed, packet parsing, assembly, and callback delivery need no heap
+allocations. Session discovery, RaptorQ control decoding, and replay's owned task
+state can still allocate. These ownership choices require no additional RON knobs.
+
 ### Local logging settings
 
 The `logging` section tunes Copper’s structured log. Options mirror the fields of `LoggingConfig` defined in `core/cu29_runtime/src/config.rs`:
