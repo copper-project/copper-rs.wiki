@@ -196,6 +196,28 @@ monitors: [
 
 ## Logging
 
+### Log streaming destinations
+
+With `cu29/logstream` enabled, `log_streaming.destinations` declares statically
+bound packet senders. Each destination has `id`, `transport`, `link`, `fec`,
+`anchor_interval`, and `max_record_bytes`. See
+[`examples/cu_logstream_demo/copperconfig.ron`](https://github.com/copper-project/copper-rs/blob/master/examples/cu_logstream_demo/copperconfig.ron)
+for a complete configuration.
+
+`anchor_interval` is directly on the destination and counts CopperLists. It must
+be a nonzero multiple of `logging.keyframe_interval`. A new anchor references a
+keyframe captured at the same CopperList ID; the sender retains the latest
+complete recovery bundle for periodic retransmission. Streaming rejects a zero
+keyframe interval. `enable_keyframe_logging: false` disables local keyframe
+recording, while streaming still requests capture for its anchors.
+
+Archival and visualization are receiver uses of the stream. Destinations have
+no `archive` or `live_viz` flags or `content` wrapper. The generated twin writes
+a capture archive and exposes typed frames; `.archive_only()` disables task
+reconstruction while retaining recording.
+
+### Local logging settings
+
 The `logging` section tunes Copper’s structured log. Options mirror the fields of `LoggingConfig` defined in `core/cu29_runtime/src/config.rs`:
 
 - `enable_task_logging` – controls per-task logging (defaults to `true`).
