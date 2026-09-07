@@ -67,6 +67,16 @@ Notes:
 - Use `missions: [...]` on resource entries to scope bundles to specific missions.
 - See [Copper Configuration file Reference](Copper-RON-Configuration-Reference) for the full schema.
 
+## Resource usage in the DAG
+
+`cu29-rendercfg` shows resource bundles in tables alongside the task graph. The
+**Used by** column identifies task, bridge, and system consumers. A transport
+resource referenced by `log_streaming.destinations[].transport.resource` appears
+as `system: logstream (<destination id>)`, even when no task or bridge binds it.
+For example, the logstream demo shows `network.tx` used by
+`system: logstream (ground)`. This usage is inferred from the existing config;
+no additional resource annotation is needed.
+
 ## Creating or adding resources
 
 1) Define the resource types you want to expose (drivers, pools, arenas, handles).
