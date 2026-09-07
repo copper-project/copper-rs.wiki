@@ -114,6 +114,7 @@ Each resource bundle entry supports:
 
 - `id` – bundle id used by task and bridge `resources` maps.
 - `provider` – Rust type that provides the bundle.
+- `resources` *(optional)* – provider input bindings to other `bundle.resource` slots. Dependencies are resolved and ordered at compile time per mission; see [Resources](Resources#composing-resource-bundles).
 - `config` *(optional)* – provider-specific configuration map.
 - `missions` *(optional)* – mission ids in which the bundle is available.
 
