@@ -28,9 +28,11 @@ runtime-only. Binary logs, Serde exports, Python exports, and remote-debug
 snapshots all omit it. Decoding reconstructs `BeingSerialized` internally rather
 than restoring recorded lifecycle history.
 
-Unified log format version 2 and logstream record version 2 use this layout;
-version 1 recordings need a reader built against the old layout. Compressed
-metadata keeps the same bytes while reusing `cu-bincode` 2.1's selective
+Unified-log encapsulation version **1** describes only file and section layout;
+it must never change for encoded-content changes. Always use the logreader built
+for the exact application version that produced the recording. Logstream carries
+no version fields in packets, records, RLC fragments, or session manifests.
+Compressed metadata keeps the same bytes while reusing `cu-bincode` 2.1's selective
 `Uleb128<T>` wrapper for timestamp deltas and metadata backreferences. Ordinary
 bincode integers and payload encoding keep their existing representation.
 
