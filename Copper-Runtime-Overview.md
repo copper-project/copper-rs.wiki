@@ -36,6 +36,12 @@ Compressed metadata keeps the same bytes while reusing `cu-bincode` 2.1's select
 `Uleb128<T>` wrapper for timestamp deltas and metadata backreferences. Ordinary
 bincode integers and payload encoding keep their existing representation.
 
+Logstream packet headers omit packet sequence counters: FEC symbol identifiers
+and record identities provide recovery and deduplication. The packed packet header
+is 58 bytes, saving 8 bytes per packet. Preallocated symbol capacity stays at
+1128 bytes, so a 1200-byte MTU carries packets of at most 1186 bytes. Sender and
+receiver must use the matching wire layout.
+
 ## Fast Structured Logging
 
 Structured log strings are interned and indexed at compile time. Runtime logging avoids string construction overhead and keeps hot paths fast.
