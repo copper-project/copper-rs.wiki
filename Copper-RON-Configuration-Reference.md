@@ -214,6 +214,16 @@ logging: (
 )
 ```
 
+Each present payload using a logging codec is framed by Copper with a fixed
+four-byte little-endian encoded length. The codec writes directly into log storage,
+and Copper fills in the length afterward. During decoding, the codec receives a
+reader limited to its frame and must consume the complete payload. Custom writers
+used for codec logging must support bincode's `position` and `overwrite` operations.
+
+Use the logreader built for the application version that produced the recording;
+codec framing is part of the encoded content, separate from the unified-log file
+and section header version.
+
 Example with codecs:
 
 ```ron
