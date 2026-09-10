@@ -398,6 +398,21 @@ A more complete configuration demonstrating several features is provided in `exa
 )
 ```
 
+## Deterministic Stream Reconstruction
+
+A task can omit its output payload from a live stream and reconstruct it on the
+receiver using the same application and Copper version:
+
+```ron
+(id: "kinematics", type: "tasks::Kinematics", streaming: (replay: reconstruct)),
+```
+
+The task must implement the `CuCrossPlatformDeterministic` marker trait, promising
+identical results across supported targets from captured inputs, clock, and frozen
+state, with no external side effects. Reconstruction requires an ordinary,
+synchronous, logged task using the lossless native compressed codec and full
+handle capture. `streaming: (replay: capture)` is the default.
+
 ## Further Reading
 
 For advanced composition rules and best practices see the [Modular Configuration guide](Modular-Configuration).
