@@ -411,6 +411,13 @@ Reconstruction recomputes outputs from captured inputs, clock, and frozen state.
 It requires an ordinary, synchronous, logged task using the lossless native
 compressed codec and full handle capture. `streaming: (replay: capture)` is the default.
 
+Every input to a reconstructed task must come from a node with logging enabled.
+Copper rejects a connection from an unlogged node at compile time, identifying the
+producer, consumer, and message type. For example, an unlogged camera can feed a
+captured detector, whose output feeds reconstructed tracking and planning tasks.
+Reconstructing the detector itself requires captured camera images. Validation
+checks every incoming connection in each mission graph.
+
 ## Further Reading
 
 For advanced composition rules and best practices see the [Modular Configuration guide](Modular-Configuration).
