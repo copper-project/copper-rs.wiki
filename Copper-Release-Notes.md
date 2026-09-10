@@ -1,3 +1,52 @@
+# v1.2.0 - Upcoming
+
+Copper 1.2 brings the robot's execution log to your ground station while it runs. Watch live telemetry, inspect the robot's own diagnostics, and keep a recording you can replay afterward—even over a link that drops packets. A live Copper twin can also run selected tasks on the ground, reconstructing results from the inputs you transmit.
+
+This release also puts anytime computation to work on stereo vision, adds serial and HC-12 radio building blocks, and expands the messages you can exchange with ROS 2.
+
+## Watch your robot live—and replay the same run later
+
+**Log streaming makes remote recording part of the Copper application.** Configure a streaming destination alongside your onboard log. The receiver writes native `.copper` archives for your usual logreader and replay tools, preserving captured payloads and timestamps. Structured robot logs travel over the same link, so diagnostics appear alongside live outputs. Pausing the display leaves recording running. ([#1315](https://github.com/copper-project/copper-rs/pull/1315), [#1322](https://github.com/copper-project/copper-rs/pull/1322), [#1372](https://github.com/copper-project/copper-rs/pull/1372))
+
+**The live twin trades ground-station computation for less radio traffic.** In the robot-arm demo, the robot sends shoulder and elbow angles; the ground station runs the same kinematics task to reconstruct the arm and fingertip trajectory. Generated twin builders connect reception, recording, and replay. Optional verification checks reconstructed results against the sender, and compile-time checks reject reconstruction when required inputs were not captured. ([#1330](https://github.com/copper-project/copper-rs/pull/1330), [#1337](https://github.com/copper-project/copper-rs/pull/1337), [#1379](https://github.com/copper-project/copper-rs/pull/1379))
+
+Under the hood, sliding-window forward error correction supplies repair data for the continuous stream, while RaptorQ protects recovery objects such as task-state snapshots. Receivers can join late or resume at a later recovery point after an interruption. Buffer and bitrate budgets bound the stream; loss beyond the recovery window becomes an explicit gap. Optional receiver feedback adjusts the repair rate within configured limits. Framing, error correction, and transmission run on background workers. [Read how streaming works](https://github.com/copper-project/copper-rs/tree/93e215085697f714e07a15b05a0cebb22887679e/core/cu29_logstream).
+
+**Try it:** in [`examples/cu_logstream_demo`](https://github.com/copper-project/copper-rs/tree/93e215085697f714e07a15b05a0cebb22887679e/examples/cu_logstream_demo), run `just telemetry` and `just sender` in separate terminals. Explore the live arm, robot logs, and link-health counters; the demo also includes loss and restart scenarios.
+
+## Stereo depth that improves as more time becomes available
+
+The new **`cu-anynet`** task turns a rectified stereo pair into a depth map in meters. It builds on the anytime task model introduced in 1.1: the first inference stage publishes an initial result, and two further stages refine it as the runtime grants more work. The Candle implementation supports CPU and optional CUDA execution. ([#1281](https://github.com/copper-project/copper-rs/pull/1281))
+
+The [AnyNet demo](https://github.com/copper-project/copper-rs/tree/93e215085697f714e07a15b05a0cebb22887679e/examples/cu_anytime_anynet) shows each stage beside KITTI ground truth, measured error, latency, and a colored 3D reconstruction. Run `just` for synthetic input or `just kitti` for real stereo data; the latter downloads the dataset on first use. A background mode keeps the graph responsive while inference runs on a worker.
+
+![AnyNet stereo-depth demo: camera input, KITTI ground truth, three refinement stages, and a colored 3D reconstruction](https://raw.githubusercontent.com/copper-project/copper-rs/93e215085697f714e07a15b05a0cebb22887679e/examples/cu_anytime_anynet/doc/still.png)
+
+## Connect serial devices and radios through reusable resources
+
+New nonblocking serial I/O, a buffered byte bridge, and serial LogStream framing provide building blocks for UART and radio links. **`cu-hc12`** configures an HC-12 radio at startup and exposes it as a serial resource, with channel selection in RON. The driver and serial adapters support `no_std`. [See the HC-12 wiring and examples](https://github.com/copper-project/copper-rs/tree/93e215085697f714e07a15b05a0cebb22887679e/components/res/cu_hc12).
+
+Resources can now be composed from other resources: a radio can own its UART, control pin, and startup delay. Copper resolves those dependencies at construction and shows them in the generated DAG. ([#1343](https://github.com/copper-project/copper-rs/pull/1343), [#1344](https://github.com/copper-project/copper-rs/pull/1344))
+
+The recovery engine is reusable too: **[`cu-fec`](https://github.com/copper-project/copper-rs/tree/93e215085697f714e07a15b05a0cebb22887679e/components/libs/cu_fec)** implements RFC 8681 sliding-window coding in a dependency-free, allocator-free `no_std` crate, usable outside Copper.
+
+## More ROS 2 messages, with less conversion code
+
+`cu-ros2-payloads` adds poses, transforms, odometry, paths, `CompressedImage`, `CameraInfo`, `JointState`, `BatteryState`, and TF messages. Adapters connect Copper's spatial payloads to ROS geometry messages, making existing robot visualization and navigation tooling easier to connect. ([#1365](https://github.com/copper-project/copper-rs/pull/1365), [#1366](https://github.com/copper-project/copper-rs/pull/1366), [#1371](https://github.com/copper-project/copper-rs/pull/1371))
+
+## More control over execution and better tools for recordings
+
+- **Catch lifecycle mistakes at compile time.** Typed application handles track initialized, running, stopped, and faulted states, guiding you through valid transitions. ([#1272](https://github.com/copper-project/copper-rs/pull/1272))
+- **Choose task ordering at build time.** Pluggable execution planners support default ordering, pinned orders, and application-defined planners. Copper validates the result and bakes it into the generated runtime. ([#1277](https://github.com/copper-project/copper-rs/pull/1277))
+- **Record less repeated metadata.** CopperLists compress timestamps and repeated metadata; `fsck` reports byte entropy to help assess recorded data. The unified logger can also append to a cleanly closed recording. ([#1303](https://github.com/copper-project/copper-rs/pull/1303), [#1304](https://github.com/copper-project/copper-rs/pull/1304), [#1375](https://github.com/copper-project/copper-rs/pull/1375))
+- **Measure complete execution chains.** The [Autoware reference-system benchmark](https://github.com/copper-project/copper-rs/tree/93e215085697f714e07a15b05a0cebb22887679e/examples/cu_autoware) compares a synthetic callback workload with the LaME executor, reporting chain latency, deadline misses, CPU use, and memory. Run the included comparison on your own machine.
+
+## Upgrading
+
+Use receivers and logreaders built for the producing application version: CopperList encoding changes make that pairing important. For application startup, prefer `run_until_shutdown()` or typed `start()` / `stop()` transitions; the older manual lifecycle methods are deprecated. The [Caterpillar example](https://github.com/copper-project/copper-rs/tree/93e215085697f714e07a15b05a0cebb22887679e/examples/cu_caterpillar) shows the current pattern.
+
+The v1.1.1 fixes are included, together with fixes for transform matrix layout, multi-output planning, and PNG stream reads. Thanks to everyone who contributed code, examples, testing, and fixes to this release.
+
 # v1.1.1 - 2026-08-31
 
 ## High Level
