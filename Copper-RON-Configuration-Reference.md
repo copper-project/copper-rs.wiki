@@ -407,11 +407,9 @@ receiver using the same application and Copper version:
 (id: "kinematics", type: "tasks::Kinematics", streaming: (replay: reconstruct)),
 ```
 
-The task must implement the `CuCrossPlatformDeterministic` marker trait, promising
-identical results across supported targets from captured inputs, clock, and frozen
-state, with no external side effects. Reconstruction requires an ordinary,
-synchronous, logged task using the lossless native compressed codec and full
-handle capture. `streaming: (replay: capture)` is the default.
+Reconstruction recomputes outputs from captured inputs, clock, and frozen state.
+It requires an ordinary, synchronous, logged task using the lossless native
+compressed codec and full handle capture. `streaming: (replay: capture)` is the default.
 
 ## Further Reading
 
