@@ -20,6 +20,7 @@
 
 **Reference**
 - [SDK Features](SDK-Features)
+- [Reading Unified Logs](Reading-Unified-Logs)
 - [Copper Component Catalog](https://cdn.copper-robotics.com/catalog/index.html)
 - [FAQ](FAQ)
 - [Roadmap](Roadmap)
