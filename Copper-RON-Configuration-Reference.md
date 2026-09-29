@@ -73,6 +73,7 @@ Tasks are declared under the `tasks` array. Each task entry is a tuple with the 
 - `resources` *(optional)* – map of task-local resource bindings to `bundle.resource` references.
 - `missions` *(optional)* – list of mission ids in which this task is active.
 - `background` *(optional)* – boolean. `true` runs an eligible source or regular task on the background thread pool. Omit it or set `false` for foreground execution.
+- `background_skip_empty` *(optional)* – boolean, defaults to `false`. With `true`, a regular background task dispatches only when its input has a payload. Completed output is collected once, including on an empty-input cycle; otherwise the output is empty. This also applies to background anytime tasks. Enabling it on a foreground task, source, or sink is a configuration error.
 - `run_in_sim` *(optional)* – boolean controlling whether a source or sink uses the real implementation in simulation mode instead of a generated stub. **Since v1.1:** generated source stubs preserve the complete output pack for multi-output sources, so the simulation callback can fill every port in place. It is ignored for regular tasks.
 - `logging` *(optional)* – per-task message logging settings:
   - `enabled` – boolean, defaults to `true`.
@@ -87,6 +88,7 @@ Example:
     type: "tasks::ExampleTask",
     kind: task,
     background: true,
+    background_skip_empty: true,
     resources: { "i2c": "board.i2c0" },
     logging: (enabled: false),
 )
@@ -148,6 +150,7 @@ Each bridge supports:
 - `config` *(optional)* – bridge-specific configuration map.
 - `resources` *(optional)* – bridge-local resource bindings to `bundle.resource` references.
 - `missions` *(optional)* – mission ids in which the bridge is active.
+- `background_skip_empty` *(optional)* – boolean, defaults to `false`. With `true`, a regular background task dispatches only when its input has a payload. Completed output is collected once, including on an empty-input cycle; otherwise the output is empty. This also applies to background anytime tasks. Enabling it on a foreground task, source, or sink is a configuration error.
 - `run_in_sim` *(optional)* – boolean. Bridges run as their real implementation in simulation by default.
 - `channels` – list of `Rx(...)` and `Tx(...)` channel declarations.
 
