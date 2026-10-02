@@ -50,7 +50,6 @@ Copper is a deterministic robotics runtime written in Rust. Think of it as a "ga
 - 🧱 [Copper Component Catalog](https://cdn.copper-robotics.com/catalog/index.html)
 - [SDK Features](SDK-Features)
 - [FAQ](FAQ)
-- [Roadmap](Roadmap)
 - 📚 [API Documentation on docs.rs](https://docs.rs/cu29)
 - 🧪 [Bleeding edge API Documentation (master branch)](https://copper-project.github.io/copper-rs/)
 - 📦 [Main crate on crates.io](https://crates.io/crates/cu29)

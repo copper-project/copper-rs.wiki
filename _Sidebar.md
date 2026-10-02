@@ -24,7 +24,6 @@
 - [SDK Features](SDK-Features)
 - [Copper Component Catalog](https://cdn.copper-robotics.com/catalog/index.html)
 - [FAQ](FAQ)
-- [Roadmap](Roadmap)
 - [Copper Release Notes](Copper-Release-Notes)
 
 **External**
