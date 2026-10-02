@@ -19,6 +19,8 @@
 - [Supported Platforms](Supported-Platforms)
 
 **Reference**
+- [Reading Unified Logs](Reading-Unified-Logs)
+- [Remote Debugging](Remote-Debugging)
 - [SDK Features](SDK-Features)
 - [Copper Component Catalog](https://cdn.copper-robotics.com/catalog/index.html)
 - [FAQ](FAQ)

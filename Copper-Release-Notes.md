@@ -1,4 +1,35 @@
-# v1.2.0 - Upcoming
+# v1.2.2 and v1.1.4 - 2026-10-02
+
+Fix the background-task behavior to match the task specification: regular tasks configured with `background` now skip dispatch when the input payload is empty. Each completed background result is emitted once, including when collected on a tick with an empty input. Previously, empty inputs could launch background jobs and the last completed result could be emitted again on subsequent dispatches.
+
+**Compatibility warning:** applications that rely on processing empty inputs or repeating the last completed result must opt into the old behavior. Add `background_process_empty: true` to each affected task in `copperconfig.ron`:
+
+```ron
+(
+    id: "worker",
+    type: "my_crate::Worker",
+    background: true,
+    background_process_empty: true,
+)
+```
+
+Keep any existing background pool configuration; add the policy field alongside it. This option applies to regular background tasks. If constructing the wrapper directly, use `CuAsyncTask::<Task, Output, true>` to restore the old behavior. Omitting the option uses the corrected behavior.
+
+# v1.2.1 - 2026-09-15
+
+This patch release republishes the Copper 1.2 workspace with internal dependencies constrained to `~1.2.1`, keeping dependency resolution within the 1.2 release line and requiring the patched crate versions. Generated project manifests and tool-install recipes also use minor-line constraints.
+
+## Fixes
+
+- **CopperLists start with valid message storage.** Pool and asynchronous allocations initialize messages in place before borrowing or dropping them. This fixes invalid memory access when clearing tuple/vector payloads and preserves payload reuse without constructing a whole CopperList on the stack. ([#1396](https://github.com/copper-project/copper-rs/pull/1396))
+- **The TUI handles graphs with more than 24 connection aliases.** Alias assignment and connection rendering support larger graphs without overflowing the fixed alias alphabet. ([#1393](https://github.com/copper-project/copper-rs/pull/1393))
+- **Appending rejects recordings that were not cleanly closed.** The unified logger validates the existing recording before accepting an append, protecting prior log data. ([#1386](https://github.com/copper-project/copper-rs/pull/1386))
+
+## Upgrading
+
+Use `cu29 = "~1.2.1"` and the same requirement for other directly selected Copper crates. Update existing lockfiles with `cargo update` and confirm the resolved Copper crates remain on 1.2. A bare `"1.2"` requirement permits later 1.x releases; the tilde keeps the application on 1.2 patches.
+
+# v1.2.0 - 2026-09-10
 
 Copper 1.2 brings the robot's execution log to your ground station while it runs. Watch live telemetry, inspect the robot's own diagnostics, and keep a recording you can replay afterward—even over a link that drops packets. A live Copper twin can also run selected tasks on the ground, reconstructing results from the inputs you transmit.
 
@@ -46,6 +77,19 @@ The recovery engine is reusable too: **[`cu-fec`](https://github.com/copper-proj
 Use receivers and logreaders built for the producing application version: CopperList encoding changes make that pairing important. For application startup, prefer `run_until_shutdown()` or typed `start()` / `stop()` transitions; the older manual lifecycle methods are deprecated. The [Caterpillar example](https://github.com/copper-project/copper-rs/tree/93e215085697f714e07a15b05a0cebb22887679e/examples/cu_caterpillar) shows the current pattern.
 
 The v1.1.1 fixes are included, together with fixes for transform matrix layout, multi-output planning, and PNG stream reads. Thanks to everyone who contributed code, examples, testing, and fixes to this release.
+
+# v1.1.3 - 2026-09-15
+
+This patch release republishes the Copper 1.1 workspace with internal dependencies constrained to `~1.1.3`, keeping dependency resolution within the 1.1 release line and requiring the patched crate versions. Generated project manifests and tool-install recipes also use minor-line constraints. The workspace advances to 1.1.3 because `cu-png-codec` 1.1.2 was already released.
+
+## Fixes
+
+- **CopperLists start with valid message storage.** The backport initializes pool and asynchronous message storage in place, fixes invalid memory access when clearing tuple/vector payloads, and preserves payload reuse and the 1.1 recording format. ([#1396](https://github.com/copper-project/copper-rs/pull/1396))
+- **The TUI handles graphs with more than 24 connection aliases.** The backport expands alias assignment and connection rendering for larger graphs. ([#1393](https://github.com/copper-project/copper-rs/pull/1393))
+
+## Upgrading
+
+Use `cu29 = "~1.1.3"` and the same requirement for other directly selected Copper crates. Update existing lockfiles with `cargo update` and confirm the resolved Copper crates remain on 1.1. A bare `"1.1"` requirement permits 1.2 and later 1.x releases; the tilde keeps the application on 1.1 patches. These constraints apply to the republished crates; previously published versions retain their original dependency requirements.
 
 # v1.1.1 - 2026-08-31
 

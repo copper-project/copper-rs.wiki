@@ -14,20 +14,21 @@ just -l
 
 ## Visualize topology and schedule
 
-Run `just dag` to see the declared task-graph topology. Run `just plan` to produce and open `plan.svg` with the exact generated per-CopperList process schedule, including separate serial and `parallel-rt` projections.
+Run `just graph` for declared task-graph topology and `just sched` for the generated per-CopperList process schedule, including separate serial and `parallel-rt` projections.
 
 For mission or conditional-feature configs:
 
 ```bash
-just plan mission=autonomous
-just plan features=camera,mock
-just plan-log
-just plan log=logs/my-robot.copper bin=my-robot-logreader
+just sched copperconfig.ron schedule.svg autonomous
+just sched-log
+just graph-log
 ```
 
 The plan's equal-width columns show order, not elapsed time. Serial uses one main-executor lane; parallel staggers in-flight CopperLists across generated stage workers. Background gateway arrows feed the same named-pool worker lanes in both views, so pool capacity and possible overlap remain visible. Resource bindings are annotations; they are not scheduler reservations.
 
-With `log=...`, the app-specific logreader adds typical and slowest CopperList timelines. Task segments are packed back-to-back but remain proportional to recorded `process_time` duration, and hover identifies every segment. Carried-forward message slots outside the current execution cluster are excluded so stale timestamps cannot flatten the chart. `just plan-log` discovers an example/project's default local log, typed logreader, required features, and recorded mission automatically. Shared declared resources whose intervals overlap are flagged as potential contention, not proven waiting. Serialization is not timestamped; grey residual gaps remain explicitly unclassified because they can also include rate limiting, scheduling, and I/O.
+Generated projects provide default log paths and logreaders for the `-log` recipes. In repository examples using the shared viewer recipes, pass config, output, log, logreader, and package explicitly; for example, `just sched-log copperconfig.ron schedule-log.svg logs/caterpillar.copper cu-caterpillar-logreader cu-caterpillar`. These recipes add typical and slowest CopperList timelines. Task segments remain proportional to recorded `process_time` duration. Shared declared resources whose intervals overlap are flagged as potential contention, not proven waiting. Serialization is not timestamped; residual gaps remain unclassified because they can include rate limiting, scheduling, and I/O.
+
+Generated host templates also provide `pgs-baseline`, `pgs-optimize candidates=3`, `pgs-candidate candidate=1`, and `pgs-measure candidates=1`. They write ranked plans, selected configs, and predicted/measured SVGs under `target/pgs`. Tune the starter `schedule.ron` contract for the application. Bare-metal/no_std template generation omits PGS.
 
 ## Where to run `just`
 

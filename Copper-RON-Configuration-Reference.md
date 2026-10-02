@@ -72,6 +72,7 @@ Tasks are declared under the `tasks` array. Each task entry is a tuple with the 
 - `config` *(optional)* – map of parameters passed to the task.
 - `resources` *(optional)* – map of task-local resource bindings to `bundle.resource` references.
 - `missions` *(optional)* – list of mission ids in which this task is active.
+- `background_process_empty` *(optional)* – boolean, defaults to `false`. Regular background tasks skip empty inputs and emit each completed result once, including on empty-input ticks. Set `true` to restore dispatch of empty inputs and repeated emission of the last completed result. This policy also works with named background pools; enabling it requires a regular background task.
 - `background` *(optional)* – boolean. `true` runs an eligible source or regular task on the background thread pool. Omit it or set `false` for foreground execution.
 - `run_in_sim` *(optional)* – boolean controlling whether a source or sink uses the real implementation in simulation mode instead of a generated stub. **Since v1.1:** generated source stubs preserve the complete output pack for multi-output sources, so the simulation callback can fill every port in place. It is ignored for regular tasks.
 - `logging` *(optional)* – per-task message logging settings:
@@ -114,6 +115,8 @@ Each resource bundle entry supports:
 
 - `id` – bundle id used by task and bridge `resources` maps.
 - `provider` – Rust type that provides the bundle.
+- `resources` *(optional)* – provider input bindings to other `bundle.resource` slots, resolved at compile time per mission. See [Resources](Resources#composing-resource-bundles).
+- `resources` *(optional)* – provider input bindings to other `bundle.resource` slots. Dependencies are resolved and ordered at compile time per mission; see [Resources](Resources#composing-resource-bundles).
 - `config` *(optional)* – provider-specific configuration map.
 - `missions` *(optional)* – mission ids in which the bundle is available.
 
@@ -196,13 +199,56 @@ monitors: [
 
 ## Logging
 
+### Log streaming destinations
+
+With `cu29/logstream` enabled, `log_streaming.destinations` declares statically
+bound packet senders. Each destination has `id`, `transport`, `link`, `fec`,
+`recovery_interval`, and `max_record_bytes`. See
+[`examples/cu_logstream_demo/copperconfig.ron`](https://github.com/copper-project/copper-rs/blob/master/examples/cu_logstream_demo/copperconfig.ron)
+for a complete configuration.
+
+A **keyframe** saves task state. A **recovery point** binds that keyframe to the
+stream manifest and a CopperList boundary, so a receiver can join midway or
+resume after missing data. The receiver verifies the binding before using it.
+
+`recovery_interval` is directly on the destination and counts CopperLists. It must
+be a nonzero multiple of `logging.keyframe_interval`. A new recovery point references a
+keyframe captured at the same CopperList ID; the sender retains the latest
+complete recovery bundle for periodic retransmission. Streaming rejects a zero
+keyframe interval. `enable_keyframe_logging: false` disables local keyframe
+recording, while streaming still requests capture for its recovery points.
+
+The generated twin writes a capture archive and exposes typed frames. Use
+`.archive_only()` to record captured outputs without running reconstructed tasks.
+
+Custom receiver callbacks accept `SessionEventRef`, borrowing encoded records
+from the router. Failed delivery retains the same bytes for `drain_events` to
+retry. `event.to_owned()` explicitly allocates a retained copy. `ReceivedManifest`
+binds the decoded manifest to its verified wire bytes and is passed by reference
+to `NativeArchive::new` or `CaptureArchive::new`.
+
+Archive continuity records use borrowed slices (`StreamContinuityRecord<&[u8]>`)
+when writing; offline readers may choose owned bytes. Continuous assembly buffers
+are recycled and grow only as record sizes or concurrency require, within receiver
+limits. Once warmed, packet parsing, assembly, and callback delivery need no heap
+allocations. Session discovery, RaptorQ control decoding, and replay's owned task
+state can still allocate. These ownership choices require no additional RON knobs.
+
+### Local logging settings
+
 The `logging` section tunes Copper’s structured log. Options mirror the fields of `LoggingConfig` defined in `core/cu29_runtime/src/config.rs`:
 
 - `enable_task_logging` – controls per-task logging (defaults to `true`).
-- `copperlist_count` – number of preallocated CopperLists compiled into the runtime. If set, it must be at least `1`.
+- `enable_keyframe_logging` – controls task-state keyframe capture for local logging (defaults to
+  `true`). When no downstream output needs keyframes, codegen emits no freeze calls or keyframe log
+  stream and the runtime creates no keyframe capture buffers or worker.
+- `copperlist_count` – number of preallocated CopperLists compiled into the runtime. If set, it must be at least `1`. With `async-cl-io` and an active output sink, at least `2` are required: one slot stays available for real-time execution and the other `copperlist_count - 1` slots form the maximum output backlog. A saturated handoff drops the completed CopperList and increments `CopperListIoStats::dropped_copperlists_total` rather than blocking the runtime.
 - `slab_size_mib` – size of each memory mapped slab in MiB.
 - `section_size_mib` – pre‑allocated size per log section in MiB.
-- `keyframe_interval` – number of copperlists between two keyframes (default `100`).
+- `keyframe_interval` – number of copperlists between two keyframes (default `100`). With
+  `async-cl-io`, keyframes use a bounded handoff with room for two completed captures. If both are
+  still outstanding, Copper skips the next scheduled capture before freezing task state and
+  increments `CopperListIoStats::dropped_keyframes_total`.
 - `codecs` – named logging codec specs reusable by per-task `logging.codec` and `logging.codecs`.
 
 Example from `examples/cu_logging_size`:
@@ -213,6 +259,16 @@ logging: (
     section_size_mib: 100,
 )
 ```
+
+Each present payload using a logging codec is framed by Copper with a fixed
+four-byte little-endian encoded length. The codec writes directly into log storage,
+and Copper fills in the length afterward. During decoding, the codec receives a
+reader limited to its frame and must consume the complete payload. Custom writers
+used for codec logging must support bincode's `position` and `overwrite` operations.
+
+Use the logreader built for the application version that produced the recording;
+codec framing is part of the encoded content, separate from the unified-log file
+and section header version.
 
 Example with codecs:
 
@@ -396,6 +452,26 @@ A more complete configuration demonstrating several features is provided in `exa
     ],
 )
 ```
+
+## Deterministic Stream Reconstruction
+
+A task can omit its output payload from a live stream and reconstruct it on the
+receiver using the same application and Copper version:
+
+```ron
+(id: "kinematics", type: "tasks::Kinematics", streaming: (replay: reconstruct)),
+```
+
+Reconstruction recomputes outputs from captured inputs, clock, and frozen state.
+It requires an ordinary, synchronous, logged task using the lossless native
+compressed codec and full handle capture. `streaming: (replay: capture)` is the default.
+
+Every input to a reconstructed task must come from a node with logging enabled.
+Copper rejects a connection from an unlogged node at compile time, identifying the
+producer, consumer, and message type. For example, an unlogged camera can feed a
+captured detector, whose output feeds reconstructed tracking and planning tasks.
+Reconstructing the detector itself requires captured camera images. Validation
+checks every incoming connection in each mission graph.
 
 ## Further Reading
 
