@@ -39,3 +39,24 @@ application version that produced the selected instance.
 and returns an error for repeated or decreasing IDs and an unclean final log close.
 An ID reset at the next `Instantiated` belongs to that next instance.
 
+
+## Experimental native payload descriptions
+
+With `cu29/self-describing-logs` enabled, the usual `Encode` and `Reflect` derives
+provide a description of a payload's native encoded bytes. Build it once with
+`ValueDecodeDescription::from_type::<Payload>()`, serialize the description using
+native bincode, and transport it with payload bytes to offline tooling.
+
+`description.decode(bytes, producer_config, ValueDecodeLimits::default())`
+returns a `Value` tree and the exact number of consumed bytes. It retains scalar
+widths, field names, original type identities, and coherent quantity storage
+units. For a handwritten encoder, implement `ValueDecode::DECODE` by delegating
+to the representation it writes; an opaque wrapper encoding four floats can
+reuse `<[f32; 4] as ValueDecode>::DECODE`.
+
+The feature enables `std` and reflection. Description construction and tree
+allocation run offline; native message encoding keeps its existing byte layout
+and encoding pass. The first PR supplies the API and byte-agreement tests;
+packaging, catalogue embedding, and unified-log reader integration follow in
+later PRs. Run `just self-describing-logs-check` in the Copper workspace to verify the
+prototype.

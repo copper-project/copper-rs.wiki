@@ -75,4 +75,4 @@ cargo +stable generate \
 - `cd support/cargo_cunew/templates && just gen-project`
 - `cd support/cargo_cunew/templates && just gen-workspace`
 
-Generated projects include `just dag` for graph topology and `just plan` for the exact generated process order. `just plan-log` uses the default Copper log, while `just plan log=logs/<app>.copper` selects one explicitly; both add packed, proportional observed task timing through the generated typed logreader. Local and published/git dependency modes resolve the matching first-party renderer automatically.
+Generated host projects include `just graph-view[-log]` for topology and `just schedule-view[-log]` for the generated process order and recorded timing. `cargo-cunew` asks whether the target is bare-metal/no_std; that choice omits host-only PGS helpers. Host templates also include `pgs-baseline`, `pgs-optimize candidates=3`, `pgs-candidate candidate=1`, and `pgs-measure candidates=1`. Tune the starter `schedule.ron` deadline, CPU set, and timing assumptions before using its ranking for a real application.

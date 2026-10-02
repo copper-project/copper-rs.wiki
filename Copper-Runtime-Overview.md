@@ -10,14 +10,16 @@ See [Copper RON Configuration Reference](Copper-RON-Configuration-Reference) for
 
 ## Runtime Generator
 
-Copper creates an execution plan from the task graph metadata. It preallocates a "Copper List" so execution stays cache-friendly and deterministic.
+Copper creates an execution plan from the task graph metadata. At startup it preallocates a pool of CopperLists and initializes every message in place with an empty (`None`) payload and valid metadata. This applies to synchronous, asynchronous, and parallel execution.
+
+Each execution cycle reuses an initialized slot: the runtime updates the list identifier and lifecycle state, resets per-cycle metadata, and retains payload storage for tasks to reuse. Tasks publish a value with `set_payload(...)` or clear it with `clear_payload()`. Pool initialization is paid once at startup.
 
 Two visualizers answer different questions:
 
-- `just dag` shows topology: components, ports, connections, and resources.
-- `just plan` shows the exact generated per-CopperList process order with one scheduler model in both projections. Serial is the main CopperList executor with one worker, including woven anytime refinements; parallel is the staggered generated-stage wavefront. Background nodes appear as poll/dispatch gateways in either projection, with arrows into aligned named-pool worker lanes whose open-ended bars expose work that may persist across later CopperLists. Large in-flight depths show a six-CopperList window (`CL n` through `CL n+5`) while reporting the real configured depth. Repeated configured resource targets are highlighted as potential contention, including background jobs and skew outside the nominal wavefront. The columns are ordinal positions, not measured time.
+- `just graph-view` shows topology: components, ports, connections, and resources.
+- `just schedule-view` shows the exact generated per-CopperList process order with one scheduler model in both projections. Serial is the main CopperList executor with one worker, including woven anytime refinements; parallel is the staggered generated-stage wavefront. Background nodes appear as poll/dispatch gateways in either projection, with arrows into aligned named-pool worker lanes whose open-ended bars expose work that may persist across later CopperLists. Large in-flight depths show a six-CopperList window (`CL n` through `CL n+5`) while reporting the real configured depth. Repeated configured resource targets are highlighted as potential contention, including background jobs and skew outside the nominal wavefront. The columns are ordinal positions, not measured time.
 
-When a config contains missions, `just plan` stacks every mission by default; use `just plan mission=<id>` to select one. `just plan-log` auto-selects the local example log, typed logreader, required features, and mission recorded by normal `cargo run`; use `just plan log=<path>.copper bin=<typed-logreader>` to select inputs explicitly. Observed task segments are packed back-to-back while remaining proportional to recorded process duration, with carried-forward stale slots excluded. Observed overlap on the same declared resource is a risk signal, not proof of lock contention; serialization, queue wait, wrapper overhead, and CPU/worker identity cannot be isolated from the current log. Multi-Copper plans remain unsupported.
+When a config contains missions, `just schedule-view` stacks every mission by default; pass the mission argument to select one. `just schedule-view-log` uses the local example log and typed logreader; pass explicit log and logreader arguments to select other inputs. Observed task segments are packed back-to-back while remaining proportional to recorded process duration, with carried-forward stale slots excluded. Observed overlap on the same declared resource is a risk signal, not proof of lock contention; serialization, queue wait, wrapper overhead, and CPU/worker identity cannot be isolated from the current log. Multi-Copper plans remain unsupported.
 
 ## Zero-Copy Data Logging
 
