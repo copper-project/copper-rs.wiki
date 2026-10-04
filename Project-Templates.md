@@ -76,3 +76,10 @@ cargo +stable generate \
 - `cd support/cargo_cunew/templates && just gen-workspace`
 
 Generated host projects include `just graph[-log]` for topology and `just sched[-log]` for the generated process order and recorded timing. `cargo-cunew` asks whether the target is bare-metal/no_std; that choice omits host-only PGS helpers. Host templates also include `pgs-baseline`, `pgs-optimize candidates=3`, `pgs-candidate candidate=1`, and `pgs-measure candidates=1`. Tune the starter `schedule.ron` deadline, CPU set, and timing assumptions before using its ranking for a real application.
+
+## Self-describing logs
+
+Both templates expose `self-describing-logs = ["cu29/self-describing-logs"]`.
+Enable it with `cargo run --features self-describing-logs`; the normal application
+builder writes a compressed catalog at startup. See [Self-Describing Logs](Self-Describing-Logs)
+for external payloads, embedded memory bounds, and offline readers.
