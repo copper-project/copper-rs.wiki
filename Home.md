@@ -40,6 +40,7 @@ Copper is a deterministic robotics runtime and SDK written in Rust. Define your 
 | --- | --- |
 | [Task automation with just](Task-Automation-with-Just) | Build and development helpers. |
 | [Reading unified logs](Reading-Unified-Logs) | Inspect recorded messages and runtime logs. |
+| [Self-describing logs](Self-Describing-Logs) | Startup catalogs, metadata rollover, and offline decoding. |
 | [Remote debugging](Remote-Debugging) | Inspect recorded runs through the debug API. |
 | [Python support](Python-Support) | Work with Copper from Python. |
 | [Benchmarks](Benchmarks) | Performance measurements and comparisons. |
