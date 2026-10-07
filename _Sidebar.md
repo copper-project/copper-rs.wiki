@@ -20,6 +20,7 @@
 
 **Reference**
 - [Reading Unified Logs](Reading-Unified-Logs)
+- [Self-describing logs](Self-Describing-Logs)
 - [Remote Debugging](Remote-Debugging)
 - [SDK Features](SDK-Features)
 - [Copper Component Catalog](https://cdn.copper-robotics.com/catalog/index.html)
