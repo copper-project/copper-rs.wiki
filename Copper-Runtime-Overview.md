@@ -253,10 +253,21 @@ and shutdown. The caller owns the frame reader and presentation. Pausing or drop
 that reader never blocks recording. Dropping the twin stops and joins its workers;
 `stop()` also reports receiver errors and final counters. `archive_only()` records
 without running a twin. Each handle accepts one sender session and a fresh log path.
-The default receiver supports the 1200-byte-MTU, 64-symbol streaming profile, with
-4 KiB records and 64 KiB recovery objects. It retains 32 replay events, 32 pending
-captures, one anchor, one executing frame and 64 display frames; payload storage and
-thread/runtime allocations are additional. `with_frame_capacity` changes display retention.
+Configure the twin by chaining `.with_slab_size(bytes)`, `.with_section_size(bytes)`,
+`.with_receiver_limits(limits)`, `.with_replay_capacity(capacity)`,
+`.with_frame_capacity(capacity)`, and `.with_log_capacity(capacity)` before `.spawn()`.
+`SessionRouterLimits::default()` supplies one sender using the 1200-byte-MTU,
+64-symbol FEC profile, 4 KiB records and 64 KiB finite objects. Override record and
+finite-object bounds for the application's largest serialized CopperList and
+keyframe. Defaults are 16 MiB slabs, 128 KiB sections, 32 queued replay captures,
+and 64 retained frames and structured entries.
+
+Sections must fit the larger configured record/object bound plus a 512-byte header
+and 32 bytes of continuity envelope allowance, and must fit in a slab. Both sizes
+must be multiples of 512 bytes. The archive grows with additional slabs. Local
+settings are validated before workers start; sender record requirements are checked
+when the manifest arrives. Size retention and concurrency counts together with
+byte bounds for the receiver's memory budget.
 
 Production sends the existing native CopperList format with selected payloads omitted.
 The native codec already carries original/captured presence. The receiver records received native bytes before replay; synthesized outputs remain
