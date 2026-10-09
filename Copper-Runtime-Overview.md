@@ -34,16 +34,17 @@ runtime-only. Binary logs, Serde exports, Python exports, and remote-debug
 snapshots all omit it. Decoding reconstructs `BeingSerialized` internally rather
 than restoring recorded lifecycle history.
 
-Unified-log encapsulation version **1** describes only file and section layout;
-it must never change for encoded-content changes. Always use the logreader built
-for the exact application version that produced the recording. Logstream carries
+Unified-log encapsulation version **2** describes file and section layout, including
+static metadata and construction context. Decode messages with the producing
+application's typed logreader or its embedded catalog. Logstream carries
 no version fields in packets, records, RLC fragments, or session manifests.
 Compressed metadata keeps the same bytes while reusing `cu-bincode` 2.1's selective
 `Uleb128<T>` wrapper for timestamp deltas and metadata backreferences. Ordinary
 bincode integers and payload encoding keep their existing representation.
 
-Logstream session manifests carry identity, receiver requirements, and application
-schema using standard bincode encoding. Requirements contain only symbol size,
+Logstream session manifests carry identity, receiver requirements, application
+schema and the producing section context using standard bincode encoding.
+Requirements contain only symbol size,
 RLC field, window symbols, maximum complete CopperList record bytes, and optional
 feedback requirements: report interval and destination key. Feedback timeout and
 adaptation bounds stay in the local sender configuration. The receiver validates those values and enforces its own decoder and buffering limits.
