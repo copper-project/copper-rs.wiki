@@ -99,6 +99,14 @@ incompatible. Direct decoder callers must supply complete, carrier-verified pack
 Record digests and recovery-point digest references retain their content binding.
 Sender and receiver must use the matching wire layout.
 
+Generated LogStream twins seal application metadata when opening their receiver archive. With `cu29/self-describing-logs`, the twin also writes the shared decode catalog from its compiled missions and payload recipes. Build sender and twin from the same application definitions and encoding features to obtain identical catalogs. Received captures can then be decoded by the standalone log extractor. Archive configuration capture is deferred; the effective configuration string is empty.
+
+With LogStream enabled, the shared catalog includes streamed payload recipes even when onboard task logging is disabled.
+
+Set `.with_log_rollover(bytes)` on the twin builder to retain recent data within a fixed archive capacity. This uses the unified logger's `OverwriteOldest` policy and retains static metadata and the decode catalog. Capacity must exceed 64 KiB, be a multiple of 512 bytes, and fit static metadata plus one archive section. For example, `.with_log_rollover(256 * 1024 * 1024)` bounds the archive slabs to 256 MiB.
+
+Each sender session belongs to one construction. Its repeated manifest carries the onboard section context: run ID, instance ID and mission index. All receiver archive sections preserve that context across rollover, and late joins recover it from the manifest. Select the twin generated for the sender's active mission; a new construction requires a new session and archive. Lifecycle transitions and failures remain runtime events in the onboard log.
+
 ## Fast Structured Logging
 
 Structured log strings are interned and indexed at compile time. Runtime logging avoids string construction overhead and keeps hot paths fast.
