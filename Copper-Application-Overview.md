@@ -78,8 +78,11 @@ fn main() {
 ## Clock ownership and raw time
 
 Each `RobotClock` owns its hardware-counter calibration. `clock.now()` reads
-the execution timeline; `clock.raw_now()` reads undisciplined local counter time
-in nanoseconds. Raw reads are available with or without `clock-sync` and remain
+the execution timeline as `CuTime`; `clock.raw_now()` reads undisciplined local
+counter time as `CuInstant`. Both use nanoseconds, and intervals use `CuDuration`.
+Raw instants and execution timestamps are distinct types, so an execution
+timestamp cannot be passed as a raw deadline or a raw instant as a message
+timestamp. Raw reads are available with or without `clock-sync` and remain
 unaffected by synchronization corrections. Clones share the same raw origin and
 calibration; compare raw readings within one clock and its clones.
 
@@ -89,7 +92,10 @@ clock handle: `clock.busy_wait_for(duration)` measures a raw duration and
 `clock.busy_wait_until(raw_deadline)` accepts a raw deadline from that clock or a
 clone. A mock clock's control handle must advance time during a wait.
 
-The instance-free `CuInstant`/`Instant` API and free busy-wait functions are
-replaced by these clock methods.
+`CuInstant` readings come from the clock handle. Reconstruct captured raw
+readings with `CuInstant::from_nanos(nanos)` using that clock's origin. A recorded
+`ClockSnapshot::at(instant)` maps a raw instant to execution `CuTime`. The mock
+control handle offers `raw_now()` for typed raw readings; its existing `now()`
+accessor retains the legacy counter view as `CuTime`.
 
 For a deeper explanation of task lifecycle hooks and scheduling, see [Task Lifecycle](Task-Lifecycle).
