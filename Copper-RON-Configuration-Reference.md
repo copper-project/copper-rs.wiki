@@ -303,7 +303,7 @@ The library validates that `section_size_mib` does not exceed `slab_size_mib`. L
 
 ## Runtime Settings
 
-Runtime behaviour can be adjusted with the `runtime` section. Currently only `rate_target_hz` is available:
+Runtime behaviour can be adjusted with the `runtime` section. `rate_target_hz` controls loop frequency; experimental `clock` settings select a shared reference:
 
 ```ron
 runtime: (
@@ -316,6 +316,10 @@ This acts as a rate limiter for Copper list execution. `rate_target_hz` must be 
 On std targets, enabling the `high-precision-limiter` crate feature keeps the same
 configuration field but changes the implementation to a tighter hybrid sleep/spin limiter
 for higher-rate loops.
+
+Experimental clock configuration requires `cu29/clock-sync`; see
+[Clock Synchronization](Clock-Synchronization) for resource selection, acquisition
+and health bounds.
 
 ## Missions
 
