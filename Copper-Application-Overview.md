@@ -75,4 +75,21 @@ fn main() {
 }
 ```
 
+## Clock ownership and raw time
+
+Each `RobotClock` owns its hardware-counter calibration. `clock.now()` reads
+the execution timeline; `clock.raw_now()` reads undisciplined local counter time
+in nanoseconds. Raw reads are available with or without `clock-sync` and remain
+unaffected by synchronization corrections. Clones share the same raw origin and
+calibration; compare raw readings within one clock and its clones.
+
+Use ordinary `ctx.now()` for message timestamps. Use `clock.raw_now()` for
+reference capture and elapsed-time measurements. Busy waits take an explicit
+clock handle: `clock.busy_wait_for(duration)` measures a raw duration and
+`clock.busy_wait_until(raw_deadline)` accepts a raw deadline from that clock or a
+clone. A mock clock's control handle must advance time during a wait.
+
+The instance-free `CuInstant`/`Instant` API and free busy-wait functions are
+replaced by these clock methods.
+
 For a deeper explanation of task lifecycle hooks and scheduling, see [Task Lifecycle](Task-Lifecycle).
