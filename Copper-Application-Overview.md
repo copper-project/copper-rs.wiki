@@ -89,7 +89,21 @@ The producer supports `no_std` and uses bounded memory for startup compression.
 Native payload encoding retains its existing recording pass. Host readers enable
 `cu29/decode-catalog` for allocated value trees. Use the standalone CLI's `catalog`,
 `extract-copperlists` and `fsck --deep` commands, or its Python API, to inspect logs.
-See the [self-describing logs reference](https://github.com/copper-project/copper-rs/blob/master/doc/self-describing-logs.md)
-for setup and format details.
+
+Expose the feature in your application's `Cargo.toml`:
+
+```toml
+[features]
+self-describing-logs = ["cu29/self-describing-logs"]
+```
+
+Record with `cargo run --features self-describing-logs`. From a Copper checkout,
+inspect the resulting log with:
+
+```sh
+just logextract logs/app.copper catalog
+just logextract logs/app.copper extract-copperlists --export-format jsonl
+just logextract logs/app.copper fsck --deep
+```
 
 For a deeper explanation of task lifecycle hooks and scheduling, see [Task Lifecycle](Task-Lifecycle).
