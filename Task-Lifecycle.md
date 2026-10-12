@@ -62,3 +62,17 @@ fn process(&mut self, _clock: &RobotClock, input: &Self::Input<'_>,
 This is useful for calibration bundles, static transforms, map updates, and other state that is usually unchanged but must still be deterministic in logs and replay. Because the updates are part of the message stream, replay and resimulation see the same state transitions as the live run.
 
 Note on freeze / thaw: Copper periodically serializes component state so replay can seek from a nearby keyframe instead of replaying from the beginning. Keyframe capture does not stop or drain the graph, including background and `parallel-rt` work, but remains deterministic on replay. Because `freeze()` runs at the component's normal point in the execution wave, implementations should be side-effect-free and must not allocate on the real-time path.
+
+## Stateless transform tasks
+
+`CuStatelessTask` requires `Reflect + Send + Sync` and does not require
+`Freezable`. Its per-cycle `preprocess`, `process`, and `postprocess` callbacks
+receive `&self`, so the runtime can invoke them concurrently for different
+CopperLists. Construction, `start`, and `stop` remain exclusive lifecycle
+operations.
+
+The runtime records an empty keyframe component for a stateless task and leaves
+its instance unchanged when restoring a keyframe. State that affects later
+outputs belongs in a `CuTask` implementation with `freeze` and `thaw` preserving
+that state. `CuSrcTask`, `CuTask`, and `CuSinkTask` still require `Freezable`; an
+empty implementation is sufficient when they have no state to snapshot.

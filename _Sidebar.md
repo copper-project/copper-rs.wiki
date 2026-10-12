@@ -1,5 +1,7 @@
 **Start**
 - [Home](Home)
+- [Copper Book](https://copper-project.github.io/copper-rs-book/)
+- [Release Notes](Copper-Release-Notes)
 - [Project Templates](Project-Templates)
 - [Copper Application Overview](Copper-Application-Overview)
 - [Build and Deploy a Copper Application](Build-and-Deploy-a-Copper-Application)
@@ -24,7 +26,6 @@
 - [SDK Features](SDK-Features)
 - [Copper Component Catalog](https://cdn.copper-robotics.com/catalog/index.html)
 - [FAQ](FAQ)
-- [Copper Release Notes](Copper-Release-Notes)
 
 **External**
 - [Source code on GitHub](https://github.com/copper-project/copper-rs)

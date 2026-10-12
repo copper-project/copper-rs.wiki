@@ -2,58 +2,66 @@
 
 <img src="imgs/cu29.png" width="80" align="right" alt="Copper logo" />
 
-Copper is a deterministic robotics runtime written in Rust. Think of it as a "game engine for robots": describe your system declaratively and Copper will create a custom scheduler and run it deterministically from cloud simulation down to embedded controllers.
+Copper is a deterministic robotics runtime and SDK written in Rust. Define your robot's task graph in configuration, then build, run, record, and replay it on targets from Linux to bare metal.
 
-**Why Copper**
+**[Read the Copper book](https://copper-project.github.io/copper-rs-book/)** for tutorials and a guided tour, from your first project through Copper's core concepts. Use this wiki to look up configuration, runtime behavior, and development tools.
 
-- ⚡ Sub-microsecond latency with a zero-alloc, data-oriented runtime. Comparative benchmarks with ROS2 and others [here](Benchmarks)
-- ⏱️ Deterministic replay for debugging and certification.
-- 🧠 Interoperable with ROS 2 via bridges.
-- 🪶 Runs anywhere from x86 servers to bare metal.
+**[Release notes](Copper-Release-Notes)** cover changes between versions and migration guidance.
 
-> Ready to get started? Check out the [README](https://github.com/copper-project/copper-rs#readme) or jump into [Build and Deploy a Copper Application](Build-and-Deploy-a-Copper-Application).
+## Set Up an Application
 
-
-
-## Start Here
-
-| Topic | What you'll get |
+| Topic | What it covers |
 | --- | --- |
-| 🧭 [Copper Application Overview](Copper-Application-Overview) | A minimal task graph and runtime walk through. |
-| 🚀 [Build and Deploy a Copper Application](Build-and-Deploy-a-Copper-Application) | Project structure, build artifacts, and deployment flow. |
-| 📋 [Project Templates](Project-Templates) | Scaffold a new Copper project quickly. |
-| ⚙️ [Copper Configuration file Reference](Copper-RON-Configuration-Reference) | The RON schema for tasks, messages, and connections. |
-| [Copper Runtime Overview](Copper-Runtime-Overview) | Core runtime concepts and SDK capabilities. |
-| 🗺️ [Copper Configuration and Mission Visualization](Config-and-Missions-Visualization) | Render task graphs and mission definitions. |
-| 🧭 [Copper Tasks lifecycle overview](Task-Lifecycle) | How tasks run, pause, and serialize state. |
-| 🧩 [Modular Configuration](Modular-Configuration) | Split big configs into reusable chunks. |
-| [Task Automation with just](Task-Automation-with-Just) | Repeatable task helpers across the repo. |
-| 🌉 [Copper Bridge concept](CuBridge-Concept) | Link Copper to external systems and protocols. |
-| 🧰 [Resources](Resources) | Wire hardware and shared services into tasks and bridges. |
-| 🔧 [Baremetal Development](Baremetal-Development) | Running Copper as a bare-metal runtime. |
-| 🖥️ [Supported Platforms](Supported-Platforms) | Desktop, mobile, and embedded targets. |
-| 💡 [Contribution Ideas](Ideas) | Larger ideas we would love to collaborate on. |
+| [Application overview](Copper-Application-Overview) | Project structure and a minimal task graph. |
+| [Project templates](Project-Templates) | Scaffold a new Copper project. |
+| [Build and deploy](Build-and-Deploy-a-Copper-Application) | Build artifacts and deployment. |
+| [Supported platforms](Supported-Platforms) | Desktop, SBC, and embedded targets. |
+| [Bare-metal development](Baremetal-Development) | Run Copper on microcontrollers. |
 
-## Visual Overview
+## Runtime and Configuration
+
+| Topic | What it covers |
+| --- | --- |
+| [Runtime overview](Copper-Runtime-Overview) | Execution model and SDK capabilities. |
+| [Task lifecycle](Task-Lifecycle) | Task execution, lifecycle hooks, and state. |
+| [Bridges](CuBridge-Concept) | Connect Copper to external systems and protocols. |
+| [Resources](Resources) | Wire hardware and shared services into tasks and bridges. |
+| [SDK features](SDK-Features) | Crate features and how to enable them. |
+
+| Configuration | What it covers |
+| --- | --- |
+| [RON reference](Copper-RON-Configuration-Reference) | Configuration fields for tasks, messages, and connections. |
+| [Modular configuration](Modular-Configuration) | Split configurations into reusable files. |
+| [Graph and mission visualization](Config-and-Missions-Visualization) | Render task graphs and mission definitions. |
+
+## Development and Debugging
+
+| Topic | What it covers |
+| --- | --- |
+| [Task automation with just](Task-Automation-with-Just) | Build and development helpers. |
+| [Reading unified logs](Reading-Unified-Logs) | Inspect recorded messages and runtime logs. |
+| [Remote debugging](Remote-Debugging) | Inspect recorded runs through the debug API. |
+| [Python support](Python-Support) | Work with Copper from Python. |
+| [Benchmarks](Benchmarks) | Performance measurements and comparisons. |
+
+## Visual Guides
 
 | Task Lifecycle | Build and Deploy | Missions |
 | :--: | :--: | :--: |
 | [![Task lifecycle](imgs/lifecycle.svg)](Task-Lifecycle) | [![Deployment](imgs/deployment.svg)](Build-and-Deploy-a-Copper-Application) | [![Missions](imgs/missions.svg)](Config-and-Missions-Visualization) |
 
----
+## Reference and Project Links
 
-## What's New
+| Resource | What it provides |
+| --- | --- |
+| [Component catalog](https://cdn.copper-robotics.com/catalog/index.html) | Browse available components. |
+| [API documentation](https://docs.rs/cu29) | Published Rust API reference. |
+| [Development API documentation](https://copper-project.github.io/copper-rs/) | Documentation built from the master branch. |
+| [cu29 on crates.io](https://crates.io/crates/cu29) | Published crate versions. |
+| [FAQ](FAQ) | Answers to common questions. |
 
-- 📝 [Copper Release Notes](Copper-Release-Notes)
-## Resources
-
-- 🧱 [Copper Component Catalog](https://cdn.copper-robotics.com/catalog/index.html)
-- [SDK Features](SDK-Features)
-- [FAQ](FAQ)
-- 📚 [API Documentation on docs.rs](https://docs.rs/cu29)
-- 🧪 [Bleeding edge API Documentation (master branch)](https://copper-project.github.io/copper-rs/)
-- 📦 [Main crate on crates.io](https://crates.io/crates/cu29)
-- 💻 [Source code on GitHub](https://github.com/copper-project/copper-rs)
-- 🛠️ [Contributing guide](https://github.com/copper-project/copper-rs/blob/master/CONTRIBUTING.md)
-
----
+| Project | Where to go |
+| --- | --- |
+| [Source code](https://github.com/copper-project/copper-rs) | The Copper repository. |
+| [Contributing guide](https://github.com/copper-project/copper-rs/blob/master/CONTRIBUTING.md) | How to contribute changes. |
+| [Contribution ideas](Ideas) | Larger projects to collaborate on. |
