@@ -1,12 +1,12 @@
 # v1.3.0 - Unreleased
 
-Copper 1.3 makes recordings easier to share, keeps recent history within a fixed disk budget, and turns measured task timings into execution schedules you can test. Experimental shared reference time also lets cooperating controllers put their measurements on the same timeline.
+Copper 1.3 keeps recordings readable as your application evolves, bounds recording storage, and turns measured task timings into execution schedules you can test. Experimental shared reference time also lets cooperating controllers put their measurements on the same timeline.
 
-## Read a recording without rebuilding its application
+## Keep old logs readable as your application evolves
 
-Enable **`cu29/self-describing-logs`** to save payload descriptions, field names, storage units, and mission layouts alongside the recorded data. A colleague can inspect the catalog and export JSON, JSONL, or CSV without compiling your application's logreader. The catalog is built once at startup; normal recording keeps its native payload encoding, including on `no_std` targets. This feature is experimental. ([#1443](https://github.com/copper-project/copper-rs/pull/1443), [#1447](https://github.com/copper-project/copper-rs/pull/1447))
+When you rebuild an application for resim, its payload types may have changed since the run was recorded. Experimental **`cu29/self-describing-logs`** saves the original encoding descriptions, units, and mission layouts inside the log. Readers decode using that recorded schema, independently of the rebuilt application's Rust types. This decouples reading historical data from application rebuilds and gives the recording its own versioned decoding contract for future analysis and replay. ([#1443](https://github.com/copper-project/copper-rs/pull/1443), [#1447](https://github.com/copper-project/copper-rs/pull/1447))
 
-Standalone **`cu29-logextract`** adds catalog inspection and `fsck --deep`, which validates captured payloads and reports storage costs by task and message type. Python readers return ordinary dictionaries without registering Rust payload types, making notebooks and shared analysis scripts easier to reuse. Try `just` in [`examples/cu_self_describing_logs`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_self_describing_logs). ([#1449](https://github.com/copper-project/copper-rs/pull/1449), [Self-describing log guide](Self-Describing-Logs))
+**`cu29-logextract`** and the Rust/Python catalog readers use this contract for inspection, export, and deep validation. The catalog is built once at startup; normal recording keeps its native payload encoding, including on `no_std` targets. Try `just` in [`examples/cu_self_describing_logs`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_self_describing_logs). ([#1449](https://github.com/copper-project/copper-rs/pull/1449), [Self-describing log guide](Self-Describing-Logs))
 
 ## Choose a schedule from measurements
 
