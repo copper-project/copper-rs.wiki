@@ -1,3 +1,49 @@
+# v1.3.0 - Unreleased
+
+Copper 1.3 makes recordings easier to share, keeps recent history within a fixed disk budget, and turns measured task timings into execution schedules you can test. Experimental shared reference time also lets cooperating controllers put their measurements on the same timeline.
+
+## Read a recording without rebuilding its application
+
+Enable **`cu29/self-describing-logs`** to save payload descriptions, field names, storage units, and mission layouts alongside the recorded data. A colleague can inspect the catalog and export JSON, JSONL, or CSV without compiling your application's logreader. The catalog is built once at startup; normal recording keeps its native payload encoding, including on `no_std` targets. This feature is experimental. ([#1443](https://github.com/copper-project/copper-rs/pull/1443), [#1447](https://github.com/copper-project/copper-rs/pull/1447))
+
+Standalone **`cu29-logextract`** adds catalog inspection and `fsck --deep`, which validates captured payloads and reports storage costs by task and message type. Python readers return ordinary dictionaries without registering Rust payload types, making notebooks and shared analysis scripts easier to reuse. Try `just` in [`examples/cu_self_describing_logs`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_self_describing_logs). ([#1449](https://github.com/copper-project/copper-rs/pull/1449), [Self-describing log guide](Self-Describing-Logs))
+
+## Choose a schedule from measurements
+
+- **Execution plans are explicit.** Choose `Serial`, `Pipeline`, or a saved explicit plan in RON. Pipeline overlaps successive CopperLists across process stages; saved plans describe worker placement and ordering and are checked against the graph at build time. ([#1400](https://github.com/copper-project/copper-rs/pull/1400), [#1409](https://github.com/copper-project/copper-rs/pull/1409))
+- **Profile-Guided Scheduling proposes plans from a representative run.** Give `optimize-schedule` your source periods, end-to-end deadlines, available CPUs, and timing margin. Rebuild and measure its candidates, then compare their delivered source rates and p99 latency before selecting one. Optimization runs offline. Generated host templates include `pgs-baseline`, `pgs-optimize`, `pgs-candidate`, and `pgs-measure`. ([#1414](https://github.com/copper-project/copper-rs/pull/1414), [#1423](https://github.com/copper-project/copper-rs/pull/1423))
+- **Independent transforms can use `CuStatelessTask`.** Its per-cycle methods borrow `&self`, allowing a suitable plan to overlap independent calls without serializing mutable task state. Use it for work such as image conversion; accumulated controller state still belongs in a regular task. Stateless tasks require `Send + Sync` and need no `Freezable` implementation. ([#1401](https://github.com/copper-project/copper-rs/pull/1401), [#1470](https://github.com/copper-project/copper-rs/pull/1470))
+
+## Keep recent history without filling the disk
+
+**`.rollover(bytes)` bounds onboard recording storage**, reclaiming old data sections while retaining application metadata and payload catalogs. `list-runs` and `--run N` let you inspect a particular restart or mission run, even after its startup records have rolled out. Append remains the way to continue a cleanly closed recording; it was introduced in 1.2. ([#1391](https://github.com/copper-project/copper-rs/pull/1391), [#1465](https://github.com/copper-project/copper-rs/pull/1465), [#1387](https://github.com/copper-project/copper-rs/pull/1387))
+
+**Live twins expose receiver and storage budgets.** Size record limits, archive sections, replay queues, and display buffers for your actual payloads. `.with_log_rollover(bytes)` bounds ground-station storage too. Matching generated twins can write self-describing catalogs, and archives preserve the sender's run and mission identity through late joins and rollover. ([#1478](https://github.com/copper-project/copper-rs/pull/1478), [#1474](https://github.com/copper-project/copper-rs/pull/1474), [#1473](https://github.com/copper-project/copper-rs/pull/1473), [#1475](https://github.com/copper-project/copper-rs/pull/1475))
+
+## Align measurements across controllers
+
+Experimental **`clock-sync`** follows an already synchronized Linux PTP or board reference, so tasks can keep stamping messages with `ctx.now()` while using a shared epoch. The runtime acquires the reference before tasks start, reports uncertainty, and refuses the next iteration when synchronization exceeds its configured error or age budget. Replay restores recorded clock corrections without contacting the reference. This initial integration supports the Serial plan. ([#1483](https://github.com/copper-project/copper-rs/pull/1483), [#1484](https://github.com/copper-project/copper-rs/pull/1484), [#1485](https://github.com/copper-project/copper-rs/pull/1485))
+
+The monitor's **CLK** panel shows robot time, reference source and epoch, offset, and uncertainty. Try the Linux setup in [`examples/cu_clock_sync`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_clock_sync). ([#1490](https://github.com/copper-project/copper-rs/pull/1490), [#1495](https://github.com/copper-project/copper-rs/pull/1495))
+
+## Keep inputs fresh and find problems faster
+
+- **Zenoh receive channels can keep the newest sample.** The default one-entry `ring` replaces stale sensor data instead of building an ever-older backlog. Select `queue_mode: "fifo"` for commands or events when every sample matters, and ensure the consumer can keep up. ([#1407](https://github.com/copper-project/copper-rs/pull/1407))
+- **HOP navigates large graphs one node at a time**, showing neighbors, connections, status, and timing in terminal and Bevy monitors. Live diagnostics now stay in the active LOG pane instead of disrupting the display through stdout. ([#1392](https://github.com/copper-project/copper-rs/pull/1392), [#1492](https://github.com/copper-project/copper-rs/pull/1492))
+- **Viewer helpers use `just graph`, `sched`, `graph-log`, and `sched-log`.** Templates accept application and recording arguments and provide shared launchers for topology and measured schedules. ([#1418](https://github.com/copper-project/copper-rs/pull/1418), [#1420](https://github.com/copper-project/copper-rs/pull/1420), [#1423](https://github.com/copper-project/copper-rs/pull/1423))
+- **ROS 2 navigation payloads add `OccupancyGrid` and `MapMetaData`.** ZED, ViTFly, and Copper's codec sources now live in the main workspace, simplifying builds against one checkout. ViTFly also gains optional Intel MKL inference for the flight simulator. ([#1408](https://github.com/copper-project/copper-rs/pull/1408), [#1452](https://github.com/copper-project/copper-rs/pull/1452), [#1497](https://github.com/copper-project/copper-rs/pull/1497))
+
+## Fixes
+
+- Background tasks skip empty inputs and emit each completed result once. Set `background_process_empty: true` when empty-input dispatch is intentional. This correction also shipped in 1.2.2 and 1.1.4. ([#1437](https://github.com/copper-project/copper-rs/pull/1437))
+- ROS 2 publishers advertise their best-effort QoS correctly; error formatting avoids an unnecessary allocation; `fsck` derives run timing from all recorded message slots. The 1.2 patch fixes for CopperList initialization, large TUI graphs, append validation, and project scaffolding are included. ([#1399](https://github.com/copper-project/copper-rs/pull/1399), [#1471](https://github.com/copper-project/copper-rs/pull/1471), [#1467](https://github.com/copper-project/copper-rs/pull/1467))
+
+## Upgrading
+
+- **`parallel-rt` alone now leaves execution serial.** Select `runtime.planner: (kind: Pipeline, config: {"max_in_flight": 4})` and reserve at least four slots with `logging.copperlist_count` to use that pipeline. Older planner configuration must move to the new plan selection.
+- **Raw time uses an explicit clock handle.** Replace `Instant` / `CuInstant::now()` with `CuInstant` readings from `clock.raw_now()`. Call `clock.busy_wait_for(...)` or `clock.busy_wait_until(...)` instead of the removed free functions, using the same clock or its clones for deadlines. Ordinary `ctx.now()` remains local unless you configure synchronization.
+- **Use Copper's codec consistently.** Import derives from `cu29::bincode` and add `#[bincode(crate = "cu29::bincode")]` to derived payloads. Keep applications, streaming peers, and replay/export tools on matching code and encoding features. Full task replay still needs the application, and structured text extraction still needs its `cu29_log_index`.
+
 # v1.2.4 - 2026-10-04
 
 This patch releases `cargo-cunew` 1.2.4 for Copper 1.2.
