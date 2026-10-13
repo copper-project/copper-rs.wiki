@@ -1,6 +1,6 @@
 # v1.3.0 - Unreleased
 
-Copper 1.3 keeps recordings readable as your application evolves, bounds recording storage, and turns measured task timings into execution schedules you can test. Experimental shared reference time also lets cooperating controllers put their measurements on the same timeline.
+Copper 1.3 keeps recordings readable as your application evolves, bounds recording storage, and adds scheduling autotuning while preserving deterministic execution. Experimental shared reference time also lets cooperating controllers put their measurements on the same timeline.
 
 ## Keep old logs readable as your application evolves
 
@@ -8,10 +8,13 @@ When you rebuild an application for resim, its payload types may have changed si
 
 **`cu29-logextract`** and the Rust/Python catalog readers use this contract for inspection, export, and deep validation. The catalog is built once at startup; normal recording keeps its native payload encoding, including on `no_std` targets. Try `just` in [`examples/cu_self_describing_logs`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_self_describing_logs). ([#1449](https://github.com/copper-project/copper-rs/pull/1449), [Self-describing log guide](Self-Describing-Logs))
 
-## Choose a schedule from measurements
+## Profile Guided Scheduling
+
+As a task graph grows, worker placement, execution order, and the number of in-flight CopperLists interact. Exploring those combinations by hand can quickly become impractical, especially when several sensor rates and end-to-end deadlines must be satisfied together.
+
+**Profile Guided Scheduling (PGS) is Copper's scheduling autotuning workflow.** It uses timings from a representative run and your deadlines, source periods, available CPUs, and timing margin to search for candidate schedules. Build and measure those candidates, then rank their delivered source rates and p99 latency. The search runs offline; the selected plan is validated and compiled into the application, preserving Copper's deterministic execution and replay model. Generated host templates provide `pgs-baseline`, `pgs-optimize`, `pgs-candidate`, and `pgs-measure`. ([#1414](https://github.com/copper-project/copper-rs/pull/1414), [#1423](https://github.com/copper-project/copper-rs/pull/1423))
 
 - **Execution plans are explicit.** Choose `Serial`, `Pipeline`, or a saved explicit plan in RON. Pipeline overlaps successive CopperLists across process stages; saved plans describe worker placement and ordering and are checked against the graph at build time. ([#1400](https://github.com/copper-project/copper-rs/pull/1400), [#1409](https://github.com/copper-project/copper-rs/pull/1409))
-- **Profile-Guided Scheduling proposes plans from a representative run.** Give `optimize-schedule` your source periods, end-to-end deadlines, available CPUs, and timing margin. Rebuild and measure its candidates, then compare their delivered source rates and p99 latency before selecting one. Optimization runs offline. Generated host templates include `pgs-baseline`, `pgs-optimize`, `pgs-candidate`, and `pgs-measure`. ([#1414](https://github.com/copper-project/copper-rs/pull/1414), [#1423](https://github.com/copper-project/copper-rs/pull/1423))
 - **Independent transforms can use `CuStatelessTask`.** Its per-cycle methods borrow `&self`, allowing a suitable plan to overlap independent calls without serializing mutable task state. Use it for work such as image conversion; accumulated controller state still belongs in a regular task. Stateless tasks require `Send + Sync` and need no `Freezable` implementation. ([#1401](https://github.com/copper-project/copper-rs/pull/1401), [#1470](https://github.com/copper-project/copper-rs/pull/1470))
 
 ## Keep recent history without filling the disk
