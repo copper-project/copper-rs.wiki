@@ -1,21 +1,30 @@
 # v1.3.0 - Unreleased
 
-Copper 1.3 keeps recordings readable as your application evolves, bounds recording storage, and adds scheduling autotuning while preserving deterministic execution. It also adds first-class clock synchronization, with PTP integration and extensible clock references.
+Copper 1.3 adds self-describing logs that can be decoded without the producing source or build, bounded recording storage, and explicit scheduling with automatic tuning that preserves determinism. It also adds first-class clock synchronization, with PTP integration and extensible clock references.
 
 ## Self-Describing Logs
 
-When you rebuild an application for resim, its payload types may have changed since the run was recorded. Experimental **`cu29/self-describing-logs`** saves the original encoding descriptions, units, and mission layouts inside the log. Readers decode using that recorded schema, independently of the rebuilt application's Rust types. This decouples reading historical data from application rebuilds and gives the recording its own versioned decoding contract for future analysis and replay. ([#1443](https://github.com/copper-project/copper-rs/pull/1443), [#1447](https://github.com/copper-project/copper-rs/pull/1447))
+Reading a log normally requires an application-specific decoder built for its payload types. Copper already records the application's version and Git provenance so you can recover the producing source and rebuild it for resim and deterministic replay. That remains essential. But checking out and rebuilding a past version can be impractical when you only want to inspect recorded fields or images.
+
+Experimental **`cu29/self-describing-logs`** embeds a versioned schema describing the recorded encoding, units, and mission layouts. Generic readers can decode these recordings without the producing build or access to the project's source and history. You can share data outside the project, and the schema travels with the log so future readers retain its original decoding contract. ([#1443](https://github.com/copper-project/copper-rs/pull/1443), [#1447](https://github.com/copper-project/copper-rs/pull/1447))
 
 **`cu29-logextract`** and the Rust/Python catalog readers use this contract for inspection, export, and deep validation. The catalog is built once at startup; normal recording keeps its native payload encoding, including on `no_std` targets. Try `just` in [`examples/cu_self_describing_logs`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_self_describing_logs). ([#1449](https://github.com/copper-project/copper-rs/pull/1449), [Self-describing log guide](Self-Describing-Logs))
 
 ## Profile Guided Scheduling
 
-As a task graph grows, worker placement, execution order, and the number of in-flight CopperLists interact. Exploring those combinations by hand can quickly become impractical, especially when several sensor rates and end-to-end deadlines must be satisfied together.
+### 1. Describe the exact schedule
 
-**Profile Guided Scheduling (PGS) is Copper's scheduling autotuning workflow.** It uses timings from a representative run and your deadlines, source periods, available CPUs, and timing margin to search for candidate schedules. Build and measure those candidates, then rank their delivered source rates and p99 latency. The search runs offline; the selected plan is validated and compiled into the application, preserving Copper's deterministic execution and replay model. Generated host templates provide `pgs-baseline`, `pgs-optimize`, `pgs-candidate`, and `pgs-measure`. ([#1414](https://github.com/copper-project/copper-rs/pull/1414), [#1423](https://github.com/copper-project/copper-rs/pull/1423))
+**Explicit execution plans let you specify the schedule you want:** worker assignments, execution order, CPU placement, dependencies across workers and cycles, and the number of in-flight CopperLists. Save that schedule as a portable `CuPlan` in RON; Copper validates it against the task graph and compiles it into the runtime. You can also select the built-in `Serial` or `Pipeline` plans. ([#1400](https://github.com/copper-project/copper-rs/pull/1400), [#1409](https://github.com/copper-project/copper-rs/pull/1409))
 
-- **Execution plans are explicit.** Choose `Serial`, `Pipeline`, or a saved explicit plan in RON. Pipeline overlaps successive CopperLists across process stages; saved plans describe worker placement and ordering and are checked against the graph at build time. ([#1400](https://github.com/copper-project/copper-rs/pull/1400), [#1409](https://github.com/copper-project/copper-rs/pull/1409))
-- **Independent transforms can use `CuStatelessTask`.** Its per-cycle methods borrow `&self`, allowing a suitable plan to overlap independent calls without serializing mutable task state. Use it for work such as image conversion; accumulated controller state still belongs in a regular task. Stateless tasks require `Send + Sync` and need no `Freezable` implementation. ([#1401](https://github.com/copper-project/copper-rs/pull/1401), [#1470](https://github.com/copper-project/copper-rs/pull/1470))
+### 2. Let Copper autotune it
+
+As a graph grows, those scheduling choices interact. Finding a good combination by hand can quickly become impractical when several sensor rates and end-to-end deadlines must be satisfied together. **Profile Guided Scheduling (PGS)** searches that space using timings from a representative run and your source periods, deadlines, available CPUs, and timing margin. Build and measure the candidate plans, then rank their delivered source rates and p99 latency. ([#1414](https://github.com/copper-project/copper-rs/pull/1414))
+
+Autotuning runs offline and produces the same explicit plans you can author yourself. The selected plan is validated and compiled into the application, preserving Copper's deterministic execution and replay model. Generated host templates provide `pgs-baseline`, `pgs-optimize`, `pgs-candidate`, and `pgs-measure`. ([#1423](https://github.com/copper-project/copper-rs/pull/1423))
+
+## Stateless Tasks
+
+`CuStatelessTask`'s per-cycle methods borrow `&self`, allowing a suitable plan to overlap independent calls without serializing mutable task state. Use it for work such as image conversion; accumulated controller state still belongs in a regular task. Stateless tasks require `Send + Sync` and need no `Freezable` implementation. ([#1401](https://github.com/copper-project/copper-rs/pull/1401), [#1470](https://github.com/copper-project/copper-rs/pull/1470))
 
 ## Log Rollover and Run Selection
 
