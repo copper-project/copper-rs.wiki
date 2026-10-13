@@ -2,7 +2,7 @@
 
 Copper 1.3 keeps recordings readable as your application evolves, bounds recording storage, and adds scheduling autotuning while preserving deterministic execution. It also adds first-class clock synchronization, with PTP integration and extensible clock references.
 
-## Keep old logs readable as your application evolves
+## Self-Describing Logs
 
 When you rebuild an application for resim, its payload types may have changed since the run was recorded. Experimental **`cu29/self-describing-logs`** saves the original encoding descriptions, units, and mission layouts inside the log. Readers decode using that recorded schema, independently of the rebuilt application's Rust types. This decouples reading historical data from application rebuilds and gives the recording its own versioned decoding contract for future analysis and replay. ([#1443](https://github.com/copper-project/copper-rs/pull/1443), [#1447](https://github.com/copper-project/copper-rs/pull/1447))
 
@@ -17,9 +17,11 @@ As a task graph grows, worker placement, execution order, and the number of in-f
 - **Execution plans are explicit.** Choose `Serial`, `Pipeline`, or a saved explicit plan in RON. Pipeline overlaps successive CopperLists across process stages; saved plans describe worker placement and ordering and are checked against the graph at build time. ([#1400](https://github.com/copper-project/copper-rs/pull/1400), [#1409](https://github.com/copper-project/copper-rs/pull/1409))
 - **Independent transforms can use `CuStatelessTask`.** Its per-cycle methods borrow `&self`, allowing a suitable plan to overlap independent calls without serializing mutable task state. Use it for work such as image conversion; accumulated controller state still belongs in a regular task. Stateless tasks require `Send + Sync` and need no `Freezable` implementation. ([#1401](https://github.com/copper-project/copper-rs/pull/1401), [#1470](https://github.com/copper-project/copper-rs/pull/1470))
 
-## Keep recent history without filling the disk
+## Log Rollover and Run Selection
 
 **`.rollover(bytes)` bounds onboard recording storage**, reclaiming old data sections while retaining application metadata and payload catalogs. `list-runs` and `--run N` let you inspect a particular restart or mission run, even after its startup records have rolled out. Append remains the way to continue a cleanly closed recording; it was introduced in 1.2. ([#1391](https://github.com/copper-project/copper-rs/pull/1391), [#1465](https://github.com/copper-project/copper-rs/pull/1465), [#1387](https://github.com/copper-project/copper-rs/pull/1387))
+
+## Live Twin Configuration and Archives
 
 **Live twins expose receiver and storage budgets.** Size record limits, archive sections, replay queues, and display buffers for your actual payloads. `.with_log_rollover(bytes)` bounds ground-station storage too. Matching generated twins can write self-describing catalogs, and archives preserve the sender's run and mission identity through late joins and rollover. ([#1478](https://github.com/copper-project/copper-rs/pull/1478), [#1474](https://github.com/copper-project/copper-rs/pull/1474), [#1473](https://github.com/copper-project/copper-rs/pull/1473), [#1475](https://github.com/copper-project/copper-rs/pull/1475))
 
@@ -33,12 +35,29 @@ As a task graph grows, worker placement, execution order, and the number of in-f
 
 **ConsoleMon's CLK panel shows what the clock is referenced to:** reference identity, source, and epoch, alongside synchronization state, offset, and uncertainty. You can distinguish the upstream clock source from the transport carrying it, such as a GNSS source distributed through PTP. This initial integration is experimental and supports the Serial plan. Try [`examples/cu_clock_sync`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_clock_sync). ([#1490](https://github.com/copper-project/copper-rs/pull/1490), [#1495](https://github.com/copper-project/copper-rs/pull/1495))
 
-## Keep inputs fresh and find problems faster
+## Zenoh Receive Queues
 
-- **Zenoh receive channels can keep the newest sample.** The default one-entry `ring` replaces stale sensor data instead of building an ever-older backlog. Select `queue_mode: "fifo"` for commands or events when every sample matters, and ensure the consumer can keep up. ([#1407](https://github.com/copper-project/copper-rs/pull/1407))
-- **HOP navigates large graphs one node at a time**, showing neighbors, connections, status, and timing in terminal and Bevy monitors. Live diagnostics now stay in the active LOG pane instead of disrupting the display through stdout. ([#1392](https://github.com/copper-project/copper-rs/pull/1392), [#1492](https://github.com/copper-project/copper-rs/pull/1492))
-- **Viewer helpers use `just graph`, `sched`, `graph-log`, and `sched-log`.** Templates accept application and recording arguments and provide shared launchers for topology and measured schedules. ([#1418](https://github.com/copper-project/copper-rs/pull/1418), [#1420](https://github.com/copper-project/copper-rs/pull/1420), [#1423](https://github.com/copper-project/copper-rs/pull/1423))
-- **ROS 2 navigation payloads add `OccupancyGrid` and `MapMetaData`.** ZED, ViTFly, and Copper's codec sources now live in the main workspace, simplifying builds against one checkout. ViTFly also gains optional Intel MKL inference for the flight simulator. ([#1408](https://github.com/copper-project/copper-rs/pull/1408), [#1452](https://github.com/copper-project/copper-rs/pull/1452), [#1497](https://github.com/copper-project/copper-rs/pull/1497))
+The default one-entry `ring` replaces stale sensor data instead of building an ever-older backlog. Select `queue_mode: "fifo"` for commands or events when every sample matters, and ensure the consumer can keep up. ([#1407](https://github.com/copper-project/copper-rs/pull/1407))
+
+## ConsoleMon and BevyMon
+
+**HOP navigates large graphs one node at a time**, showing neighbors, connections, status, and timing in terminal and Bevy monitors. Live diagnostics now stay in the active LOG pane instead of disrupting the display through stdout. ([#1392](https://github.com/copper-project/copper-rs/pull/1392), [#1492](https://github.com/copper-project/copper-rs/pull/1492))
+
+## Graph and Schedule Viewers
+
+Viewer helpers use `just graph`, `sched`, `graph-log`, and `sched-log`. Templates accept application and recording arguments and provide shared launchers for topology and measured schedules. ([#1418](https://github.com/copper-project/copper-rs/pull/1418), [#1420](https://github.com/copper-project/copper-rs/pull/1420), [#1423](https://github.com/copper-project/copper-rs/pull/1423))
+
+## ROS 2 Navigation Payloads
+
+`cu-ros2-payloads` adds `OccupancyGrid` and `MapMetaData` for exchanging occupancy maps with ROS 2 navigation tools. ([#1408](https://github.com/copper-project/copper-rs/pull/1408))
+
+## Workspace Integration
+
+ZED, ViTFly, and `cu-bincode` sources now live in the main workspace, simplifying builds against one checkout. ([#1452](https://github.com/copper-project/copper-rs/pull/1452))
+
+## ViTFly MKL Inference
+
+ViTFly gains optional Intel MKL inference for the flight simulator. ([#1497](https://github.com/copper-project/copper-rs/pull/1497))
 
 ## Fixes
 
