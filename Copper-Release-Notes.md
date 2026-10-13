@@ -1,6 +1,6 @@
 # v1.3.0 - Unreleased
 
-Copper 1.3 keeps recordings readable as your application evolves, bounds recording storage, and adds scheduling autotuning while preserving deterministic execution. Experimental shared reference time also lets cooperating controllers put their measurements on the same timeline.
+Copper 1.3 keeps recordings readable as your application evolves, bounds recording storage, and adds scheduling autotuning while preserving deterministic execution. It also adds first-class clock synchronization, with PTP integration and extensible clock references.
 
 ## Keep old logs readable as your application evolves
 
@@ -23,11 +23,15 @@ As a task graph grows, worker placement, execution order, and the number of in-f
 
 **Live twins expose receiver and storage budgets.** Size record limits, archive sections, replay queues, and display buffers for your actual payloads. `.with_log_rollover(bytes)` bounds ground-station storage too. Matching generated twins can write self-describing catalogs, and archives preserve the sender's run and mission identity through late joins and rollover. ([#1478](https://github.com/copper-project/copper-rs/pull/1478), [#1474](https://github.com/copper-project/copper-rs/pull/1474), [#1473](https://github.com/copper-project/copper-rs/pull/1473), [#1475](https://github.com/copper-project/copper-rs/pull/1475))
 
-## Align measurements across controllers
+## Clock Synchronization
 
-Experimental **`clock-sync`** follows an already synchronized Linux PTP or board reference, so tasks can keep stamping messages with `ctx.now()` while using a shared epoch. The runtime acquires the reference before tasks start, reports uncertainty, and refuses the next iteration when synchronization exceeds its configured error or age budget. Replay restores recorded clock corrections without contacting the reference. This initial integration supports the Serial plan. ([#1483](https://github.com/copper-project/copper-rs/pull/1483), [#1484](https://github.com/copper-project/copper-rs/pull/1484), [#1485](https://github.com/copper-project/copper-rs/pull/1485))
+**Clock synchronization is now part of the runtime.** By default, `RobotClock` still starts at zero when created at application startup, giving each process its own local timeline. Enable `clock-sync` and select a parent reference to use its epoch, such as TAI through PTP, GPS, or an application-defined epoch. Tasks continue to timestamp messages with `ctx.now()`. ([#1483](https://github.com/copper-project/copper-rs/pull/1483), [#1484](https://github.com/copper-project/copper-rs/pull/1484))
 
-The monitor's **CLK** panel shows robot time, reference source and epoch, offset, and uncertainty. Try the Linux setup in [`examples/cu_clock_sync`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_clock_sync). ([#1490](https://github.com/copper-project/copper-rs/pull/1490), [#1495](https://github.com/copper-project/copper-rs/pull/1495))
+**The clock keeps its live execution guarantees.** Initial epoch alignment completes before tasks start; subsequent corrections preserve continuity and monotonic timestamps through bounded slew. Clock clones share the same timeline; reads remain allocation-free and perform no reference I/O. Raw time remains independent for elapsed-time measurements and deadlines, while recorded corrections let resim reproduce the execution timeline. The runtime tracks uncertainty and holdover and stops iterations when the configured synchronization budget expires. ([#1483](https://github.com/copper-project/copper-rs/pull/1483), [#1484](https://github.com/copper-project/copper-rs/pull/1484))
+
+**PTP is integrated through `cu-ptp`, and references are extensible.** Linux adapters consume an existing synchronized PTP clock. Implement `ClockReference` and `ClockReferenceBundle` for your own reference, and select parents through RON to build the clock hierarchy your robot needs. ([#1485](https://github.com/copper-project/copper-rs/pull/1485))
+
+**ConsoleMon's CLK panel shows what the clock is referenced to:** reference identity, source, and epoch, alongside synchronization state, offset, and uncertainty. You can distinguish the upstream clock source from the transport carrying it, such as a GNSS source distributed through PTP. This initial integration is experimental and supports the Serial plan. Try [`examples/cu_clock_sync`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_clock_sync). ([#1490](https://github.com/copper-project/copper-rs/pull/1490), [#1495](https://github.com/copper-project/copper-rs/pull/1495))
 
 ## Keep inputs fresh and find problems faster
 
