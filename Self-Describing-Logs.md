@@ -122,7 +122,7 @@ for cl in cu.copperlist_value_iterator_unified("logs/app.copper", run=0):
     print(cl["msgs"][0]["payload"])
 ```
 
-See the [single-crate wheel example](https://github.com/copper-project/copper-rs/tree/gbin/self-describing-logs-save/examples/cu_self_describing_logs)
+See the [single-crate wheel example](https://github.com/copper-project/copper-rs/tree/master/examples/cu_self_describing_logs)
 for complete application setup and the
-[format reference](https://github.com/copper-project/copper-rs/blob/gbin/self-describing-logs-load-tools/doc/self-describing-logs.md)
+[format reference](https://github.com/copper-project/copper-rs/blob/master/doc/self-describing-logs.md)
 for wire details and offline limits.

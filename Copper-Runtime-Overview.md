@@ -104,7 +104,7 @@ Generated LogStream twins seal application metadata when opening their receiver 
 
 With LogStream enabled, the shared catalog includes streamed payload recipes even when onboard task logging is disabled.
 
-Set `.with_log_rollover(bytes)` on the twin builder to retain recent data within a fixed archive capacity. This uses the unified logger's `OverwriteOldest` policy and retains static metadata and the decode catalog. Capacity must exceed 64 KiB, be a multiple of 512 bytes, and fit static metadata plus one archive section. For example, `.with_log_rollover(256 * 1024 * 1024)` bounds the archive slabs to 256 MiB.
+Set `.with_log_rollover(bytes)` on the twin builder to retain recent data within a fixed archive capacity. This uses the unified logger's `OverwriteOldest` policy and retains static metadata and the decode catalog. Capacity must exceed the configured section size, be a multiple of 512 bytes, and fit static metadata plus one archive section. For example, `.with_log_rollover(256 * 1024 * 1024)` bounds the archive slabs to 256 MiB.
 
 Each sender session belongs to one construction. Its repeated manifest carries the onboard section context: run ID, instance ID and mission index. All receiver archive sections preserve that context across rollover, and late joins recover it from the manifest. Select the twin generated for the sender's active mission; a new construction requires a new session and archive. Lifecycle transitions and failures remain runtime events in the onboard log.
 
@@ -268,15 +268,29 @@ Configure the twin by chaining `.with_slab_size(bytes)`, `.with_section_size(byt
 `SessionRouterLimits::default()` supplies one sender using the 1200-byte-MTU,
 64-symbol FEC profile, 4 KiB records and 64 KiB finite objects. Override record and
 finite-object bounds for the application's largest serialized CopperList and
-keyframe. Defaults are 16 MiB slabs, 128 KiB sections, 32 queued replay captures,
-and 64 retained frames and structured entries.
+keyframe. Defaults are 16 MiB slabs, 128 KiB sections, 32 replay events and
+pending captures per buffer, and 64 unread reconstructed CopperLists and
+structured log entries per reader buffer.
 
 Sections must fit the larger configured record/object bound plus a 512-byte header
 and 32 bytes of continuity envelope allowance, and must fit in a slab. Both sizes
-must be multiples of 512 bytes. The archive grows with additional slabs. Local
-settings are validated before workers start; sender record requirements are checked
+must be multiples of 512 bytes. Prefer slabs roughly 10–100 times larger than
+sections so each backing file holds many sections and file turnover stays low.
+Larger slabs reserve more disk space at a time. The archive grows with additional
+slabs. Local settings are validated before workers start; sender record requirements are checked
 when the manifest arrives. Size retention and concurrency counts together with
 byte bounds for the receiver's memory budget.
+
+Replay buffers absorb temporary reconstruction slowdowns; overflow interrupts
+replay until a matching recovery point is available while recording continues.
+A frame is one reconstructed CopperList containing captured inputs and locally
+computed outputs for one iteration. Frame buffering lets UI or analysis readers
+pause. Structured log buffering separately holds the robot's logging calls,
+such as `info!` and `debug!`, for `twin.take_log_reader()`. Both reader buffers
+replace the oldest unread item when full; the archive keeps the received data.
+Higher counts retain more message payloads and log entries in memory. The
+[receiver example](https://github.com/copper-project/copper-rs/blob/master/examples/cu_logstream_demo/src/receiver.rs)
+uses named constants with explanations of the storage and buffer sizing.
 
 Production sends the existing native CopperList format with selected payloads omitted.
 The native codec already carries original/captured presence. The receiver records received native bytes before replay; synthesized outputs remain
