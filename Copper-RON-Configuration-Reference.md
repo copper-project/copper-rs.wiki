@@ -115,7 +115,6 @@ Each resource bundle entry supports:
 
 - `id` – bundle id used by task and bridge `resources` maps.
 - `provider` – Rust type that provides the bundle.
-- `resources` *(optional)* – provider input bindings to other `bundle.resource` slots, resolved at compile time per mission. See [Resources](Resources#composing-resource-bundles).
 - `resources` *(optional)* – provider input bindings to other `bundle.resource` slots. Dependencies are resolved and ordered at compile time per mission; see [Resources](Resources#composing-resource-bundles).
 - `config` *(optional)* – provider-specific configuration map.
 - `missions` *(optional)* – mission ids in which the bundle is available.
@@ -509,7 +508,7 @@ Loss excludes the active coding window and unseen history/tails. Reports are adv
 Bitrate, burst, latency, memory, FEC window/field/density, and object FEC remain fixed. Capture never waits
 for feedback; both directions use bounded nonblocking packets on background workers.
 
-One-way destinations keep the v1 manifest encoding; feedback destinations use v2. `SenderMonitor::snapshot()`
+Manifests carry optional feedback requirements without a wire-version field. `SenderMonitor::snapshot()`
 exposes live TX and feedback state, including stale reports and failures. `CuTwinStatus` counts feedback
 submissions/drops separately from archive progress. Run the root `just logstream-feedback-check` target.
 

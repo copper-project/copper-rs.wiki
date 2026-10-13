@@ -112,6 +112,14 @@ Each sender session belongs to one construction. Its repeated manifest carries t
 
 Structured log strings are interned and indexed at compile time. Runtime logging avoids string construction overhead and keeps hot paths fast.
 
+### Remote structured logs
+
+With `cu29/logstream` and a configured `log_streaming` destination, generated runtimes forward structured entries alongside CopperLists and keyframes. Each destination gets a bounded copy of the bytes from the existing local serialization pass; framing, FEC, and transmission run on background workers. Local logging continues when streamed entries exceed their buffer limit or are shed under pressure.
+
+Message templates and parameter names travel as interned numeric IDs. Typed parameter values retain their native encoding. The receiver uses the producing application's `cu29_log_index` to reconstruct readable text and archives the original binary entries in `StructuredLogLine` sections.
+
+A generated twin exposes `take_log_reader()` for an independent log view after archival, with a default capacity of 64 entries. Configure it with `.with_log_capacity(capacity)` before `.spawn()`. Pausing or dropping the view leaves recording active. In `examples/cu_logstream_demo`, run `just telemetry`, then `just sender` in another terminal: the robot emits simulated encoder temperature and supply-voltage diagnostics with `info!(ctx, ...)`, and the remote log pane displays them. These numeric diagnostics travel only in structured logs; task messages carry joint angles. Use `--log-index <path>` to select the sender build's index on another machine.
+
 ## SDK Capabilities
 
 - Task interface and lifecycle traits for implementing new algorithms, sensors, and actuators.
@@ -189,16 +197,15 @@ Optional validated receiver feedback adjusts repair rate within configured limit
 feedback requests share the sender scheduler and retention bounds. Run
 `just logstream-feedback-check` for feedback and adaptive FEC checks.
 
-
-
 ## Native ground-station telemetry
 
 The UDP demo now includes an optional Ratatui screen. In `examples/cu_logstream_demo`,
 start `just telemetry`, then `just sender` in another terminal. Use fresh log paths
 for repeated runs. The manual sender runs for about a minute. Space pauses the view;
-q closes the receiver and its archive. The screen shows counter/sum values, a counter
-chart, packet freshness, archive progress, recovery anchors, and separate source-gap
-and UI-overwrite counts.
+q closes the receiver and its archive. The screen shows captured joint angles,
+the reconstructed arm pose, encoder charts, remote structured logs, packet
+freshness, archive progress, recovery anchors, and separate source-gap and
+UI-overwrite counts.
 
 The std-only `cu29_logstream::telemetry::telemetry_channel` moves successfully archived,
 already decoded frames into a bounded circular buffer. User code waits on `ready().await`,
@@ -221,16 +228,17 @@ feature; telemetry is std-only and adds no work to the robot's real-time task pa
 
 ## Live Copper twin
 
-The demo graph is `counter -> sum -> derived`. The ordinary `Derived` Copper task
-computes `sum % 256` on the robot and in generated ground-side replay. Its payload
-is never transmitted, including repeated anchor boundaries and FEC repairs. The
-robot's onboard log contains the full output for comparison. Ratatui explicitly
-labels the derived value **reconstructed locally; payload not transmitted**.
+The demo graph is `encoders -> kinematics`. The ordinary `Kinematics` Copper task
+computes the arm pose from joint angles on the robot and in generated ground-side
+replay. Its payload is never transmitted, including repeated anchor boundaries
+and FEC repairs. The robot's onboard log contains the full output for comparison.
+The telemetry screen identifies the reconstructed pose and labels it
+**pose payload not transmitted**.
 
 Declare the static contract in the same RON used by the robot and ground build:
 
 ```ron
-(id: "derived", type: "tasks::Derived",
+(id: "kinematics", type: "cu_logstream_demo::tasks::Kinematics",
  streaming: (replay: reconstruct)),
 ```
 
