@@ -24,7 +24,7 @@ Autotuning runs offline and produces the same explicit plans you can author your
 
 ## Stateless Tasks
 
-`CuStatelessTask`'s per-cycle methods borrow `&self`, allowing a suitable plan to overlap independent calls without serializing mutable task state. Use it for work such as image conversion; accumulated controller state still belongs in a regular task. Stateless tasks require `Send + Sync` and need no `Freezable` implementation. ([#1401](https://github.com/copper-project/copper-rs/pull/1401), [#1470](https://github.com/copper-project/copper-rs/pull/1470))
+Declaring a task as **`CuStatelessTask` gives Copper an explicit optimization hint:** calls for different CopperLists can run independently, giving the planner more freedom to overlap work and choose efficient schedules. Its per-cycle methods borrow `&self`, expressing that contract. Use it for work such as image conversion; accumulated controller state still belongs in a regular task. Stateless tasks require `Send + Sync` and need no `Freezable` implementation. ([#1401](https://github.com/copper-project/copper-rs/pull/1401), [#1470](https://github.com/copper-project/copper-rs/pull/1470))
 
 ## Log Rollover and Run Selection
 
