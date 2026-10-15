@@ -1,4 +1,4 @@
-# v1.3.0 - Unreleased
+# v1.3.0 - 2026-10-15
 
 Copper 1.3 adds self-describing logs that can be decoded without the producing source or build, bounded recording storage, and explicit scheduling with automatic tuning that preserves determinism. It also adds first-class clock synchronization, with PTP integration and extensible clock references.
 
@@ -8,7 +8,7 @@ Reading a log normally requires an application-specific decoder built for its pa
 
 Experimental **`cu29/self-describing-logs`** embeds a versioned schema describing the recorded encoding, units, and mission layouts. Generic readers can decode these recordings without the producing build or access to the project's source and history. You can share data outside the project, and the schema travels with the log so future readers retain its original decoding contract. ([#1443](https://github.com/copper-project/copper-rs/pull/1443), [#1447](https://github.com/copper-project/copper-rs/pull/1447))
 
-**`cu29-logextract`** and the Rust/Python catalog readers use this contract for inspection, export, and deep validation. The catalog is built once at startup; normal recording keeps its native payload encoding, including on `no_std` targets. Try `just` in [`examples/cu_self_describing_logs`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_self_describing_logs). ([#1449](https://github.com/copper-project/copper-rs/pull/1449), [Self-describing log guide](Self-Describing-Logs))
+**`cu29-logextract`** and the Rust/Python catalog readers use this contract for inspection, export, and deep validation. The catalog is built once at startup; normal recording keeps its native payload encoding, including on `no_std` targets. Try `just` in [`examples/cu_self_describing_logs`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_self_describing_logs). ([#1449](https://github.com/copper-project/copper-rs/pull/1449), [Self-describing log guide](https://github.com/copper-project/copper-rs/wiki/Self-Describing-Logs))
 
 ## Profile Guided Scheduling
 
