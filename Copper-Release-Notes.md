@@ -12,6 +12,16 @@
 
 `cu29`, `cu29-clock`, `cu29-runtime`, and `cu-logmon` advance to **1.3.3**. Set `cu29 = "~1.3.3"` and run `cargo update` to pick up the clock and runtime fixes. Applications using the monitor can select `cu-logmon = "~1.3.3"`.
 
+# v1.2.8 - 2026-11-19
+
+## 32-bit clock optimization
+
+On 32-bit targets, `RobotClock` reduces the ratio of nanoseconds to counter ticks once during calibration. At 480 MHz, for example, 12 ticks equal 25 nanoseconds. Clock reads at that rate use 64-bit arithmetic even when the intermediate product would overflow. Unusually wide denominators retain the full-precision fallback. The conversion gives the same nanosecond results as Copper 1.2.7. [Clock backport (#1619)](https://github.com/copper-project/copper-rs/pull/1619)
+
+## Packages and upgrading
+
+`cu29` and `cu29-clock` advance to **1.2.8**. Set `cu29 = "~1.2.8"` and run `cargo update`. Applications that use the clock directly can set `cu29-clock = "~1.2.8"`.
+
 # v1.2.7 - 2026-11-19
 
 ## Fixes
