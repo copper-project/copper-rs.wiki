@@ -86,8 +86,6 @@ A native Copper graph takes camera and RTX lidar observations from the simulated
 
 ### Trying the release candidate
 
-The RC is in preparation. Registry publication of `cu-vitfly`, `cu-flight-controller` and `cu-rp-balancebot` still depends on a crates.io release of the ZIP fix used by their asset downloader. [Dependency update](https://github.com/copper-project/copper-rs/pull/1563)
-
 The workspace requires **Rust 1.98 or newer**. Once the candidate is on crates.io, change direct Copper dependencies, including build dependencies, to `~1.4.0-rc.1` and run `cargo update`. Projects that directly use `cu-bincode` or `cu-bincode-derive` should select `~2.3.0-rc.1`. These ranges accept later candidates for the same release and the final stable version.
 
 **1.3.x and 1.2.x remain the maintained stable lines during the RC.** When 1.4.0 ships, maintenance moves to 1.4.x and 1.3.x, and 1.2.x reaches end of maintenance.
