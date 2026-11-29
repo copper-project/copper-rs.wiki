@@ -16,7 +16,9 @@
 
 ## Recording on Linux
 
-For workloads that record large image streams to ext4, Copper can reduce the bytes written to storage. In a 45-second simulated flight recording stereo images, depth and confidence on NVMe, the application committed about 3.44 GB per run. Median device writes fell from 5.49 GB to 3.85 GB across three runs per build, about 30%. Frame timing varied, and system CPU time increased by 0.7–1.2 seconds per flight in two measured runs per build. These measurements compare the fix on master with its parent. In a separate experimental mmap-writer test on an ext4 SD card, device writes for a 105 MB trace fell from 454 MB to 108 MB. [Workloads and measurements](https://github.com/copper-project/copper-rs/pull/1742)
+Small, frequent log updates can cause Linux to write much more data than the application records. In an experimental mmap-writer test that recorded a 105 MB payload trace on an ext4 SD card, device writes fell from **454.2 MB to 107.9 MB (76% fewer bytes written)**.
+
+In a separate 45-second simulated flight on ext4 NVMe, recording stereo images, depth and confidence data committed about 3.44 GB per run. With stock CPU inference, median device writes fell from **5.49 GB to 3.85 GB (30%)** across three runs per build. Frame timing varied. System CPU time increased by 0.7–1.2 seconds per flight in two measured runs per build. The flight comparison used master and its parent. The 1.2 backport received separate functional checks. [Workloads and measurements](https://github.com/copper-project/copper-rs/pull/1744)
 
 ## Other fixes
 
