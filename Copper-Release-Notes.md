@@ -4,9 +4,9 @@
 
 ## v1.4.0-rc.1 (release candidate)
 
-Copper 1.4 lets an operator send typed commands back to the robot over its telemetry link. You can also inspect sensor data in Rerun, switch missions from application code, and replay an SD recording from a MicoAir H743 with the flight firmware’s task graph.
+Copper 1.4 adds a first class support for teleoperation over its telemetry link. We also added first class support for Rerun representation that will be picked up automagically by the tiemtraveller, we also added a way to switch missions from your application code (it used to be all custom code before).
 
-### Send a command from the live twin
+### Teleoperation over the telemetry uplink
 
 The deadman example runs in two terminals. The twin sends permits while the robot shows **ARMED**. Click **STOP**, or let the permit expire, and the robot’s watchdog latches the simulated actuation gate off. The robot keeps reporting its state. Reconnecting leaves it stopped until the operator explicitly resumes that trip. [Typed teleoperation channels](https://github.com/copper-project/copper-rs/pull/1714) · [Telemetry return link](https://github.com/copper-project/copper-rs/pull/1715)
 
@@ -14,9 +14,9 @@ The deadman example runs in two terminals. The twin sends permits while the robo
 
 Run `just robot` and `just twin` in separate terminals in the example directory. After a confirmed stop, **Press to action** estimates when the robot tripped. **Press to confirmation** measures how long the operator waited to see that trip return in telemetry. [Deadman example and timing definitions](https://github.com/copper-project/copper-rs/tree/838db1d21b5153b6e20a7d30783e97ed5ec284ec/examples/cu_teleops_deadman)
 
-### See the same robot geometry live and in replay
+### Display custom representation for your messages in rerun
 
-The soft-arm demo records nine tendon lengths. Its custom Rerun representation turns those measurements into a three-section arm with a visible backbone, tendons and tip axes. Run `just` to watch it move, then `just debug` to inspect the recorded gesture in Timetraveler. Remote debug servers also expose built-in representations for images, depth, point clouds, poses, IMU vectors and GNSS fixes. [Soft-arm demo](https://github.com/copper-project/copper-rs/pull/1574) · [Debug server support](https://github.com/copper-project/copper-rs/pull/1592)
+See the soft-arm demo with recorded nine tendon lengths. Its custom Rerun representation turns those measurements into a three-section arm with a visible backbone, tendons and tip axes. Run `just` to watch it move, then `just debug` to inspect the recorded gesture in Timetraveler. Remote debug servers also expose built-in representations for images, depth, point clouds, poses, IMU vectors and GNSS fixes. [Soft-arm demo](https://github.com/copper-project/copper-rs/pull/1574) · [Debug server support](https://github.com/copper-project/copper-rs/pull/1592)
 
 ![Simulated soft arm with colored tendons and orientation rings above the Rerun timeline](https://raw.githubusercontent.com/wiki/copper-project/copper-rs/imgs/1.4-rerun-soft-arm.png)
 
@@ -30,7 +30,7 @@ A generated mission runner handles startup, iteration and shutdown. The missions
 
 Static applications can boot from generated configuration and topology without parsing embedded RON. Native telemetry can run after each serial iteration on targets without a sender thread. The MicoAir H743 example retains SD runs across boots and firmware builds, offloads a run through the debug probe, and replays it on the host with the firmware task graph. [Static configuration](https://github.com/copper-project/copper-rs/pull/1607) · [Threadless UDP example](https://github.com/copper-project/copper-rs/pull/1663) · [SD offload](https://github.com/copper-project/copper-rs/pull/1658) · [Flight replay](https://github.com/copper-project/copper-rs/pull/1659)
 
-### Drive a Jetbot in Isaac Sim
+### Isaac Sim integration example 
 
 A native Copper graph takes camera and RTX lidar observations from the simulated warehouse and returns wheel commands in simulation time. The example includes a repeatable approach to a forklift, so you can inspect the onboard image and lidar scan at the stopping point. [Jetbot example](https://github.com/copper-project/copper-rs/pull/1526)
 
