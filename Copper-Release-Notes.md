@@ -4,31 +4,63 @@
 
 ## v1.4.0-rc.1 (release candidate)
 
-Copper 1.4 adds a first class support for teleoperation over its telemetry link. We also added first class support for Rerun representation that will be picked up automagically by the tiemtraveller, we also added a way to switch missions from your application code (it used to be all custom code before).
+Copper 1.4 lets you declare typed operator inputs, give your own payloads a Rerun view, and switch missions from Rust. On embedded targets you can compile the configuration into firmware and choose how much memory telemetry uses.
 
 On bare metal, static configuration cut flash use by **83.6%** on our two-task STM32 benchmark. On the MicoAir H743 bench, the flight controller ran at **2.78 kHz without SD recording** and sustained **over 1 kHz while recording to SD**.
 
 ### Teleoperation over the telemetry uplink
 
-The deadman example runs in two terminals. The twin sends permits while the robot shows **ARMED**. Click **STOP**, or let the permit expire, and the robot’s watchdog latches the simulated actuation gate off. The robot keeps reporting its state. Reconnecting leaves it stopped until the operator explicitly resumes that trip. [Typed teleoperation channels](https://github.com/copper-project/copper-rs/pull/1714) · [Telemetry return link](https://github.com/copper-project/copper-rs/pull/1715)
+Declare an operator input once, using your application's command type. With `cu29/teleops`, the derive generates the twin’s typed update and the robot’s matching source task. Use `Latest<T>` for the current input, `Latched<T>` for a set/clear transition, or `Event<T, N>` for a bounded batch of events. [Channel declarations](https://github.com/copper-project/copper-rs/pull/1714)
+
+```rust
+use cu29::prelude::*;
+
+#[derive(Teleops)]
+pub struct Controls {
+    pub button: Latest<Command>,
+}
+```
+
+On the twin, `with_teleops::<Controls>` gives you an operator handle. Sample the input when it happens and submit it against the robot frame the operator saw. On the robot, wire the generated `controls::ButtonSource` into your graph like any other source. Your task decides what the command means and when it expires. [Return-link setup](https://github.com/copper-project/copper-rs/pull/1715)
+
+```rust
+let press = control.sampler.sample(Command::Stop);
+control.submit(list.id, &mut controls::Update { button: Some(press) })?;
+```
 
 ![Robot task graph showing an active permit beside the twin’s STOP button and round-trip latency](https://raw.githubusercontent.com/wiki/copper-project/copper-rs/imgs/1.4-teleops-deadman.png)
 
-Run `just robot` and `just twin` in separate terminals in the example directory. After a confirmed stop, **Press to action** estimates when the robot tripped. **Press to confirmation** measures how long the operator waited to see that trip return in telemetry. [Deadman example and timing definitions](https://github.com/copper-project/copper-rs/tree/838db1d21b5153b6e20a7d30783e97ed5ec284ec/examples/cu_teleops_deadman)
+*A software deadman uses this API to latch simulated actuation off when the operator presses STOP or a permit expires. The twin measures both the robot’s response and the time until the operator sees confirmation.* [Deadman implementation](https://github.com/copper-project/copper-rs/tree/release/1.4/examples/cu_teleops_deadman)
 
-### Display custom representation for your messages in rerun
+### Give your payload a Rerun representation
 
-See the soft-arm demo with recorded nine tendon lengths. Its custom Rerun representation turns those measurements into a three-section arm with a visible backbone, tendons and tip axes. Run `just` to watch it move, then `just debug` to inspect the recorded gesture in Timetraveler. Remote debug servers also expose built-in representations for images, depth, point clouds, poses, IMU vectors and GNSS fixes. [Soft-arm demo](https://github.com/copper-project/copper-rs/pull/1574) · [Debug server support](https://github.com/copper-project/copper-rs/pull/1592)
+With `cu29/reflect` and `cu-rerun` enabled, teach Copper how to draw a value once. Implement Rerun’s `AsComponents` on your type and register the view on its reflection metadata. You can then log that value directly to Rerun, and Timetraveler can discover the same view when you inspect a recording. For example, an application can draw a measured path as a 3D line. [Representation API and feature setup](https://github.com/copper-project/copper-rs/blob/release/1.4/components/libs/cu_rerun/README.md)
+
+```rust
+use cu29::prelude::*;
+use cu_rerun::{representation, views::Spatial3DView};
+use cu_rerun::rerun::{AsComponents, LineStrips3D, SerializedComponentBatch};
+
+#[derive(Reflect)]
+#[reflect(@representation::<Self, Spatial3DView>())]
+struct Track { points: Vec<[f32; 3]> }
+
+impl AsComponents for Track {
+    fn as_serialized_batches(&self) -> Vec<SerializedComponentBatch> {
+        LineStrips3D::new([self.points.clone()]).as_serialized_batches()
+    }
+}
+```
+
+For a payload made of existing representations, compose its fields directly. For example, a stereo payload’s composition method can return `horizontal([field("left", &self.left), field("right", &self.right)])`. Copper also supplies views for images, depth, point clouds, poses, IMU vectors and GNSS fixes. [Composite layouts](https://github.com/copper-project/copper-rs/blob/release/1.4/components/libs/cu_rerun/README.md#composed-representations) · [Remote debugging](https://github.com/copper-project/copper-rs/pull/1592)
 
 ![Simulated soft arm with colored tendons and orientation rings above the Rerun timeline](https://raw.githubusercontent.com/wiki/copper-project/copper-rs/imgs/1.4-rerun-soft-arm.png)
 
-*A custom Rerun representation reconstructs the simulated arm from nine tendon lengths.*
+*Nine tendon lengths are all the soft-arm application records for this payload. Its representation reconstructs the backbone, tendons and tip axes for the viewer.* [Soft-arm implementation](https://github.com/copper-project/copper-rs/pull/1574)
 
 ### Run and supervise missions from application code
 
-A generated mission runner handles startup, iteration and shutdown. The missions example starts idle, enters a recording mission, then returns to idle under one supervisor. Applications can also wait for a typed output before stopping, as the ROS 2 loopback example does when it receives its first verified reply. [Mission runners](https://github.com/copper-project/copper-rs/pull/1622) · [Idle and recording missions](https://github.com/copper-project/copper-rs/pull/1623) · [ROS 2 loopback](https://github.com/copper-project/copper-rs/pull/1628)
-
-In this sketch, `record_pressed` and `stop_pressed` read the application’s controls. The active mission keeps stepping while `run_until` waits for the operator.
+Declare missions in your graph and Copper generates an `AppMission` enum and an `AppRunner`. Your application chooses when to switch. The runner steps the active graph and handles the outgoing and incoming task lifecycles. Here `record_pressed` and `stop_pressed` are your input predicates. [Mission runner API](https://github.com/copper-project/copper-rs/pull/1622) · [Working example](https://github.com/copper-project/copper-rs/pull/1623)
 
 ```rust
 let mut missions = AppRunner::builder()
@@ -46,9 +78,18 @@ if missions.run_until(record_pressed)? == CuRunExit::Requested {
 missions.stop()
 ```
 
-### Fit a Copper graph into less flash with static-config
+If a transition depends on a device, `missions.wait_until_ready(timeout, Camera::ready)?` keeps stepping until the predicate succeeds. To finish queued work before switching, use `missions.drain_until(timeout, Camera::drained)?`. [Readiness and drain example](https://github.com/copper-project/copper-rs/blob/release/1.4/examples/cu_missions/examples/supervised.rs)
 
-On an STM32F405, enabling `cu29/static-config` took the release firmware from **797,388 to 130,540 bytes** for the same source, sink and clock. That frees **666,848 bytes of flash (83.6%)**. Peak startup heap in QEMU fell from **5,152 to 1,088 bytes (78.9%)**. The graph, component parameters and monitor topology are generated at build time, so the firmware can boot without carrying the RON text, its parser or the code to rebuild the graph. Changing the configuration requires rebuilding the firmware. [STM32 measurements and reproduction](https://github.com/copper-project/copper-rs/pull/1608) · [Static startup](https://github.com/copper-project/copper-rs/pull/1607)
+### Compile the graph configuration into firmware
+
+Enable `static-config` on your firmware’s Copper dependency. Keep writing the graph in RON and reading typed parameters in tasks. Copper generates the settings and monitor topology at build time. Rebuild the firmware to change them.
+
+```toml
+[dependencies]
+cu29 = { version = "~1.4.0-rc.1", default-features = false, features = ["static-config"] }
+```
+
+On an STM32F405, enabling `cu29/static-config` took the release firmware from **797,388 to 130,540 bytes** for the same source, sink and clock. That frees **666,848 bytes of flash (83.6%)**. Peak startup heap in QEMU fell from **5,152 to 1,088 bytes (78.9%)**. The firmware boots without carrying the RON text or its parser. [STM32 measurements and reproduction](https://github.com/copper-project/copper-rs/pull/1608) · [Static startup](https://github.com/copper-project/copper-rs/pull/1607)
 
 Smaller changes mattered too. These are separate before-and-after measurements, each against its own baseline.
 
@@ -61,6 +102,22 @@ Smaller changes mattered too. These are separate before-and-after measurements, 
 
 [Absent settings](https://github.com/copper-project/copper-rs/pull/1610) · [Typed settings](https://github.com/copper-project/copper-rs/pull/1705) · [Local log encoder](https://github.com/copper-project/copper-rs/pull/1678) · [Telemetry encoder](https://github.com/copper-project/copper-rs/pull/1706)
 
+### Supply your own telemetry protocol and buffer budget
+
+Implement `CuTelemetryTx` to send Copper’s native records over your transport. A twin can consume the matching `CuTelemetryRx` with `Twin::from_telemetry(rx)`. On a threadless target the serial runtime services telemetry after each iteration. Set buffer counts and byte limits to fit the board, or combine two senders with `Fanout(first, second)`. [Protocol traits](https://github.com/copper-project/copper-rs/pull/1596) · [Two destinations](https://github.com/copper-project/copper-rs/pull/1602) · [Threadless setup](https://github.com/copper-project/copper-rs/tree/release/1.4/examples/cu_udp_telemetry)
+
+```rust
+let buffers = TelemetryBufferConfig {
+    capture_count: 1,
+    keyframe_count: 0,
+    structured_log_count: 1,
+    ..TelemetryBufferConfig::new(1200, 1200)
+};
+let robot = builder.with_telemetry_tx(session_id, make_tx, buffers).build()?;
+```
+
+Here `make_tx` constructs your sender, and zero keyframe buffers disables telemetry keyframes. On a threaded host the builder takes `make_tx, buffers` and assigns the session ID. To omit the effective configuration text from the log metadata, set `builder.save_effective_config(false)`. [Buffer configuration](https://github.com/copper-project/copper-rs/pull/1603) · [Log metadata option](https://github.com/copper-project/copper-rs/pull/1664)
+
 ### More control-loop cycles on bare metal
 
 Copper now does less work per iteration on 32-bit targets. Converting common clock counters to nanoseconds avoids wide division. Resetting each message slot avoids three fallback 64-bit atomic stores. LogMon tracks each component’s maximum directly, dropping two 256-entry histograms per component on `no_std`. Recording also uses width-specific integer arithmetic and writes each variable-length integer in one call. These changes apply to embedded Copper applications across boards. [Clock conversion](https://github.com/copper-project/copper-rs/pull/1612) · [Message slots](https://github.com/copper-project/copper-rs/pull/1613) · [LogMon](https://github.com/copper-project/copper-rs/pull/1614) · [CopperList metadata](https://github.com/copper-project/copper-rs/pull/1615) · [Encoder](https://github.com/copper-project/copper-rs/pull/1649)
@@ -69,24 +126,73 @@ Copper now does less work per iteration on 32-bit targets. Converting common clo
 
 **With SD recording**, the disarmed H743 wrote **64,576 consecutive CopperLists at 1,021 Hz** in a rate-tuning run. The recorder batched writes, committed every 32 records and used a 50 MHz SD link. With SD settings held fixed, the shared integer encoder change alone raised throughput from **881 to 1,012 CopperLists/s (15%)**. Average rate tells only part of the story for control. A later change moved SD writes to a DMA worker, cutting the longest disarmed IMU interval from **55.45 to 4.00 ms**. If the card falls behind, the bounded queue drops and counts whole records so the controller can keep running. [Recording workload](https://github.com/copper-project/copper-rs/pull/1645) · [Batched writes](https://github.com/copper-project/copper-rs/pull/1647) · [Encoder comparison](https://github.com/copper-project/copper-rs/pull/1649) · [SD run](https://github.com/copper-project/copper-rs/pull/1650) · [DMA worker](https://github.com/copper-project/copper-rs/pull/1656)
 
-### Isaac Sim integration example 
+### Step a graph on simulator time
 
-A native Copper graph takes camera and RTX lidar observations from the simulated warehouse and returns wheel commands in simulation time. The example includes a repeatable approach to a forklift, so you can inspect the onboard image and lidar scan at the stopping point. [Jetbot example](https://github.com/copper-project/copper-rs/pull/1526)
+A simulator can supply Copper’s clock and advance the graph once per observation. For offline drivers using a running simulation handle, `wait_for_output()` lets previously submitted CopperLists and keyframes reach their output sinks before the next step. Use it between iterations when you need recording to keep pace with the simulator. [Output barrier API](https://github.com/copper-project/copper-rs/pull/1556)
+
+```rust
+let (clock, sim_time) = RobotClock::mock();
+let app = builder.with_clock(clock).with_sim_callback(&mut callback).build()?;
+let mut running = app.start(&mut callback)?;
+
+// Once per simulator observation:
+sim_time.set_value(frame.simulation_time_ns);
+running.run_one_iteration(&mut callback)?;
+running.wait_for_output()?;
+```
+
+The Isaac Sim integration demonstrates simulation-time stepping with a native Copper graph, camera and RTX lidar inputs, and wheel commands. Its adapter manages its own recording capacity. [Jetbot integration](https://github.com/copper-project/copper-rs/pull/1526)
 
 ![Copper task graph beside Jetbot and a forklift in the Isaac Sim warehouse](https://raw.githubusercontent.com/wiki/copper-project/copper-rs/imgs/1.4-isaac-sim-jetbot.png)
 
 *The lidar reports 0.64 m of forward clearance, and the controller shows `STOP obstacle` as Jetbot faces the forklift.*
 
-### Sensor and bridge changes
+### Align sensors to a master message
 
-- The aligner can emit one observation per master sample, with each matched sensor message retaining its original timestamp and provenance. [Master-driven alignment](https://github.com/copper-project/copper-rs/pull/1572)
-- GStreamer capture can favor the newest frame and reports dropped frames. Thanks to Matt Van Horn. [GStreamer capture](https://github.com/copper-project/copper-rs/pull/1707)
-- Zenoh publishes the payload in the sample body and carries Copper timing and provenance in an attachment. An ordinary Zenoh subscriber can now read a JSON channel directly. **Upgrade both Copper peers together** because the previous bridge used a different wire layout. Thanks to Knut Turoy. [Zenoh wire format](https://github.com/copper-project/copper-rs/pull/1439)
-- Replay debugging now scopes a session to one recorded run. Thanks to Prajval Arora. Toma Stefan Ionescu also added support for decoding Copper arrays under custom bincode contexts and checking a variable-length array’s size before decoding its elements. [Replay sessions](https://github.com/copper-project/copper-rs/pull/1489) · [Array decoding](https://github.com/copper-project/copper-rs/pull/1722) · [Length validation](https://github.com/copper-project/copper-rs/pull/1737)
+Choose the input that defines each observation. For each master sample, the generated aligner emits at most one tuple of complete messages, preserving each input’s timestamp and provenance. Here a camera drives the observations, with room for eight pending images and 64 motion samples. In RON, set `max_offset_ms` and `max_wait_ms` to bound matching distance and wait time. [Master-driven alignment](https://github.com/copper-project/copper-rs/pull/1572)
+
+```rust
+cu_aligner::define_master_task!(ObservationAligner,
+    master: 0,
+    0 => { 8, Image },
+    1 => { 64, Motion },
+);
+```
+
+### Select the newest camera frame or exchange plain Zenoh payloads
+
+For a low-latency camera, add `"frame_mode": "newest"` to the GStreamer source’s RON `config`. Each read returns the most recent buffered frame. Inspect `source.dropped_frames()` for the number overwritten or skipped. Thanks to Matt Van Horn. [GStreamer settings](https://github.com/copper-project/copper-rs/pull/1707)
+
+On a Zenoh channel, a third-party subscriber can decode the sample body directly. Copper peers also receive the timestamp and provenance in the attachment. This channel publishes ordinary JSON. **Upgrade both Copper peers together** because the wire layout changed. Thanks to Knut Turoy. [Zenoh bridge](https://github.com/copper-project/copper-rs/pull/1439)
+
+```ron
+Tx(id: "ping_json", route: "demo/ping/json", config: { "wire_format": "json" })
+```
+
+### Build your own graph viewer and replay tools
+
+Render a mission graph to an SVG string at setup or on the UI thread. Pass a mission name to select one, or `None` for the default. For a configuration spanning several instances, use `render_multi_config_svg`. [Graph rendering API](https://github.com/copper-project/copper-rs/pull/1538)
+
+```rust
+let config = CuConfig::deserialize_ron(include_str!("copperconfig.ron"))?;
+let svg = cu29_graph_view::render_config_svg(&config, Some("recording"))?;
+```
+
+When a log contains several runs, select the run before opening a debug session. The zero-based index comes from `cu29-logreader list-runs`. Only that run’s CopperLists and keyframes enter the session. Thanks to Prajval Arora. [Replay session API](https://github.com/copper-project/copper-rs/pull/1489)
+
+```rust
+let session = CuDebugSession::from_log_run(
+    log_base, Some(1), app, robot_clock, clock_mock, build_callback, time_of,
+)?;
+```
+
+Custom bincode decoders can now pass their context through `CuArray` and `CuArrayVec`. For example, `let (values, _): (CuArrayVec<u32, 8>, _) = bincode::decode_from_slice_with_context(bytes, config, context)?;` decodes up to eight values and checks the encoded length before reading the elements. Thanks to Toma Stefan Ionescu. [Context support](https://github.com/copper-project/copper-rs/pull/1722) · [Length validation](https://github.com/copper-project/copper-rs/pull/1737)
+
+For host applications that fetch assets during setup, `cu_asset_cache::ensure_asset(url, path, Some(expected_bytes))?` reuses an existing file offline or downloads and validates its replacement before making it visible. Pass `None` when the exact size is unknown. [Asset cache API](https://github.com/copper-project/copper-rs/pull/1749)
 
 ### Trying the release candidate
 
-The workspace requires **Rust 1.98 or newer**. Once the candidate is on crates.io, change direct Copper dependencies, including build dependencies, to `~1.4.0-rc.1` and run `cargo update`. Projects that directly use `cu-bincode` or `cu-bincode-derive` should select `~2.3.0-rc.1`. These ranges accept later candidates for the same release and the final stable version.
+The workspace requires **Rust 1.98 or newer**. To opt in from a crates.io project, set direct Copper dependencies, including build dependencies, to `~1.4.0-rc.1` and run `cargo update`. Projects that directly use `cu-bincode` or `cu-bincode-derive` should select `~2.3.0-rc.1`. These ranges accept later candidates for the same release and the final stable version.
 
 **1.3.x and 1.2.x remain the maintained stable lines during the RC.** When 1.4.0 ships, maintenance moves to 1.4.x and 1.3.x, and 1.2.x reaches end of maintenance.
 
