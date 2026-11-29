@@ -34,6 +34,10 @@ Static applications can boot from generated configuration and topology without p
 
 A native Copper graph takes camera and RTX lidar observations from the simulated warehouse and returns wheel commands in simulation time. The example includes a repeatable approach to a forklift, so you can inspect the onboard image and lidar scan at the stopping point. [Jetbot example](https://github.com/copper-project/copper-rs/pull/1526)
 
+![Copper task graph beside Jetbot and a forklift in the Isaac Sim warehouse](https://raw.githubusercontent.com/wiki/copper-project/copper-rs/imgs/1.4-isaac-sim-jetbot.png)
+
+*The lidar reports 0.64 m of forward clearance, and the controller shows `STOP obstacle` as Jetbot faces the forklift.*
+
 ### Sensor and bridge changes
 
 - The aligner can emit one observation per master sample, with each matched sensor message retaining its original timestamp and provenance. [Master-driven alignment](https://github.com/copper-project/copper-rs/pull/1572)
