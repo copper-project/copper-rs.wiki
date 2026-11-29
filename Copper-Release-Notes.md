@@ -18,7 +18,9 @@ Run `just robot` and `just twin` in separate terminals in the example directory.
 
 The soft-arm demo records nine tendon lengths. Its custom Rerun representation turns those measurements into a three-section arm with a visible backbone, tendons and tip axes. Run `just` to watch it move, then `just debug` to inspect the recorded gesture in Timetraveler. Remote debug servers also expose built-in representations for images, depth, point clouds, poses, IMU vectors and GNSS fixes. [Soft-arm demo](https://github.com/copper-project/copper-rs/pull/1574) · [Debug server support](https://github.com/copper-project/copper-rs/pull/1592)
 
-![Three-section soft arm reconstructed from its recorded tendon lengths in Rerun](https://raw.githubusercontent.com/copper-project/copper-rs/838db1d21b5153b6e20a7d30783e97ed5ec284ec/examples/cu_rerun_soft_arm/preview.png)
+![Simulated soft arm with colored tendons and orientation rings above the Rerun timeline](https://raw.githubusercontent.com/wiki/copper-project/copper-rs/imgs/1.4-rerun-soft-arm.png)
+
+*A custom Rerun representation reconstructs the simulated arm from nine tendon lengths.*
 
 ### Run and supervise missions from application code
 
