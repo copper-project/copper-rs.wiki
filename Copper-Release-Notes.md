@@ -126,22 +126,16 @@ Copper now does less work per iteration on 32-bit targets. Converting common clo
 
 **With SD recording**, the disarmed H743 wrote **64,576 consecutive CopperLists at 1,021 Hz** in a rate-tuning run. The recorder batched writes, committed every 32 records and used a 50 MHz SD link. With SD settings held fixed, the shared integer encoder change alone raised throughput from **881 to 1,012 CopperLists/s (15%)**. Average rate tells only part of the story for control. A later change moved SD writes to a DMA worker, cutting the longest disarmed IMU interval from **55.45 to 4.00 ms**. If the card falls behind, the bounded queue drops and counts whole records so the controller can keep running. [Recording workload](https://github.com/copper-project/copper-rs/pull/1645) · [Batched writes](https://github.com/copper-project/copper-rs/pull/1647) · [Encoder comparison](https://github.com/copper-project/copper-rs/pull/1649) · [SD run](https://github.com/copper-project/copper-rs/pull/1650) · [DMA worker](https://github.com/copper-project/copper-rs/pull/1656)
 
-### Step a graph on simulator time
+### A template for NVIDIA Isaac Sim
 
-A simulator can supply Copper’s clock and advance the graph once per observation. For offline drivers using a running simulation handle, `wait_for_output()` lets previously submitted CopperLists and keyframes reach their output sinks before the next step. Use it between iterations when you need recording to keep pace with the simulator. [Output barrier API](https://github.com/copper-project/copper-rs/pull/1556)
+Copper 1.4 includes a working NVIDIA Isaac Sim project you can adapt to your own robot. Isaac supplies camera frames and RTX lidar scans through shared memory. A native Copper graph reads them and returns wheel commands. The template wires the two together using Copper’s existing simulation clock and graph-stepping APIs. Start with the Jetbot warehouse scene, then adapt the scene and control tasks for your robot. [Template source and setup](https://github.com/copper-project/copper-rs/tree/release/1.4/examples/cu_isaac_sim)
 
-```rust
-let (clock, sim_time) = RobotClock::mock();
-let app = builder.with_clock(clock).with_sim_callback(&mut callback).build()?;
-let mut running = app.start(&mut callback)?;
+Run the template from the repository root to see Isaac Sim and the live Copper graph side by side.
 
-// Once per simulator observation:
-sim_time.set_value(frame.simulation_time_ns);
-running.run_one_iteration(&mut callback)?;
-running.wait_for_output()?;
+```sh
+cd examples/cu_isaac_sim
+just run
 ```
-
-The Isaac Sim integration demonstrates simulation-time stepping with a native Copper graph, camera and RTX lidar inputs, and wheel commands. Its adapter manages its own recording capacity. [Jetbot integration](https://github.com/copper-project/copper-rs/pull/1526)
 
 ![Copper task graph beside Jetbot and a forklift in the Isaac Sim warehouse](https://raw.githubusercontent.com/wiki/copper-project/copper-rs/imgs/1.4-isaac-sim-jetbot.png)
 
@@ -170,6 +164,8 @@ Tx(id: "ping_json", route: "demo/ping/json", config: { "wire_format": "json" })
 ```
 
 ### Build your own graph viewer and replay tools
+
+Offline replay drivers can call `running.wait_for_output()?` between iterations to wait for previously submitted CopperLists and keyframes to reach their output sinks. [Output barrier API](https://github.com/copper-project/copper-rs/pull/1556)
 
 Render a mission graph to an SVG string at setup or on the UI thread. Pass a mission name to select one, or `None` for the default. For a configuration spanning several instances, use `render_multi_config_svg`. [Graph rendering API](https://github.com/copper-project/copper-rs/pull/1538)
 
