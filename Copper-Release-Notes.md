@@ -1,6 +1,4 @@
-[1.3.x](#13x) · [1.2.x](#12x) · [1.1.x](#11x) · [1.0.x](#10x) · [0.x](#0x)
-
-**Support status.** Copper 1.3.x and 1.2.x receive maintenance fixes. Copper 1.1.x and all earlier releases have reached end of life (EOL). If you use one of those releases, upgrade to the latest patch in the [1.3.x series](#13x).
+[1.3.x](#13x) · [1.2.x](#12x) · [1.1.x (EOL)](#11x-eol) · [1.0.x (EOL)](#10x-eol) · [0.x (EOL)](#0x-eol)
 
 # 1.3.x
 
@@ -352,7 +350,9 @@ Use receivers and logreaders built for the producing application version: Copper
 
 The v1.1.1 fixes are included, together with fixes for transform matrix layout, multi-output planning, and PNG stream reads. Thanks to everyone who contributed code, examples, testing, and fixes to this release.
 
-# 1.1.x
+# 1.1.x (EOL)
+
+Please upgrade to a supported release.
 
 ## v1.1.4 - 2026-10-02
 
@@ -472,7 +472,7 @@ The release also makes more of a robot's build-time structure explicit: Cargo fe
 [#1258]: https://github.com/copper-project/copper-rs/pull/1258
 [#1261]: https://github.com/copper-project/copper-rs/pull/1261
 
-# 1.0.x
+# 1.0.x (EOL)
 
 ## v1.0.2 - 2026-08-07
 
@@ -816,7 +816,7 @@ A second theme of the release is typed logging codecs. Copper can now choose a l
 [#1060]: https://github.com/copper-project/copper-rs/pull/1060
 [#1064]: https://github.com/copper-project/copper-rs/pull/1064
 
-# 0.x
+# 0.x (EOL)
 
 ## v0.15.0 - 2026-03-31
 
