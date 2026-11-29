@@ -141,9 +141,9 @@ just run
 
 *The lidar reports 0.64 m of forward clearance, and the controller shows `STOP obstacle` as Jetbot faces the forklift.*
 
-### Align sensors to a master message
+### cu-aligner: time-align sensor messages to a master input
 
-Choose the input that defines each observation. For each master sample, the generated aligner emits at most one tuple of complete messages, preserving each input’s timestamp and provenance. Here a camera drives the observations, with room for eight pending images and 64 motion samples. In RON, set `max_offset_ms` and `max_wait_ms` to bound matching distance and wait time. [Master-driven alignment](https://github.com/copper-project/copper-rs/pull/1572)
+`cu-aligner` is Copper’s message time-alignment module for sensor fusion. It groups readings from sensors that run at different rates so a downstream fusion task can process them together. In 1.4, you can choose one sensor as the master. For example, each camera frame can trigger a match with a nearby motion sample. For each master sample, the generated aligner emits at most one tuple of complete messages, preserving each input’s timestamp and provenance. The capacities below allow eight pending images and 64 motion samples. In RON, set `max_offset_ms` and `max_wait_ms` to bound matching distance and wait time. [Master-driven alignment](https://github.com/copper-project/copper-rs/pull/1572)
 
 ```rust
 cu_aligner::define_master_task!(ObservationAligner,
