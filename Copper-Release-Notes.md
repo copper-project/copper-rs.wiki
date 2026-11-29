@@ -6,6 +6,8 @@
 
 Copper 1.4 adds a first class support for teleoperation over its telemetry link. We also added first class support for Rerun representation that will be picked up automagically by the tiemtraveller, we also added a way to switch missions from your application code (it used to be all custom code before).
 
+On bare metal, static configuration cut flash use by **83.6%** on our two-task STM32 benchmark. On the MicoAir H743 bench, the flight controller ran at **2.78 kHz without SD recording** and sustained **over 1 kHz while recording to SD**.
+
 ### Teleoperation over the telemetry uplink
 
 The deadman example runs in two terminals. The twin sends permits while the robot shows **ARMED**. Click **STOP**, or let the permit expire, and the robot’s watchdog latches the simulated actuation gate off. The robot keeps reporting its state. Reconnecting leaves it stopped until the operator explicitly resumes that trip. [Typed teleoperation channels](https://github.com/copper-project/copper-rs/pull/1714) · [Telemetry return link](https://github.com/copper-project/copper-rs/pull/1715)
@@ -26,9 +28,46 @@ See the soft-arm demo with recorded nine tendon lengths. Its custom Rerun repres
 
 A generated mission runner handles startup, iteration and shutdown. The missions example starts idle, enters a recording mission, then returns to idle under one supervisor. Applications can also wait for a typed output before stopping, as the ROS 2 loopback example does when it receives its first verified reply. [Mission runners](https://github.com/copper-project/copper-rs/pull/1622) · [Idle and recording missions](https://github.com/copper-project/copper-rs/pull/1623) · [ROS 2 loopback](https://github.com/copper-project/copper-rs/pull/1628)
 
-### Record on an embedded target and replay on the host
+In this sketch, `record_pressed` and `stop_pressed` read the application’s controls. The active mission keeps stepping while `run_until` waits for the operator.
 
-Static applications can boot from generated configuration and topology without parsing embedded RON. Native telemetry can run after each serial iteration on targets without a sender thread. The MicoAir H743 example retains SD runs across boots and firmware builds, offloads a run through the debug probe, and replays it on the host with the firmware task graph. [Static configuration](https://github.com/copper-project/copper-rs/pull/1607) · [Threadless UDP example](https://github.com/copper-project/copper-rs/pull/1663) · [SD offload](https://github.com/copper-project/copper-rs/pull/1658) · [Flight replay](https://github.com/copper-project/copper-rs/pull/1659)
+```rust
+let mut missions = AppRunner::builder()
+    .with_clock(RobotClock::default())
+    .with_log_path("missions.copper", None)?
+    .build()?;
+
+missions.start(AppMission::Idle)?;
+if missions.run_until(record_pressed)? == CuRunExit::Requested {
+    missions.transition_to(AppMission::Recording)?;
+    if missions.run_until(stop_pressed)? == CuRunExit::Requested {
+        missions.transition_to(AppMission::Idle)?;
+    }
+}
+missions.stop()
+```
+
+### Fit a Copper graph into less flash with static-config
+
+On an STM32F405, enabling `cu29/static-config` took the release firmware from **797,388 to 130,540 bytes** for the same source, sink and clock. That frees **666,848 bytes of flash (83.6%)**. Peak startup heap in QEMU fell from **5,152 to 1,088 bytes (78.9%)**. The graph, component parameters and monitor topology are generated at build time, so the firmware can boot without carrying the RON text, its parser or the code to rebuild the graph. Changing the configuration requires rebuilding the firmware. [STM32 measurements and reproduction](https://github.com/copper-project/copper-rs/pull/1608) · [Static startup](https://github.com/copper-project/copper-rs/pull/1607)
+
+Smaller changes mattered too. These are separate before-and-after measurements, each against its own baseline.
+
+| Firmware workload | What Copper could leave out | Flash before → after |
+| --- | --- | ---: |
+| STM32F405, two tasks | Deserializers for settings the app never supplied. This saving is included in the 83.6% above. | 198,180 → 130,540 B (−67,640 B) |
+| STM32F405, threadless UDP telemetry | Deserializers for settings the app *did* supply. Copper generates typed Rust values for them. | 157,084 → 101,304 B (−55,780 B) |
+| RP2350, telemetry with local recording disabled | A second copy of the CopperList encoder for the unused local log | 242,740 → 237,940 B (−4,800 B) |
+| STM32F405, full telemetry capture | The selective encoder used by missions that reconstruct outputs on the twin | 158,276 → 155,428 B (−2,848 B) |
+
+[Absent settings](https://github.com/copper-project/copper-rs/pull/1610) · [Typed settings](https://github.com/copper-project/copper-rs/pull/1705) · [Local log encoder](https://github.com/copper-project/copper-rs/pull/1678) · [Telemetry encoder](https://github.com/copper-project/copper-rs/pull/1706)
+
+### More control-loop cycles on bare metal
+
+Copper now does less work per iteration on 32-bit targets. Converting common clock counters to nanoseconds avoids wide division. Resetting each message slot avoids three fallback 64-bit atomic stores. LogMon tracks each component’s maximum directly, dropping two 256-entry histograms per component on `no_std`. Recording also uses width-specific integer arithmetic and writes each variable-length integer in one call. These changes apply to embedded Copper applications across boards. [Clock conversion](https://github.com/copper-project/copper-rs/pull/1612) · [Message slots](https://github.com/copper-project/copper-rs/pull/1613) · [LogMon](https://github.com/copper-project/copper-rs/pull/1614) · [CopperList metadata](https://github.com/copper-project/copper-rs/pull/1615) · [Encoder](https://github.com/copper-project/copper-rs/pull/1649)
+
+**Without SD recording**, the MicoAir H743 flight controller averaged **2,782 Hz over 30 seconds** on the USB bench with LogMon active. The pilot recalled the previous flight running in the high 900s of Hz. On the bench, board-specific changes also contributed. Moving display traffic to UART DMA raised the mean from 1,567 to 1,685 Hz in one comparison. Enabling the instruction cache took 1,668 to 1,778 Hz in another. Rotating ESC telemetry capture then took 1,778 to 2,778 Hz while still sending all four motor commands every loop. Each ESC gets one reply opportunity every four loops. [Earlier flight and lean firmware](https://github.com/copper-project/copper-rs/pull/1639) · [UART DMA](https://github.com/copper-project/copper-rs/pull/1642) · [Instruction cache](https://github.com/copper-project/copper-rs/pull/1643) · [ESC capture measurements](https://github.com/copper-project/copper-rs/pull/1644)
+
+**With SD recording**, the disarmed H743 wrote **64,576 consecutive CopperLists at 1,021 Hz** in a rate-tuning run. The recorder batched writes, committed every 32 records and used a 50 MHz SD link. With SD settings held fixed, the shared integer encoder change alone raised throughput from **881 to 1,012 CopperLists/s (15%)**. Average rate tells only part of the story for control. A later change moved SD writes to a DMA worker, cutting the longest disarmed IMU interval from **55.45 to 4.00 ms**. If the card falls behind, the bounded queue drops and counts whole records so the controller can keep running. [Recording workload](https://github.com/copper-project/copper-rs/pull/1645) · [Batched writes](https://github.com/copper-project/copper-rs/pull/1647) · [Encoder comparison](https://github.com/copper-project/copper-rs/pull/1649) · [SD run](https://github.com/copper-project/copper-rs/pull/1650) · [DMA worker](https://github.com/copper-project/copper-rs/pull/1656)
 
 ### Isaac Sim integration example 
 
