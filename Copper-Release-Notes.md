@@ -474,6 +474,8 @@ The release also makes more of a robot's build-time structure explicit: Cargo fe
 
 # 1.0.x (EOL)
 
+Please upgrade to a supported release.
+
 ## v1.0.2 - 2026-08-07
 
 ### High Level
@@ -817,6 +819,8 @@ A second theme of the release is typed logging codecs. Copper can now choose a l
 [#1064]: https://github.com/copper-project/copper-rs/pull/1064
 
 # 0.x (EOL)
+
+Please upgrade to a supported release.
 
 ## v0.15.0 - 2026-03-31
 
