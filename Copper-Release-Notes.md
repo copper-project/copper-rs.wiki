@@ -1,18 +1,22 @@
-# v1.3.4 - 2026-11-29
+[1.3.x](#13x) · [1.2.x](#12x) · [1.1.x](#11x) · [1.0.x](#10x) · [0.x](#0x)
 
-## Recording on Linux
+# 1.3.x
+
+## v1.3.4 - 2026-11-29
+
+### Recording on Linux
 
 Small, frequent log updates can cause Linux to write much more data than the application records. In an experimental mmap-writer test that recorded a 105 MB payload trace on an ext4 SD card, device writes fell from **454.2 MB to 107.9 MB (76% fewer bytes written)**.
 
 In a separate 45-second simulated flight on ext4 NVMe, recording stereo images, depth and confidence data committed about 3.44 GB per run. With stock CPU inference, median device writes fell from **5.49 GB to 3.85 GB (30%)** across three runs per build. Frame timing varied. System CPU time increased by 0.7–1.2 seconds per flight in two measured runs per build. The flight comparison used master and its parent. The 1.3 backport received separate functional checks. [#1742](https://github.com/copper-project/copper-rs/pull/1742) · [1.3 backport and measurements (#1743)](https://github.com/copper-project/copper-rs/pull/1743)
 
-## Control-loop logging and disk use
+### Control-loop logging and disk use
 
 With `async-cl-io`, a control-loop task can keep writing structured log records when the current section fills and the output allocator is busy. In the 1.3 regression test the previous producer timed out after two seconds. The updated producer returned while the allocator was still locked, and the reader recovered all three records in order. This mode uses two preallocated 64 KiB batches. Flush reports dropped records if the producer outruns both batches. [#1729](https://github.com/copper-project/copper-rs/pull/1729)
 
 Growing file logs now release unused space at shutdown when readers allow trimming. Reopening a trimmed recording for append preserves the configured slab size and extends the tail on demand. [#1733](https://github.com/copper-project/copper-rs/pull/1733) · [#1734](https://github.com/copper-project/copper-rs/pull/1734)
 
-## Other fixes
+### Other fixes
 
 - On the static-config RP2350 blinky audit build, the log-header change saved 136 bytes of release code and the keyframe writer change saved 188 bytes of release flash in separate comparisons. Keyframes keep their wire format, and a header that cannot fit in the buffer returns an error. [#1672](https://github.com/copper-project/copper-rs/pull/1672) · [#1674](https://github.com/copper-project/copper-rs/pull/1674)
 - Embedded builds using the same Ferrocene audit saw one fewer diagnostic when the logging configuration omitted codecs. The empty-list behavior and flash footprint stayed the same. [#1673](https://github.com/copper-project/copper-rs/pull/1673)
@@ -27,13 +31,13 @@ Growing file logs now release unused space at shutdown when readers allow trimmi
 - ConsoleMon builds cleanly under Windows Clippy while retaining its terminal checks. [#1692](https://github.com/copper-project/copper-rs/pull/1692)
 - GStreamer startup debug logs omit the pipeline string, which can contain camera credentials. [1.3 backport commit](https://github.com/copper-project/copper-rs/commit/ec62423c5feceaa4403fdbf6d526c7e44c17c496)
 
-## Packages and upgrading
+### Packages and upgrading
 
 Set `cu29 = "~1.3.4"` and run `cargo update`. The updated packages are `cu29`, `cu29-derive`, `cu29-runtime`, `cu29-intern-strs`, `cu29-unifiedlog`, `cu-bmi088`, `cu-consolemon`, `cu-tuimon`, `cu-gstreamer`, and `cargo-cunew`.
 
-# v1.3.3 - 2026-11-19
+## v1.3.3 - 2026-11-19
 
-## Fixes
+### Fixes
 
 - On STM32, Copper leaves the DWT cycle counter running between clock reads. Firmware can sample the same counter independently. Copper must sample it at least once per wrap, with fewer than 2³² core cycles between reads. Counter-to-time conversion also uses cheaper arithmetic on 32-bit targets.
 - `cu-logmon` tracks each component’s maximum duration directly within the reporting window. A zero-duration sample counts toward the ranking, and each new window starts with a fresh set of maxima.
@@ -41,19 +45,138 @@ Set `cu29 = "~1.3.4"` and run `cargo update`. The updated packages are `cu29`, `
 
 [Backport for Copper 1.3 (#1616)](https://github.com/copper-project/copper-rs/pull/1616)
 
-## Packages and upgrading
+### Packages and upgrading
 
 `cu29`, `cu29-clock`, `cu29-runtime`, and `cu-logmon` advance to **1.3.3**. Set `cu29 = "~1.3.3"` and run `cargo update` to pick up the clock and runtime fixes. Applications using the monitor can select `cu-logmon = "~1.3.3"`.
 
-# v1.2.9 - 2026-11-29
+## v1.3.2 - 2026-11-08
 
-## Recording on Linux
+This patch fixes section byte accounting while preserving the Copper 1.3 public APIs, configuration, Rust 1.95 minimum, and log encapsulation.
+
+### Fixes
+
+- The no-op logger rotates sections at their configured capacity, rejects entries that cannot fit in an empty section, and rejects section sizes that cannot be represented by the log format. This prevents long-running no-op logging from overflowing section counters. ([#1553](https://github.com/copper-project/copper-rs/pull/1553))
+- Log streams check encoded byte counts before updating section headers. Oversized or overflowing counts return an error without publishing a truncated or wrapped header. Stream position comes from the section byte counter. ([#1555](https://github.com/copper-project/copper-rs/pull/1555))
+
+### Packages and upgrading
+
+Only `cu29` and `cu29-unifiedlog` advance to **1.3.2**. `cu29` requires `cu29-unifiedlog = "~1.3.2"` so upgrading the main crate selects the fixed logger. Other packages retain their released versions.
+
+Use `cu29 = "~1.3.2"`, then run `cargo update`. Applications depending directly on `cu29-unifiedlog` can use `~1.3.2`. Existing log encodings remain unchanged; use the producing application's matching decoder for replay.
+
+## v1.3.1 - 2026-10-20
+
+This patch fixes runtime shutdown, concurrent logging, image payloads, and project scaffolding while preserving Copper 1.3 APIs, configuration, and v2 log encapsulation.
+
+### Fixes
+
+- Failed or panicking iterations release their unfinished CopperList before shutdown. Completed output still drains, partial output stays unpublished, and the application can restart. ([#1531](https://github.com/copper-project/copper-rs/pull/1531), [#1533](https://github.com/copper-project/copper-rs/pull/1533))
+- Concurrent log sections retain their ownership generations during allocation and rollover. Free capacity remains available while another encoder runs, and stale streams rebind without treating an encoding error as a revoked section. This includes the logger fix already merged into the release branch. ([#1532](https://github.com/copper-project/copper-rs/pull/1532), [#1535](https://github.com/copper-project/copper-rs/pull/1535))
+- Shared-memory images implement `Clone` and `Default` without requiring the underlying storage to implement those traits; cloning retains the buffer handle. ([#1525](https://github.com/copper-project/copper-rs/pull/1525))
+- Bevy's demo keeps the runtime on the main thread, including when asynchronous CopperList I/O is enabled. ([#1528](https://github.com/copper-project/copper-rs/pull/1528))
+- The published workspace template includes its graph/schedule viewer helper. This fix is already available in `cargo-cunew` 1.3.1. ([#1505](https://github.com/copper-project/copper-rs/pull/1505))
+- Lossless recording fixtures drain asynchronous output, Windows UDP integration fixtures use delivery settings suitable for CI, and RRT* satisfies newer Clippy checks. ([#1534](https://github.com/copper-project/copper-rs/pull/1534), [#1504](https://github.com/copper-project/copper-rs/pull/1504), [#1506](https://github.com/copper-project/copper-rs/pull/1506))
+
+### Packages
+
+The following packages advance to **1.3.1**: `cu29`, `cu29-runtime`, `cu29-derive`, `cu29-unifiedlog`, `cu-sensor-payloads`, `cu29-logstream-udp`, and `cu-rrt-star`. `cargo-cunew` 1.3.1 was already published. Other package versions remain unchanged. `cu29` signals this maintenance release without republishing every crate.
+
+### Upgrading
+
+Use `cu29 = "~1.3.1"`, then run `cargo update`. Update directly selected affected components to `~1.3.1` as needed. The generated runtime requires `cu29-runtime` and `cu29-derive` 1.3.1 or newer within the 1.3 line. Update applications, recording peers, and replay/export tools together when they share payload types. The 1.3 log encodings remain unchanged.
+
+## v1.3.0 - 2026-10-15
+
+Copper 1.3 adds self-describing logs that can be decoded without the producing source or build, bounded recording storage, and explicit scheduling with automatic tuning that preserves determinism. It also adds first-class clock synchronization, with PTP integration and extensible clock references.
+
+### Self-Describing Logs
+
+Reading a log normally requires an application-specific decoder built for its payload types. Copper already records the application's version and Git provenance so you can recover the producing source and rebuild it for resim and deterministic replay. That remains essential. But checking out and rebuilding a past version can be impractical when you only want to inspect recorded fields or images.
+
+Experimental **`cu29/self-describing-logs`** embeds a versioned schema describing the recorded encoding, units, and mission layouts. Generic readers can decode these recordings without the producing build or access to the project's source and history. You can share data outside the project, and the schema travels with the log so future readers retain its original decoding contract. ([#1443](https://github.com/copper-project/copper-rs/pull/1443), [#1447](https://github.com/copper-project/copper-rs/pull/1447))
+
+**`cu29-logextract`** and the Rust/Python catalog readers use this contract for inspection, export, and deep validation. The catalog is built once at startup; normal recording keeps its native payload encoding, including on `no_std` targets. Try `just` in [`examples/cu_self_describing_logs`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_self_describing_logs). ([#1449](https://github.com/copper-project/copper-rs/pull/1449), [Self-describing log guide](https://github.com/copper-project/copper-rs/wiki/Self-Describing-Logs))
+
+### Profile Guided Scheduling
+
+#### 1. Describe the exact schedule
+
+**Explicit execution plans let you specify the schedule you want:** worker assignments, execution order, CPU placement, dependencies across workers and cycles, and the number of in-flight CopperLists. Save that schedule as a portable `CuPlan` in RON; Copper validates it against the task graph and compiles it into the runtime. You can also select the built-in `Serial` or `Pipeline` plans. ([#1400](https://github.com/copper-project/copper-rs/pull/1400), [#1409](https://github.com/copper-project/copper-rs/pull/1409))
+
+#### 2. Let Copper autotune it
+
+As a graph grows, those scheduling choices interact. Finding a good combination by hand can quickly become impractical when several sensor rates and end-to-end deadlines must be satisfied together. **Profile Guided Scheduling (PGS)** searches that space using timings from a representative run and your source periods, deadlines, available CPUs, and timing margin. Build and measure the candidate plans, then rank their delivered source rates and p99 latency. ([#1414](https://github.com/copper-project/copper-rs/pull/1414))
+
+Autotuning runs offline and produces the same explicit plans you can author yourself. The selected plan is validated and compiled into the application, preserving Copper's deterministic execution and replay model. Generated host templates provide `pgs-baseline`, `pgs-optimize`, `pgs-candidate`, and `pgs-measure`. ([#1423](https://github.com/copper-project/copper-rs/pull/1423))
+
+### Stateless Tasks
+
+Declaring a task as **`CuStatelessTask` gives Copper an explicit optimization hint:** calls for different CopperLists can run independently, giving the planner more freedom to overlap work and choose efficient schedules. Its per-cycle methods borrow `&self`, expressing that contract. Use it for work such as image conversion; accumulated controller state still belongs in a regular task. Stateless tasks require `Send + Sync` and need no `Freezable` implementation. ([#1401](https://github.com/copper-project/copper-rs/pull/1401), [#1470](https://github.com/copper-project/copper-rs/pull/1470))
+
+### Log Rollover and Run Selection
+
+**`.rollover(bytes)` bounds onboard recording storage**, reclaiming old data sections while retaining application metadata and payload catalogs. `list-runs` and `--run N` let you inspect a particular restart or mission run, even after its startup records have rolled out. Append remains the way to continue a cleanly closed recording; it was introduced in 1.2. ([#1391](https://github.com/copper-project/copper-rs/pull/1391), [#1465](https://github.com/copper-project/copper-rs/pull/1465), [#1387](https://github.com/copper-project/copper-rs/pull/1387))
+
+### Live Twin Configuration and Archives
+
+**Live twins expose receiver and storage budgets.** Size record limits, archive sections, replay queues, and display buffers for your actual payloads. `.with_log_rollover(bytes)` bounds ground-station storage too. Matching generated twins can write self-describing catalogs, and archives preserve the sender's run and mission identity through late joins and rollover. ([#1478](https://github.com/copper-project/copper-rs/pull/1478), [#1474](https://github.com/copper-project/copper-rs/pull/1474), [#1473](https://github.com/copper-project/copper-rs/pull/1473), [#1475](https://github.com/copper-project/copper-rs/pull/1475))
+
+### Clock Synchronization
+
+**Clock synchronization is now part of the runtime.** By default, `RobotClock` still starts at zero when created at application startup, giving each process its own local timeline. Enable `clock-sync` and select a parent reference to use its epoch, such as TAI through PTP, GPS, or an application-defined epoch. Tasks continue to timestamp messages with `ctx.now()`. ([#1483](https://github.com/copper-project/copper-rs/pull/1483), [#1484](https://github.com/copper-project/copper-rs/pull/1484))
+
+**The clock keeps its live execution guarantees.** Initial epoch alignment completes before tasks start; subsequent corrections preserve continuity and monotonic timestamps through bounded slew. Clock clones share the same timeline; reads remain allocation-free and perform no reference I/O. Raw time remains independent for elapsed-time measurements and deadlines, while recorded corrections let resim reproduce the execution timeline. The runtime tracks uncertainty and holdover and stops iterations when the configured synchronization budget expires. ([#1483](https://github.com/copper-project/copper-rs/pull/1483), [#1484](https://github.com/copper-project/copper-rs/pull/1484))
+
+**PTP is integrated through `cu-ptp`, and references are extensible.** Linux adapters consume an existing synchronized PTP clock. Implement `ClockReference` and `ClockReferenceBundle` for your own reference, and select parents through RON to build the clock hierarchy your robot needs. ([#1485](https://github.com/copper-project/copper-rs/pull/1485))
+
+**ConsoleMon's CLK panel shows what the clock is referenced to:** reference identity, source, and epoch, alongside synchronization state, offset, and uncertainty. You can distinguish the upstream clock source from the transport carrying it, such as a GNSS source distributed through PTP. This initial integration is experimental and supports the Serial plan. Try [`examples/cu_clock_sync`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_clock_sync). ([#1490](https://github.com/copper-project/copper-rs/pull/1490), [#1495](https://github.com/copper-project/copper-rs/pull/1495))
+
+### Zenoh Receive Queues
+
+The default one-entry `ring` replaces stale sensor data instead of building an ever-older backlog. Select `queue_mode: "fifo"` for commands or events when every sample matters, and ensure the consumer can keep up. ([#1407](https://github.com/copper-project/copper-rs/pull/1407))
+
+### ConsoleMon and BevyMon
+
+**HOP navigates large graphs one node at a time**, showing neighbors, connections, status, and timing in terminal and Bevy monitors. Live diagnostics now stay in the active LOG pane instead of disrupting the display through stdout. ([#1392](https://github.com/copper-project/copper-rs/pull/1392), [#1492](https://github.com/copper-project/copper-rs/pull/1492))
+
+### Graph and Schedule Viewers
+
+Viewer helpers use `just graph`, `sched`, `graph-log`, and `sched-log`. Templates accept application and recording arguments and provide shared launchers for topology and measured schedules. ([#1418](https://github.com/copper-project/copper-rs/pull/1418), [#1420](https://github.com/copper-project/copper-rs/pull/1420), [#1423](https://github.com/copper-project/copper-rs/pull/1423))
+
+### ROS 2 Navigation Payloads
+
+`cu-ros2-payloads` adds `OccupancyGrid` and `MapMetaData` for exchanging occupancy maps with ROS 2 navigation tools. ([#1408](https://github.com/copper-project/copper-rs/pull/1408))
+
+### Workspace Integration
+
+ZED, ViTFly, and `cu-bincode` sources now live in the main workspace, simplifying builds against one checkout. ([#1452](https://github.com/copper-project/copper-rs/pull/1452))
+
+### ViTFly MKL Inference
+
+ViTFly gains optional Intel MKL inference for the flight simulator. ([#1497](https://github.com/copper-project/copper-rs/pull/1497))
+
+### Fixes
+
+- Background tasks skip empty inputs and emit each completed result once. Set `background_process_empty: true` when empty-input dispatch is intentional. This correction also shipped in 1.2.2 and 1.1.4. ([#1437](https://github.com/copper-project/copper-rs/pull/1437))
+- ROS 2 publishers advertise their best-effort QoS correctly; error formatting avoids an unnecessary allocation; `fsck` derives run timing from all recorded message slots. The 1.2 patch fixes for CopperList initialization, large TUI graphs, append validation, and project scaffolding are included. ([#1399](https://github.com/copper-project/copper-rs/pull/1399), [#1471](https://github.com/copper-project/copper-rs/pull/1471), [#1467](https://github.com/copper-project/copper-rs/pull/1467))
+
+### Upgrading
+
+- **`parallel-rt` alone now leaves execution serial.** Select `runtime.planner: (kind: Pipeline, config: {"max_in_flight": 4})` and reserve at least four slots with `logging.copperlist_count` to use that pipeline. Older planner configuration must move to the new plan selection.
+- **Raw time uses an explicit clock handle.** Replace `Instant` / `CuInstant::now()` with `CuInstant` readings from `clock.raw_now()`. Call `clock.busy_wait_for(...)` or `clock.busy_wait_until(...)` instead of the removed free functions, using the same clock or its clones for deadlines. Ordinary `ctx.now()` remains local unless you configure synchronization.
+- **Use Copper's codec consistently.** Import derives from `cu29::bincode` and add `#[bincode(crate = "cu29::bincode")]` to derived payloads. Keep applications, streaming peers, and replay/export tools on matching code and encoding features. Full task replay still needs the application, and structured text extraction still needs its `cu29_log_index`.
+
+# 1.2.x
+
+## v1.2.9 - 2026-11-29
+
+### Recording on Linux
 
 Small, frequent log updates can cause Linux to write much more data than the application records. In an experimental mmap-writer test that recorded a 105 MB payload trace on an ext4 SD card, device writes fell from **454.2 MB to 107.9 MB (76% fewer bytes written)**.
 
 In a separate 45-second simulated flight on ext4 NVMe, recording stereo images, depth and confidence data committed about 3.44 GB per run. With stock CPU inference, median device writes fell from **5.49 GB to 3.85 GB (30%)** across three runs per build. Frame timing varied. System CPU time increased by 0.7–1.2 seconds per flight in two measured runs per build. The flight comparison used master and its parent. The 1.2 backport received separate functional checks. [#1742](https://github.com/copper-project/copper-rs/pull/1742) · [1.2 backport and measurements (#1744)](https://github.com/copper-project/copper-rs/pull/1744)
 
-## Other fixes
+### Other fixes
 
 - On Windows volumes that support sparse files, a newly opened log slab can occupy less disk space while recording. Its configured logical size stays the same. [#1735](https://github.com/copper-project/copper-rs/pull/1735)
 - Log readers can use payload types named relative to the module that invokes `gen_cumsgs!`. [#1732](https://github.com/copper-project/copper-rs/pull/1732)
@@ -65,23 +188,23 @@ In a separate 45-second simulated flight on ext4 NVMe, recording stereo images, 
 - ConsoleMon builds cleanly under Windows Clippy while retaining its terminal checks. [#1692](https://github.com/copper-project/copper-rs/pull/1692)
 - GStreamer startup debug logs omit the pipeline string, which can contain camera credentials. [1.2 backport commit](https://github.com/copper-project/copper-rs/commit/27dcf7de35eead014f158dd4c17c6a706c36abf1)
 
-## Packages and upgrading
+### Packages and upgrading
 
 Set `cu29 = "~1.2.9"` and run `cargo update`. The updated packages are `cu29`, `cu29-derive`, `cu29-runtime`, `cu29-intern-strs`, `cu29-unifiedlog`, `cu-bmi088`, `cu-consolemon`, `cu-gstreamer`, and `cargo-cunew`.
 
-# v1.2.8 - 2026-11-19
+## v1.2.8 - 2026-11-19
 
-## 32-bit clock optimization
+### 32-bit clock optimization
 
 On 32-bit targets, `RobotClock` reduces the ratio of nanoseconds to counter ticks once during calibration. At 480 MHz, for example, 12 ticks equal 25 nanoseconds. Clock reads at that rate use 64-bit arithmetic even when the intermediate product would overflow. Unusually wide denominators retain the full-precision fallback. The conversion gives the same nanosecond results as Copper 1.2.7. [Clock backport (#1619)](https://github.com/copper-project/copper-rs/pull/1619)
 
-## Packages and upgrading
+### Packages and upgrading
 
 `cu29` and `cu29-clock` advance to **1.2.8**. Set `cu29 = "~1.2.8"` and run `cargo update`. Applications that use the clock directly can set `cu29-clock = "~1.2.8"`.
 
-# v1.2.7 - 2026-11-19
+## v1.2.7 - 2026-11-19
 
-## Fixes
+### Fixes
 
 - On STM32, Copper leaves the DWT cycle counter running between clock reads. Firmware can sample the same counter independently. Copper must sample it at least once per wrap, with fewer than 2³² core cycles between reads.
 - `cu-logmon` tracks each component’s maximum duration directly within the reporting window. A zero-duration sample counts toward the ranking, and each new window starts with a fresh set of maxima.
@@ -89,66 +212,30 @@ On 32-bit targets, `RobotClock` reduces the ratio of nanoseconds to counter tick
 
 [Backport for Copper 1.2 (#1617)](https://github.com/copper-project/copper-rs/pull/1617)
 
-## Packages and upgrading
+### Packages and upgrading
 
 `cu29`, `cu29-clock`, `cu29-runtime`, and `cu-logmon` advance to **1.2.7**. Set `cu29 = "~1.2.7"` and run `cargo update` to pick up the clock and runtime fixes. Applications using the monitor can select `cu-logmon = "~1.2.7"`.
 
-# v1.3.2 - 2026-11-08
-
-This patch fixes section byte accounting while preserving the Copper 1.3 public APIs, configuration, Rust 1.95 minimum, and log encapsulation.
-
-## Fixes
-
-- The no-op logger rotates sections at their configured capacity, rejects entries that cannot fit in an empty section, and rejects section sizes that cannot be represented by the log format. This prevents long-running no-op logging from overflowing section counters. ([#1553](https://github.com/copper-project/copper-rs/pull/1553))
-- Log streams check encoded byte counts before updating section headers. Oversized or overflowing counts return an error without publishing a truncated or wrapped header. Stream position comes from the section byte counter. ([#1555](https://github.com/copper-project/copper-rs/pull/1555))
-
-## Packages and upgrading
-
-Only `cu29` and `cu29-unifiedlog` advance to **1.3.2**. `cu29` requires `cu29-unifiedlog = "~1.3.2"` so upgrading the main crate selects the fixed logger. Other packages retain their released versions.
-
-Use `cu29 = "~1.3.2"`, then run `cargo update`. Applications depending directly on `cu29-unifiedlog` can use `~1.3.2`. Existing log encodings remain unchanged; use the producing application's matching decoder for replay.
-
-# v1.2.6 - 2026-11-08
+## v1.2.6 - 2026-11-08
 
 This patch fixes section byte accounting while preserving the Copper 1.2 public APIs, configuration, Rust 1.95 minimum, and log encapsulation.
 
-## Fixes
+### Fixes
 
 - The no-op logger rotates sections at their configured capacity, rejects entries that cannot fit in an empty section, and rejects section sizes that cannot be represented by the log format. This prevents long-running no-op logging from overflowing section counters. ([#1553](https://github.com/copper-project/copper-rs/pull/1553))
 - Log streams check encoded byte counts before updating section headers. Oversized or overflowing counts return an error without publishing a truncated or wrapped header. Stream position comes from the section byte counter. ([#1555](https://github.com/copper-project/copper-rs/pull/1555))
 
-## Packages and upgrading
+### Packages and upgrading
 
 Only `cu29` and `cu29-unifiedlog` advance to **1.2.6**. `cu29` requires `cu29-unifiedlog = "~1.2.6"` so upgrading the main crate selects the fixed logger. Other packages retain their released versions.
 
 Use `cu29 = "~1.2.6"`, then run `cargo update`. Applications depending directly on `cu29-unifiedlog` can use `~1.2.6`. Existing log encodings remain unchanged; use the producing application's matching decoder for replay.
 
-# v1.3.1 - 2026-10-20
-
-This patch fixes runtime shutdown, concurrent logging, image payloads, and project scaffolding while preserving Copper 1.3 APIs, configuration, and v2 log encapsulation.
-
-## Fixes
-
-- Failed or panicking iterations release their unfinished CopperList before shutdown. Completed output still drains, partial output stays unpublished, and the application can restart. ([#1531](https://github.com/copper-project/copper-rs/pull/1531), [#1533](https://github.com/copper-project/copper-rs/pull/1533))
-- Concurrent log sections retain their ownership generations during allocation and rollover. Free capacity remains available while another encoder runs, and stale streams rebind without treating an encoding error as a revoked section. This includes the logger fix already merged into the release branch. ([#1532](https://github.com/copper-project/copper-rs/pull/1532), [#1535](https://github.com/copper-project/copper-rs/pull/1535))
-- Shared-memory images implement `Clone` and `Default` without requiring the underlying storage to implement those traits; cloning retains the buffer handle. ([#1525](https://github.com/copper-project/copper-rs/pull/1525))
-- Bevy's demo keeps the runtime on the main thread, including when asynchronous CopperList I/O is enabled. ([#1528](https://github.com/copper-project/copper-rs/pull/1528))
-- The published workspace template includes its graph/schedule viewer helper. This fix is already available in `cargo-cunew` 1.3.1. ([#1505](https://github.com/copper-project/copper-rs/pull/1505))
-- Lossless recording fixtures drain asynchronous output, Windows UDP integration fixtures use delivery settings suitable for CI, and RRT* satisfies newer Clippy checks. ([#1534](https://github.com/copper-project/copper-rs/pull/1534), [#1504](https://github.com/copper-project/copper-rs/pull/1504), [#1506](https://github.com/copper-project/copper-rs/pull/1506))
-
-## Packages
-
-The following packages advance to **1.3.1**: `cu29`, `cu29-runtime`, `cu29-derive`, `cu29-unifiedlog`, `cu-sensor-payloads`, `cu29-logstream-udp`, and `cu-rrt-star`. `cargo-cunew` 1.3.1 was already published. Other package versions remain unchanged. `cu29` signals this maintenance release without republishing every crate.
-
-## Upgrading
-
-Use `cu29 = "~1.3.1"`, then run `cargo update`. Update directly selected affected components to `~1.3.1` as needed. The generated runtime requires `cu29-runtime` and `cu29-derive` 1.3.1 or newer within the 1.3 line. Update applications, recording peers, and replay/export tools together when they share payload types. The 1.3 log encodings remain unchanged.
-
-# v1.2.5 - 2026-10-20
+## v1.2.5 - 2026-10-20
 
 This patch backports fixes to Copper 1.2 while preserving its public APIs, configuration, and v1 log encapsulation.
 
-## Fixes
+### Fixes
 
 - The flight controller simulator keeps `cu-zed` and `cu-vitfly` on their compatible 1.1 release line, preventing their registry dependencies from selecting Copper 1.3 alongside the local 1.2 runtime.
 - Failed or panicking iterations release their unfinished CopperList before shutdown. Completed output still drains, partial output stays unpublished, and the application can restart. ([#1531](https://github.com/copper-project/copper-rs/pull/1531), [#1533](https://github.com/copper-project/copper-rs/pull/1533))
@@ -159,112 +246,31 @@ This patch backports fixes to Copper 1.2 while preserving its public APIs, confi
 - Live diagnostics stay in the monitor's LOG pane; formatting `CuError` avoids an intermediate allocation; live twin archives accept explicit archive and receiver sizing. These previously merged backports now receive published patch versions. ([#1494](https://github.com/copper-project/copper-rs/pull/1494), [#1480](https://github.com/copper-project/copper-rs/pull/1480), [#1479](https://github.com/copper-project/copper-rs/pull/1479))
 - Transform, monitor, and RRT* loops satisfy newer Clippy checks. ([#1499](https://github.com/copper-project/copper-rs/pull/1499), [#1506](https://github.com/copper-project/copper-rs/pull/1506))
 
-## Packages
+### Packages
 
 The following packages advance to **1.2.5**: `cu29`, `cu29-runtime`, `cu29-derive`, `cu29-traits`, `cu29-log-runtime`, `cu29-logstream`, `cu29-export`, `cu-tuimon`, `cu-transform`, `cu-sensor-payloads`, `cu-bevymon`, `cu-ros2-bridge`, and `cu-rrt-star`. Other package versions remain unchanged, including `cargo-cunew` 1.2.4. `cu29` signals this maintenance release without republishing every crate.
 
-## Upgrading
+### Upgrading
 
 Use `cu29 = "~1.2.5"`, then run `cargo update`. Update directly selected affected components to `~1.2.5` as needed. The generated runtime requires `cu29-runtime` and `cu29-derive` 1.2.5 or newer within the 1.2 line. Existing log encodings and the Kornia 0.1 conversion API are preserved; use the producing application's matching decoder for replay.
 
-# v1.3.0 - 2026-10-15
-
-Copper 1.3 adds self-describing logs that can be decoded without the producing source or build, bounded recording storage, and explicit scheduling with automatic tuning that preserves determinism. It also adds first-class clock synchronization, with PTP integration and extensible clock references.
-
-## Self-Describing Logs
-
-Reading a log normally requires an application-specific decoder built for its payload types. Copper already records the application's version and Git provenance so you can recover the producing source and rebuild it for resim and deterministic replay. That remains essential. But checking out and rebuilding a past version can be impractical when you only want to inspect recorded fields or images.
-
-Experimental **`cu29/self-describing-logs`** embeds a versioned schema describing the recorded encoding, units, and mission layouts. Generic readers can decode these recordings without the producing build or access to the project's source and history. You can share data outside the project, and the schema travels with the log so future readers retain its original decoding contract. ([#1443](https://github.com/copper-project/copper-rs/pull/1443), [#1447](https://github.com/copper-project/copper-rs/pull/1447))
-
-**`cu29-logextract`** and the Rust/Python catalog readers use this contract for inspection, export, and deep validation. The catalog is built once at startup; normal recording keeps its native payload encoding, including on `no_std` targets. Try `just` in [`examples/cu_self_describing_logs`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_self_describing_logs). ([#1449](https://github.com/copper-project/copper-rs/pull/1449), [Self-describing log guide](https://github.com/copper-project/copper-rs/wiki/Self-Describing-Logs))
-
-## Profile Guided Scheduling
-
-### 1. Describe the exact schedule
-
-**Explicit execution plans let you specify the schedule you want:** worker assignments, execution order, CPU placement, dependencies across workers and cycles, and the number of in-flight CopperLists. Save that schedule as a portable `CuPlan` in RON; Copper validates it against the task graph and compiles it into the runtime. You can also select the built-in `Serial` or `Pipeline` plans. ([#1400](https://github.com/copper-project/copper-rs/pull/1400), [#1409](https://github.com/copper-project/copper-rs/pull/1409))
-
-### 2. Let Copper autotune it
-
-As a graph grows, those scheduling choices interact. Finding a good combination by hand can quickly become impractical when several sensor rates and end-to-end deadlines must be satisfied together. **Profile Guided Scheduling (PGS)** searches that space using timings from a representative run and your source periods, deadlines, available CPUs, and timing margin. Build and measure the candidate plans, then rank their delivered source rates and p99 latency. ([#1414](https://github.com/copper-project/copper-rs/pull/1414))
-
-Autotuning runs offline and produces the same explicit plans you can author yourself. The selected plan is validated and compiled into the application, preserving Copper's deterministic execution and replay model. Generated host templates provide `pgs-baseline`, `pgs-optimize`, `pgs-candidate`, and `pgs-measure`. ([#1423](https://github.com/copper-project/copper-rs/pull/1423))
-
-## Stateless Tasks
-
-Declaring a task as **`CuStatelessTask` gives Copper an explicit optimization hint:** calls for different CopperLists can run independently, giving the planner more freedom to overlap work and choose efficient schedules. Its per-cycle methods borrow `&self`, expressing that contract. Use it for work such as image conversion; accumulated controller state still belongs in a regular task. Stateless tasks require `Send + Sync` and need no `Freezable` implementation. ([#1401](https://github.com/copper-project/copper-rs/pull/1401), [#1470](https://github.com/copper-project/copper-rs/pull/1470))
-
-## Log Rollover and Run Selection
-
-**`.rollover(bytes)` bounds onboard recording storage**, reclaiming old data sections while retaining application metadata and payload catalogs. `list-runs` and `--run N` let you inspect a particular restart or mission run, even after its startup records have rolled out. Append remains the way to continue a cleanly closed recording; it was introduced in 1.2. ([#1391](https://github.com/copper-project/copper-rs/pull/1391), [#1465](https://github.com/copper-project/copper-rs/pull/1465), [#1387](https://github.com/copper-project/copper-rs/pull/1387))
-
-## Live Twin Configuration and Archives
-
-**Live twins expose receiver and storage budgets.** Size record limits, archive sections, replay queues, and display buffers for your actual payloads. `.with_log_rollover(bytes)` bounds ground-station storage too. Matching generated twins can write self-describing catalogs, and archives preserve the sender's run and mission identity through late joins and rollover. ([#1478](https://github.com/copper-project/copper-rs/pull/1478), [#1474](https://github.com/copper-project/copper-rs/pull/1474), [#1473](https://github.com/copper-project/copper-rs/pull/1473), [#1475](https://github.com/copper-project/copper-rs/pull/1475))
-
-## Clock Synchronization
-
-**Clock synchronization is now part of the runtime.** By default, `RobotClock` still starts at zero when created at application startup, giving each process its own local timeline. Enable `clock-sync` and select a parent reference to use its epoch, such as TAI through PTP, GPS, or an application-defined epoch. Tasks continue to timestamp messages with `ctx.now()`. ([#1483](https://github.com/copper-project/copper-rs/pull/1483), [#1484](https://github.com/copper-project/copper-rs/pull/1484))
-
-**The clock keeps its live execution guarantees.** Initial epoch alignment completes before tasks start; subsequent corrections preserve continuity and monotonic timestamps through bounded slew. Clock clones share the same timeline; reads remain allocation-free and perform no reference I/O. Raw time remains independent for elapsed-time measurements and deadlines, while recorded corrections let resim reproduce the execution timeline. The runtime tracks uncertainty and holdover and stops iterations when the configured synchronization budget expires. ([#1483](https://github.com/copper-project/copper-rs/pull/1483), [#1484](https://github.com/copper-project/copper-rs/pull/1484))
-
-**PTP is integrated through `cu-ptp`, and references are extensible.** Linux adapters consume an existing synchronized PTP clock. Implement `ClockReference` and `ClockReferenceBundle` for your own reference, and select parents through RON to build the clock hierarchy your robot needs. ([#1485](https://github.com/copper-project/copper-rs/pull/1485))
-
-**ConsoleMon's CLK panel shows what the clock is referenced to:** reference identity, source, and epoch, alongside synchronization state, offset, and uncertainty. You can distinguish the upstream clock source from the transport carrying it, such as a GNSS source distributed through PTP. This initial integration is experimental and supports the Serial plan. Try [`examples/cu_clock_sync`](https://github.com/copper-project/copper-rs/tree/master/examples/cu_clock_sync). ([#1490](https://github.com/copper-project/copper-rs/pull/1490), [#1495](https://github.com/copper-project/copper-rs/pull/1495))
-
-## Zenoh Receive Queues
-
-The default one-entry `ring` replaces stale sensor data instead of building an ever-older backlog. Select `queue_mode: "fifo"` for commands or events when every sample matters, and ensure the consumer can keep up. ([#1407](https://github.com/copper-project/copper-rs/pull/1407))
-
-## ConsoleMon and BevyMon
-
-**HOP navigates large graphs one node at a time**, showing neighbors, connections, status, and timing in terminal and Bevy monitors. Live diagnostics now stay in the active LOG pane instead of disrupting the display through stdout. ([#1392](https://github.com/copper-project/copper-rs/pull/1392), [#1492](https://github.com/copper-project/copper-rs/pull/1492))
-
-## Graph and Schedule Viewers
-
-Viewer helpers use `just graph`, `sched`, `graph-log`, and `sched-log`. Templates accept application and recording arguments and provide shared launchers for topology and measured schedules. ([#1418](https://github.com/copper-project/copper-rs/pull/1418), [#1420](https://github.com/copper-project/copper-rs/pull/1420), [#1423](https://github.com/copper-project/copper-rs/pull/1423))
-
-## ROS 2 Navigation Payloads
-
-`cu-ros2-payloads` adds `OccupancyGrid` and `MapMetaData` for exchanging occupancy maps with ROS 2 navigation tools. ([#1408](https://github.com/copper-project/copper-rs/pull/1408))
-
-## Workspace Integration
-
-ZED, ViTFly, and `cu-bincode` sources now live in the main workspace, simplifying builds against one checkout. ([#1452](https://github.com/copper-project/copper-rs/pull/1452))
-
-## ViTFly MKL Inference
-
-ViTFly gains optional Intel MKL inference for the flight simulator. ([#1497](https://github.com/copper-project/copper-rs/pull/1497))
-
-## Fixes
-
-- Background tasks skip empty inputs and emit each completed result once. Set `background_process_empty: true` when empty-input dispatch is intentional. This correction also shipped in 1.2.2 and 1.1.4. ([#1437](https://github.com/copper-project/copper-rs/pull/1437))
-- ROS 2 publishers advertise their best-effort QoS correctly; error formatting avoids an unnecessary allocation; `fsck` derives run timing from all recorded message slots. The 1.2 patch fixes for CopperList initialization, large TUI graphs, append validation, and project scaffolding are included. ([#1399](https://github.com/copper-project/copper-rs/pull/1399), [#1471](https://github.com/copper-project/copper-rs/pull/1471), [#1467](https://github.com/copper-project/copper-rs/pull/1467))
-
-## Upgrading
-
-- **`parallel-rt` alone now leaves execution serial.** Select `runtime.planner: (kind: Pipeline, config: {"max_in_flight": 4})` and reserve at least four slots with `logging.copperlist_count` to use that pipeline. Older planner configuration must move to the new plan selection.
-- **Raw time uses an explicit clock handle.** Replace `Instant` / `CuInstant::now()` with `CuInstant` readings from `clock.raw_now()`. Call `clock.busy_wait_for(...)` or `clock.busy_wait_until(...)` instead of the removed free functions, using the same clock or its clones for deadlines. Ordinary `ctx.now()` remains local unless you configure synchronization.
-- **Use Copper's codec consistently.** Import derives from `cu29::bincode` and add `#[bincode(crate = "cu29::bincode")]` to derived payloads. Keep applications, streaming peers, and replay/export tools on matching code and encoding features. Full task replay still needs the application, and structured text extraction still needs its `cu29_log_index`.
-
-# v1.2.4 - 2026-10-04
+## v1.2.4 - 2026-10-04
 
 This patch releases `cargo-cunew` 1.2.4 for Copper 1.2.
 
-## Fixes
+### Fixes
 
 - Project generation selects each Copper dependency's latest stable, non-yanked version within the 1.2 release line. All generated Copper requirements use `~`. This fixes the unavailable `cu29-build = "~1.2.3"` requirement after selective runtime patch releases.
 - Installing the scaffold tool builds 78 packages on Linux, down from 269 in the previous published tool's current dependency graph. Bundled templates use Liquid directly, and registry queries use synchronous HTTPS with Rustls. Git repository initialization uses the installed `git` command or can be skipped with `--no-vcs`.
 - CI builds and runs both generated templates against crates.io on release-branch changes, after GitHub releases, and daily. A separate check enforces a 100-package installer budget and rejects the removed heavy dependencies.
 
-## Upgrading
+### Upgrading
 
 Run `cargo install cargo-cunew --version '~1.2.4' --force`. Generate your project with `cargo cunew hello_copper`, enter the generated `hello_copper` directory, and run `cargo run`.
 
 For an existing generated project that fails to resolve `cu29-build`, change its build dependency to `cu29-build = "~1.2.1"`. Keep `cu29 = "~1.2.3"`; the runtime and other Copper crates retain their existing compatible versions.
 
-# v1.2.2 and v1.1.4 - 2026-10-02
+## v1.2.2 and v1.1.4 - 2026-10-02
 
 Fix the background-task behavior to match the task specification: regular tasks configured with `background` now skip dispatch when the input payload is empty. Each completed background result is emitted once, including when collected on a tick with an empty input. Previously, empty inputs could launch background jobs and the last completed result could be emitted again on subsequent dispatches.
 
@@ -281,27 +287,27 @@ Fix the background-task behavior to match the task specification: regular tasks 
 
 Keep any existing background pool configuration; add the policy field alongside it. This option applies to regular background tasks. If constructing the wrapper directly, use `CuAsyncTask::<Task, Output, true>` to restore the old behavior. Omitting the option uses the corrected behavior.
 
-# v1.2.1 - 2026-09-15
+## v1.2.1 - 2026-09-15
 
 This patch release republishes the Copper 1.2 workspace with internal dependencies constrained to `~1.2.1`, keeping dependency resolution within the 1.2 release line and requiring the patched crate versions. Generated project manifests and tool-install recipes also use minor-line constraints.
 
-## Fixes
+### Fixes
 
 - **CopperLists start with valid message storage.** Pool and asynchronous allocations initialize messages in place before borrowing or dropping them. This fixes invalid memory access when clearing tuple/vector payloads and preserves payload reuse without constructing a whole CopperList on the stack. ([#1396](https://github.com/copper-project/copper-rs/pull/1396))
 - **The TUI handles graphs with more than 24 connection aliases.** Alias assignment and connection rendering support larger graphs without overflowing the fixed alias alphabet. ([#1393](https://github.com/copper-project/copper-rs/pull/1393))
 - **Appending rejects recordings that were not cleanly closed.** The unified logger validates the existing recording before accepting an append, protecting prior log data. ([#1386](https://github.com/copper-project/copper-rs/pull/1386))
 
-## Upgrading
+### Upgrading
 
 Use `cu29 = "~1.2.1"` and the same requirement for other directly selected Copper crates. Update existing lockfiles with `cargo update` and confirm the resolved Copper crates remain on 1.2. A bare `"1.2"` requirement permits later 1.x releases; the tilde keeps the application on 1.2 patches.
 
-# v1.2.0 - 2026-09-10
+## v1.2.0 - 2026-09-10
 
 Copper 1.2 brings the robot's execution log to your ground station while it runs. Watch live telemetry, inspect the robot's own diagnostics, and keep a recording you can replay afterward—even over a link that drops packets. A live Copper twin can also run selected tasks on the ground, reconstructing results from the inputs you transmit.
 
 This release also puts anytime computation to work on stereo vision, adds serial and HC-12 radio building blocks, and expands the messages you can exchange with ROS 2.
 
-## Watch your robot live—and replay the same run later
+### Watch your robot live—and replay the same run later
 
 **Log streaming makes remote recording part of the Copper application.** Configure a streaming destination alongside your onboard log. The receiver writes native `.copper` archives for your usual logreader and replay tools, preserving captured payloads and timestamps. Structured robot logs travel over the same link, so diagnostics appear alongside live outputs. Pausing the display leaves recording running. ([#1315](https://github.com/copper-project/copper-rs/pull/1315), [#1322](https://github.com/copper-project/copper-rs/pull/1322), [#1372](https://github.com/copper-project/copper-rs/pull/1372))
 
@@ -311,7 +317,7 @@ Under the hood, sliding-window forward error correction supplies repair data for
 
 **Try it:** in [`examples/cu_logstream_demo`](https://github.com/copper-project/copper-rs/tree/93e215085697f714e07a15b05a0cebb22887679e/examples/cu_logstream_demo), run `just telemetry` and `just sender` in separate terminals. Explore the live arm, robot logs, and link-health counters; the demo also includes loss and restart scenarios.
 
-## Stereo depth that improves as more time becomes available
+### Stereo depth that improves as more time becomes available
 
 The new **`cu-anynet`** task turns a rectified stereo pair into a depth map in meters. It builds on the anytime task model introduced in 1.1: the first inference stage publishes an initial result, and two further stages refine it as the runtime grants more work. The Candle implementation supports CPU and optional CUDA execution. ([#1281](https://github.com/copper-project/copper-rs/pull/1281))
 
@@ -319,7 +325,7 @@ The [AnyNet demo](https://github.com/copper-project/copper-rs/tree/93e215085697f
 
 ![AnyNet stereo-depth demo: camera input, KITTI ground truth, three refinement stages, and a colored 3D reconstruction](https://raw.githubusercontent.com/copper-project/copper-rs/93e215085697f714e07a15b05a0cebb22887679e/examples/cu_anytime_anynet/doc/still.png)
 
-## Connect serial devices and radios through reusable resources
+### Connect serial devices and radios through reusable resources
 
 New nonblocking serial I/O, a buffered byte bridge, and serial LogStream framing provide building blocks for UART and radio links. **`cu-hc12`** configures an HC-12 radio at startup and exposes it as a serial resource, with channel selection in RON. The driver and serial adapters support `no_std`. [See the HC-12 wiring and examples](https://github.com/copper-project/copper-rs/tree/93e215085697f714e07a15b05a0cebb22887679e/components/res/cu_hc12).
 
@@ -327,43 +333,49 @@ Resources can now be composed from other resources: a radio can own its UART, co
 
 The recovery engine is reusable too: **[`cu-fec`](https://github.com/copper-project/copper-rs/tree/93e215085697f714e07a15b05a0cebb22887679e/components/libs/cu_fec)** implements RFC 8681 sliding-window coding in a dependency-free, allocator-free `no_std` crate, usable outside Copper.
 
-## More ROS 2 messages, with less conversion code
+### More ROS 2 messages, with less conversion code
 
 `cu-ros2-payloads` adds poses, transforms, odometry, paths, `CompressedImage`, `CameraInfo`, `JointState`, `BatteryState`, and TF messages. Adapters connect Copper's spatial payloads to ROS geometry messages, making existing robot visualization and navigation tooling easier to connect. ([#1365](https://github.com/copper-project/copper-rs/pull/1365), [#1366](https://github.com/copper-project/copper-rs/pull/1366), [#1371](https://github.com/copper-project/copper-rs/pull/1371))
 
-## More control over execution and better tools for recordings
+### More control over execution and better tools for recordings
 
 - **Catch lifecycle mistakes at compile time.** Typed application handles track initialized, running, stopped, and faulted states, guiding you through valid transitions. ([#1272](https://github.com/copper-project/copper-rs/pull/1272))
 - **Choose task ordering at build time.** Pluggable execution planners support default ordering, pinned orders, and application-defined planners. Copper validates the result and bakes it into the generated runtime. ([#1277](https://github.com/copper-project/copper-rs/pull/1277))
 - **Record less repeated metadata.** CopperLists compress timestamps and repeated metadata; `fsck` reports byte entropy to help assess recorded data. The unified logger can also append to a cleanly closed recording. ([#1303](https://github.com/copper-project/copper-rs/pull/1303), [#1304](https://github.com/copper-project/copper-rs/pull/1304), [#1375](https://github.com/copper-project/copper-rs/pull/1375))
 - **Measure complete execution chains.** The [Autoware reference-system benchmark](https://github.com/copper-project/copper-rs/tree/93e215085697f714e07a15b05a0cebb22887679e/examples/cu_autoware) compares a synthetic callback workload with the LaME executor, reporting chain latency, deadline misses, CPU use, and memory. Run the included comparison on your own machine.
 
-## Upgrading
+### Upgrading
 
 Use receivers and logreaders built for the producing application version: CopperList encoding changes make that pairing important. For application startup, prefer `run_until_shutdown()` or typed `start()` / `stop()` transitions; the older manual lifecycle methods are deprecated. The [Caterpillar example](https://github.com/copper-project/copper-rs/tree/93e215085697f714e07a15b05a0cebb22887679e/examples/cu_caterpillar) shows the current pattern.
 
 The v1.1.1 fixes are included, together with fixes for transform matrix layout, multi-output planning, and PNG stream reads. Thanks to everyone who contributed code, examples, testing, and fixes to this release.
 
-# v1.1.3 - 2026-09-15
+# 1.1.x
+
+## v1.1.4 - 2026-10-02
+
+See the [shared background-task fix and compatibility warning for v1.2.2 and v1.1.4](#v122-and-v114---2026-10-02).
+
+## v1.1.3 - 2026-09-15
 
 This patch release republishes the Copper 1.1 workspace with internal dependencies constrained to `~1.1.3`, keeping dependency resolution within the 1.1 release line and requiring the patched crate versions. Generated project manifests and tool-install recipes also use minor-line constraints. The workspace advances to 1.1.3 because `cu-png-codec` 1.1.2 was already released.
 
-## Fixes
+### Fixes
 
 - **CopperLists start with valid message storage.** The backport initializes pool and asynchronous message storage in place, fixes invalid memory access when clearing tuple/vector payloads, and preserves payload reuse and the 1.1 recording format. ([#1396](https://github.com/copper-project/copper-rs/pull/1396))
 - **The TUI handles graphs with more than 24 connection aliases.** The backport expands alias assignment and connection rendering for larger graphs. ([#1393](https://github.com/copper-project/copper-rs/pull/1393))
 
-## Upgrading
+### Upgrading
 
 Use `cu29 = "~1.1.3"` and the same requirement for other directly selected Copper crates. Update existing lockfiles with `cargo update` and confirm the resolved Copper crates remain on 1.1. A bare `"1.1"` requirement permits 1.2 and later 1.x releases; the tilde keeps the application on 1.1 patches. These constraints apply to the republished crates; previously published versions retain their original dependency requirements.
 
-# v1.1.1 - 2026-08-31
+## v1.1.1 - 2026-08-31
 
-## High Level
+### High Level
 
 Copper v1.1.1 is a focused correctness and compatibility release. It makes keyframes safe when background or parallel work is still in flight, restores direct unit payloads in builds without reflection, updates remote debugging for Zenoh 1.10 with observable log indexing, fixes the flight-controller replay targets, and keeps the workspace lint-clean on macOS. There are no intentional breaking Rust API changes.
 
-## Fixes
+### Fixes
 
 - **Keyframes no longer abort applications with active background work.** The runtime can capture a keyframe without draining background or parallel workers. In-flight async tasks and sources record a consistent pre-run snapshot and replay the original dispatch from that state; component frames are length-delimited in generated execution order, and simulation restores regular and `run_in_sim` components while skipping substituted components. Keyframe capture remains allocation-free on the realtime path. ([#1284])
 - **Direct unit payloads compile when reflection is disabled.** Generated output metadata no longer requires every payload to implement `TypePath` in non-reflect and embedded builds. Reflection-enabled builds retain canonical type-path metadata, while non-reflect builds use the Rust type name without adding a trait bound. ([#1289])
@@ -380,34 +392,34 @@ Copper v1.1.1 is a focused correctness and compatibility release. It makes keyfr
 [#1298]: https://github.com/copper-project/copper-rs/pull/1298
 [#1299]: https://github.com/copper-project/copper-rs/pull/1299
 
-# v1.1.0 - 2026-08-08
+## v1.1.0 - 2026-08-08
 
-## High Level
+### High Level
 
 Copper v1.1 adds a static, policy-driven model for computations that can improve their answer when more time is available. `CuAnytimeTask` splits work into a required `base()` result and bounded `refine()` quanta; the generated runtime places those quanta directly into the deterministic execution plan or runs a complete job on a named background pool. The first substantial component built on the model is an RRT* path planner with deterministic replay.
 
 The release also makes more of a robot's build-time structure explicit: Cargo features can select RON graph fragments, RON can generate SI-typed and expression-backed Rust constants, and frame-typed transforms can be composed at compile time. New plan and log-statistics tooling then shows both the schedule Copper generated and the timing it observed on the robot.
 
-## Anytime Computation And Planning
+### Anytime Computation And Planning
 
 - **`CuAnytimeTask` makes bounded refinement part of the generated runtime.** An anytime task implements `base()` and `refine()` and reports whether its output improved, converged, or aborted. Its RON `anytime:` policy can bound work by refinement count, time, input age, quality target/floor, and stalled refinements. Foreground refinement quanta are expanded into the static execution plan, including `parallel-rt`; `max_refines` is therefore required for foreground placement. Status stamps remain inline and policies without time bounds avoid unnecessary clock reads on the realtime path. ([#1205], [#1216], [#1232])
 - **Anytime jobs can run in a background pool.** Combining `anytime:` with `background: true` or a named pool runs one complete job per worker invocation, including its per-job lifecycle hooks, while forwarding the task's debug-state view. This is the placement for algorithms whose useful refinement window may exceed one CopperList period. ([#1248])
 - **Anytime execution remains deterministic and inspectable.** Replay tests exercise base/refine execution from recorded CopperLists, and graph rendering marks anytime nodes distinctly. ([#1239], [#1240])
 - **`cu-rrt-star` is the first reusable anytime planner component.** The dimension-generic RRT* core supports 2D and 3D points, fixed-capacity SoA storage, deterministic randomness through `CuRng`, unit-typed distances and quality, and a small remote-debug state. The shipped Copper task plans collision-free 2D paths, while `cu_anytime_rrt_star` demonstrates closed-loop navigation under quick and thorough refinement policies. ([#1247])
 
-## Static Configuration And Robot Geometry
+### Static Configuration And Robot Geometry
 
 - **Cargo features can select complete RON graph fragments.** An include can use `when: Feature(...)` with `Not`, `All`, and `Any` predicates, and multi-Copper interconnects can use the same predicates. `cu29-build` centralizes build-script setup and forwards the active feature set so proc-macro code generation, runtime config reload, `rendercfg`, and multi-Copper validation all resolve the same static topology. Existing applications should call `cu29_build::setup()` once from `build.rs`. ([#1202], [#1203], [#1206], [#1235])
 - **RON configuration can generate compile-time Rust constants.** Numeric constants can select storage, physical quantity, unit, and module; values are normalized into coherent SI quantities. Expression constants name an explicit Rust type and const expression, allowing generated values to call const constructors and compose other constants. Includes use the normal root-first precedence, and a runtime config that disagrees with a baked constant emits a warning instead of silently changing the compiled robot. ([#1258])
 - **Static transforms can carry units and frame relationships at compile time.** `TypedTransform3D<T, Parent, Child>` has const constructors, frame-checked `then()` composition, and an `at()` conversion to the existing stamped runtime message. Mismatched frame chains fail to compile, and static robot geometry has no extra runtime storage cost. ([#1261])
 
-## Execution Plans, Logs, And Remote Debugging
+### Execution Plans, Logs, And Remote Debugging
 
 - **`just plan` renders the exact per-CopperList schedule.** The SVG shows serial and `parallel-rt` projections, resource constraints, and the base/refine phases of anytime nodes. The project templates expose the workflow without requiring users to assemble the underlying command line. ([#1242])
 - **`just plan-log` overlays what happened on the generated plan.** `log-stats` now exports schedule traces, stage percentiles, residual time, and resource overlaps from the unified log. The planner can append proportional typical and slowest observed timelines, so users can compare intended ordering with measured task duration while keeping the log as the source of truth. Feature and mission selection are resolved consistently during export. ([#1245], [#1249], [#1250], [#1251])
 - **Remote debug handles richer state without embedding large buffers in the value tree.** Schemas now describe maps and enum variants, while `CuHandle` contents travel as deferred attachments. Linux shared-memory limits are checked before serving, and a heartbeat lease permits one active replay controller at a time so concurrent inspectors cannot mutate the same replay timeline. ([#1224], [#1225], [#1229])
 
-## Payloads, Resources, And Platforms
+### Payloads, Resources, And Platforms
 
 - **Spatial payloads now share a unit-typed vocabulary.** `Point2`/`Point3`, `BBox`, pixel aliases, and point-transform operations use `cu29-units`; fixed-capacity point SoAs provide bulk distance, interpolation, containment, and transform kernels in `no_std`. The generic SoA derive now supports generic structs and rejects decoding data whose recorded length exceeds the destination capacity. ([#1254], [#1256])
 - **Depth maps have a first-class payload.** `CuDepthMap` carries typed length samples, bulk access, scale metadata, and integer encodings. The flight-controller compute graph uses encoded ZED depth maps rather than treating depth as an untyped image buffer. ([#1231], [#1244])
@@ -415,7 +427,7 @@ The release also makes more of a robot's build-time structure explicit: Cargo fe
 - **CUDA pools are available to application tasks.** The `cuda` feature publicly exposes `CuCudaPool` and its device slice wrapper, registers custom pools for monitoring, and adds a process-local `CuHandle::storage_id()` for verifying that a pooled allocation was forwarded without replacement. ([#1212])
 - **Cortex-R targets have a native raw clock backend.** Bare-metal ARMv7-R can use the PMU cycle counter with software rollover extension instead of falling through to the Cortex-M DWT implementation. ([#1179])
 
-## Reference Application And Compatibility Notes
+### Reference Application And Compatibility Notes
 
 - **The flight-controller example is now a multi-Copper MCU/compute application.** Feature-selected graph fragments compose the firmware, simulator, and end-to-end deployments from shared RON; the compute side adds ZED/VitFly autonomy, its own unified log and replay debugger, and a deterministic forest simulation. This is the main integration example for feature-composed graphs, typed subsystem interconnects, encoded depth, and separate replayable runtimes. ([#1184], [#1194], [#1197], [#1199], [#1200], [#1204], [#1228], [#1244])
 - **Custom `CuArrayVec` element types now need `Clone`.** This bound supports reflected/debuggable fixed-capacity values; downstream generic wrappers around `CuArrayVec<T, N>` may need to add the same bound. ([#1224])
@@ -458,13 +470,15 @@ The release also makes more of a robot's build-time structure explicit: Cargo fe
 [#1258]: https://github.com/copper-project/copper-rs/pull/1258
 [#1261]: https://github.com/copper-project/copper-rs/pull/1261
 
-# v1.0.2 - 2026-08-07
+# 1.0.x
 
-## High Level
+## v1.0.2 - 2026-08-07
+
+### High Level
 
 Copper v1.0.2 is a focused compatibility release that fixes backend-independent 3D transform accessors and adds the ROS 2 Jazzy image profile alongside the existing Humble support.
 
-## Fixes
+### Fixes
 
 - **`Transform3D` accessors now agree across the `glam` and fallback backends.** Translation is read from the correct backend representation, and rotation is returned as a dimensionless row matrix instead of angle quantities. This corrects the column-major/row-major mismatch that could produce incorrect accessor results when `glam` was enabled. The `rotation()` return type changes from `[[Angle; 3]; 3]` to `[[f32; 3]; 3]` or `[[f64; 3]; 3]`, so callers that explicitly relied on the old angle-typed signature must update. ([#1259])
 - **ROS 2 Jazzy images use the encodings supported by its released `cv_bridge`.** The new `jazzy` feature selects the legacy `yuv422_yuy2` and `yuv422` names for YUYV and UYVY images and rejects planar formats that Jazzy cannot consume. `humble` and `jazzy` are mutually exclusive; unlike Humble, Jazzy retains ROS type hashes. ([#1234])
@@ -473,13 +487,13 @@ Copper v1.0.2 is a focused compatibility release that fixes backend-independent 
 [#1234]: https://github.com/copper-project/copper-rs/pull/1234
 [#1259]: https://github.com/copper-project/copper-rs/pull/1259
 
-# v1.0.1 - 2026-07-22
+## v1.0.1 - 2026-07-22
 
-## High Level
+### High Level
 
 Copper v1.0.1 fixes simulation code generation, resolved configuration bundling, rate limiting, ROS 2 Humble image interoperability, ExpressLRS BLE channel mapping, RON formatting, dependency resolution, and Rust 1.97 lint compatibility.
 
-## Fixes
+### Fixes
 
 - **Multi-output sources can be excluded cleanly in simulation.** Generated simulation placeholders now preserve the complete output tuple instead of selecting only one output type, allowing `run_in_sim: false` on multi-output sources. ([#1187])
 - **ExpressLRS BLE arming follows current EdgeTX channel mappings.** The flight-controller simulator reads CH5 as the arm axis and CH6 as the flight-mode axis, while retaining the existing HID-button fallback. ([#1192])
@@ -501,15 +515,15 @@ Copper v1.0.1 fixes simulation code generation, resolved configuration bundling,
 [#1201]: https://github.com/copper-project/copper-rs/pull/1201
 [#1218]: https://github.com/copper-project/copper-rs/pull/1218
 
-# v1.0.0 - 2026-07-02
+## v1.0.0 - 2026-07-02
 
-## High Level
+### High Level
 
 Copper V1 is the point where the application-facing runtime contract becomes something users can build on without expecting churn every few weeks. Since `v1.0.0-rc2`, the work is less about adding another big graph abstraction and more about finishing the last user-facing edges before calling the surface stable: named execution pools, handle-aware logging, clearer resource ownership, typed debug state, structured log access from the debugger, memory-allocation monitoring, and a much stronger replay/keyframe story.
 
 The theme is: V1 should feel static, inspectable, and replayable in the places robotics users actually care about. A control pipeline can declare which work is background, a camera pipeline can avoid logging frames nobody consumed, a debugger can inspect task state as typed data instead of opaque JSON, a CI job can fail if realtime lifecycle code allocates, and replay should preserve real task/controller state instead of replaying through conveniently empty defaults.
 
-## Final V1 Surface Polish
+### Final V1 Surface Polish
 
 - **Background work can now be assigned to named thread pools from RON**
   `runtime.thread_pools` can declare named pools with thread counts, optional CPU affinity, scheduling policy (`Fair`, `Nice`, `Fifo`, `RoundRobin`), and `on_error` behavior (`Warn` or `Strict`). A task can keep the old compact form, `background: true`, which uses the default `background` pool, or target a specific pool with `background: (pool: "vision")`. The reserved `rt` pool config drives `parallel-rt` stage-worker scheduling rather than background task dispatch.
@@ -543,7 +557,7 @@ The theme is: V1 should feel static, inspectable, and replayable in the places r
   `safety_check!` and `safety_check_eq!` now take stable IDs plus the condition/equality being checked; they no longer take a free-form description literal at each assertion site. The generated failure message names the safety check and requirement IDs.
   This is an rc2-to-v1 cleanup: the stable evidence contract should be the case/check/requirement IDs and the code being asserted, not duplicated prose embedded in every assertion macro call. Existing rc2 call sites with a description argument need to drop that argument. ([#1095])
 
-## Replay, Debugging, And Observability
+### Replay, Debugging, And Observability
 
 - **Remote debug can read structured logs directly, including replay-generated logs**
   The remote debug API now exposes `logs.strings` and `logs.list`. A debug client can page through structured log entries, get rendered messages, raw parameter values, numeric parameter projections, message template indexes, and the runtime origin captured by contextual log macros. Live log listeners are now chainable and scoped, so replay/navigation can capture the structured logs it generates without stealing console or monitor listeners. This makes logs part of the same inspectable replay session as timeline, schema, and task state. ([#1131], [#1169])
@@ -567,7 +581,7 @@ The theme is: V1 should feel static, inspectable, and replayable in the places r
 - **GStreamer-backed image payloads replay without live GStreamer**
   `CuGstBuffer` now has separate live and replay representations. Recorded buffers decode into replay bytes and can be read by downstream tasks without initializing GStreamer. This matters for camera pipelines where replay should work on an analysis machine that has the log but not the live camera source or GStreamer pipeline state. ([#1113])
 
-## New Robotics Components And Examples
+### New Robotics Components And Examples
 
 - **UWB ranging support with the RYUW122 module**
   Copper now includes `cu_ryuw122`, ranging payloads in `cu_sensor_payloads`, protocol parsing, and a probe example for two-device ranging. This adds a concrete low-cost UWB path for users building localization, proximity, or peer-distance experiments. ([#1121])
@@ -581,7 +595,7 @@ The theme is: V1 should feel static, inspectable, and replayable in the places r
 - **Safety monitor behavior now has safety-case coverage**
   `cu_safetymon` now carries safety-case checks for watchdog timing validation, configured fault codes, and turning runtime errors into shutdown decisions. For users adopting the safety-id workflow, monitor behavior is part of the generated safety evidence instead of being an untagged runtime component. ([#1130])
 
-## Fixes Since rc2
+### Fixes Since rc2
 
 - **Generated replay templates work with the current replay callback contract**
   `cargo-cunew` project and workspace templates now pass both the process clock and mock callback clock through replay/resim setup, so generated apps have a working one-shot replay and remote-debug starting point. ([#1099])
@@ -645,15 +659,15 @@ The theme is: V1 should feel static, inspectable, and replayable in the places r
 [#1172]: https://github.com/copper-project/copper-rs/pull/1172
 [#1176]: https://github.com/copper-project/copper-rs/pull/1176
 
-# v1.0.0-rc2 - 2026-05-10
+## v1.0.0-rc2 - 2026-05-10
 
-## High Level
+### High Level
 
 Between `v1.0.0-rc1` on 2026-05-01 and `v1.0.0-rc2` on 2026-05-10, Copper did not add a new major runtime capability or open up a new configuration surface. This release is mostly about stabilizing the V1 contract: keeping the public API delta intentionally small, fixing places where the runtime contract was still looser than the implementation, and making one more part of the engineering process explicit and reviewable.
 
 If `rc1` was the point where Copper declared its first V1 application-facing surface, `rc2` is the point where we start sanding down the edges on that surface instead of expanding it.
 
-## API Changes Since rc1
+### API Changes Since rc1
 
 The public API diff from `rc1` to `rc2` is intentionally small.
 
@@ -668,7 +682,7 @@ The public API diff from `rc1` to `rc2` is intentionally small.
 
 There are no broad application-model changes in `rc2`: the `cu29::prelude`, `#[copper_runtime(...)]`, generated builders, task/bridge traits, and RON graph model introduced in `rc1` remain the same shape. That is the main point of this release.
 
-## Stability And Correctness
+### Stability And Correctness
 
 - **CopperList lifecycle guarantees are now tested more directly**  
   `rc2` adds much better coverage around CopperList initialization, reuse, ordering, monotonic IDs, and exhaustion behavior. That matters because these are not just internal queue details; they are part of the determinism and replay story Copper is claiming as part of V1. ([#1084])
@@ -689,15 +703,15 @@ There are no broad application-model changes in `rc2`: the `cu29::prelude`, `#[c
 [#1089]: https://github.com/copper-project/copper-rs/pull/1089
 [#1090]: https://github.com/copper-project/copper-rs/pull/1090
 
-# v1.0.0-rc1 - 2026-05-01
+## v1.0.0-rc1 - 2026-05-01
 
-## High Level
+### High Level
 
 The `0.x` line is where Copper explored the runtime design space we did not want to lock down too early: deterministic replay, bridges, missions/subsystems, distributed replay, optional parallel execution, structured logging, and remote debugging. `v1.0.0-rc1` uses that experience to define the first stable application-facing contract and to begin specifying, more clearly, the responsibilities of Copper-the-compiler/codegen and Copper-the-runtime.
 
 A second theme of the release is typed logging codecs. Copper can now choose a log compression strategy based on payload semantics instead of forcing every robotics workload through one generic representation. The first shipped examples are lossless image codecs, but the mechanism is meant for a wider class of robotics data such as floating-point matrices, skinny matrices, point clouds, and other structured payloads.
 
-## Breaking API Changes
+### Breaking API Changes
 
 - **V1 compatibility guarantees now apply only to the documented stable surface**  
   Copper now ships an explicit V1 API contract in `docs/v1-api-surface.md`, backed by checked-in public API snapshots under `api/v1/`. The canonical application surface is now the documented one: `cu29::prelude`, `#[copper_runtime(...)]`, generated builders, the config model, task/bridge authoring traits, and the replay/export/logging APIs listed there. Lower-level modules that stayed public for proc-macro, generated-code, or rustdoc reasons are now clearly labeled `experimental` or `internal`, so downstream crates should not assume every public path is part of the semver promise. ([#1048])
@@ -708,7 +722,7 @@ A second theme of the release is typed logging codecs. Copper can now choose a l
 - **The core repo surface is slimmer: visualization and heavy integrations moved out**  
   `cu29_logviz` and the in-tree Rerun demo path were removed from the core repo, Zed support moved to `copper-project/zed`, and several heavy examples/benchmarks moved to satellite repositories. This reduces compile/CI weight for the core, but it also means path-based references into those old in-tree crates need to be updated. ([#1051], [#1053], [#1060])
 
-## New Features
+### New Features
 
 - **Typed log codecs: compression can now follow payload semantics**  
   Copper can now bind logging codecs by task output type through RON config, so structured robotics data no longer needs a one-size-fits-all log encoding. The mechanism is general enough to support future workload-specific codecs for floating-point matrices, skinny matrices, point clouds, or other payload families where domain structure matters for compression. ([#1008])
@@ -725,7 +739,7 @@ A second theme of the release is typed logging codecs. Copper can now choose a l
 - **New sensor support: SEN0682 / WY6005 ToF lidar**  
   Added a Copper source for the DFRobot SEN0682 / Wanyee WY6005 ToF lidar, including probe/debug examples and host/embedded-oriented metadata for the component catalog. ([#1027])
 
-## Config/API Updates
+### Config/API Updates
 
 - **The V1 public contract is now checked and versioned**  
   Added checked-in public API baselines under `api/v1/` and CI-aligned `just api-check` / `just api-update` workflows. This is the practical mechanism behind the new backward-compatibility promise: changes to the documented stable surface now have to be intentional and reviewable. ([#1048])
@@ -739,7 +753,7 @@ A second theme of the release is typed logging codecs. Copper can now choose a l
 - **Unified log files now carry a general format version**  
   The unified log header now tags the overall log format version explicitly, which gives future tooling and compatibility work a firmer base. ([#1046])
 
-## Enhancements
+### Enhancements
 
 - **`cargo-cunew` becomes the preferred onboarding path**  
   Copper now ships a dedicated `cargo-cunew` bootstrap tool for single-crate and workspace scaffolds, instead of expecting users to piece together `cargo-generate` flows manually. This makes the "start a Copper project" path much closer to the V1 UX we want to support long-term. ([#1064])
@@ -753,7 +767,7 @@ A second theme of the release is typed logging codecs. Copper can now choose a l
 - **Core compile weight was reduced by moving faster-moving tooling out**  
   Rerun/logviz was removed from the core repo, benchmarks/heavy demos moved out, and Zed support was split into its own repo. This is partly cleanup, but also part of the V1 strategy: keep the compatibility surface smaller and let satellite tooling move faster. ([#1051], [#1053], [#1060])
 
-## Bug Fixes
+### Bug Fixes
 
 - **Replay correctness around keyframes and task state**  
   Fixed replay restoration so keyframes and `cu_pid` state restore correctly, which is essential now that replay/debug is treated as a first-class workflow rather than just an example convenience. ([#1020])
@@ -764,7 +778,7 @@ A second theme of the release is typed logging codecs. Copper can now choose a l
 - **Runtime/logging robustness fixes**  
   Fixed stack overflows in handle decode, accepted newer/non-exhaustive RON number variants, and filtered default bridge TX publication for null payloads unless explicitly requested. These are small individually, but they tighten several correctness edges in core runtime behavior. ([#993], [#995], [#1050])
 
-## Dependency Updates
+### Dependency Updates
 
 - Rust MSRV is now `1.95`, and the workspace/CI was updated accordingly. ([#1040], [#1045])
 - General dependency cleanup continued across the slimmer V1 core, including `hashbrown` `0.17`, `jsonschema` `0.46`, `winit` `0.30.13`, and related maintenance bumps. ([#1031], [#1032], [#1055])
@@ -800,15 +814,17 @@ A second theme of the release is typed logging codecs. Copper can now choose a l
 [#1060]: https://github.com/copper-project/copper-rs/pull/1060
 [#1064]: https://github.com/copper-project/copper-rs/pull/1064
 
-# v0.15.0 - 2026-03-31
+# 0.x
 
-## High Level
+## v0.15.0 - 2026-03-31
+
+### High Level
 
 This release pushes Copper from "deterministic robot runtime" toward "deterministic distributed runtime". The big theme is distributed Copper: not only as a multi-subsystem configuration (sub components of one robot) but also we can now describe a whole swarm-style deployment by stamping out many robot instances with per-instance overrides, and replay the resulting distributed logs deterministically.
 
 On the runtime side, CopperList I/O can now move off the main loop, an optional parallel execution path keeps multiple CopperLists in flight boosting the general throughput while preserving ordered commit/logging, and host-side cadence control got a tighter high-precision limiter if you need to controlled minimum tick generation.
 
-## Breaking API Changes
+### Breaking API Changes
 
 - **`cu29-helpers` is retired; generated app builders are now the migration path**  
   `cu29-helpers` now exists only as a compatibility stub that points downstream users to the generated builder API. If you previously relied on helper-based setup, migrate to the generated app builder and configure log path, clock, logger, config override, resources, and `instance_id` there. ([#975])  
@@ -820,7 +836,7 @@ On the runtime side, CopperList I/O can now move off the main loop, an optional 
       .build()?;
   ```
 
-## New Features
+### New Features
 
 - **Distributed Copper for multi-robot and swarm-style deployments**  
   Copper now understands an explicit multi-Copper umbrella config with `subsystems`, `interconnects`, and optional per-instance overrides. Generated apps can target one subsystem with `#[copper_runtime(config = "multi_copper.ron", subsystem = "...")]`, and the builder can inject an `instance_id` so the same static subsystem graph can be reused across many robots. This is the main building block for fleet deployments where every robot keeps the same type-safe topology but carries its own calibration, identity, or mission parameters. ([#958], [#976])
@@ -834,7 +850,7 @@ On the runtime side, CopperList I/O can now move off the main loop, an optional 
 - **High-precision runtime rate limiter**  
   `runtime.rate_target_hz` now has an optional `high-precision-limiter` mode that uses a hybrid sleep/spin loop for tighter host-side cadence. This is aimed at applications that want a bounded execution rate without the looser timing of a pure sleep-based limiter. ([#988])
 
-## Config/API Updates
+### Config/API Updates
 
 - **Per-instance config overlays make fleets practical to manage**  
   A multi-Copper config can now declare an `instance_overrides_root`, letting each robot instance keep a small overlay file instead of copying and forking an entire subsystem graph. Example:
@@ -879,7 +895,7 @@ On the runtime side, CopperList I/O can now move off the main loop, an optional 
 - **Builder-centric runtime construction is now the standard path**  
   The runtime construction refactor consolidates generated application setup around the builder API, and the old direct `CuRuntime::new(...)` family is now clearly secondary/deprecated. This is the same migration path used to replace `cu29-helpers`. ([#974], [#975])
 
-## Enhancements
+### Enhancements
 
 - **Distributed graph tooling and examples got much stronger**  
   `rendercfg` now understands subsystem rendering, `cu_zenoh_bridge_demo` gained multi-Copper validation/provenance helpers, and `cu_distributed_resim_demo` gives a concrete three-subsystem/two-instance replay example. Together these make the distributed story much easier to learn and validate locally. ([#958], [#964], [#972])
@@ -890,7 +906,7 @@ On the runtime side, CopperList I/O can now move off the main loop, an optional 
 - **Python task prototyping handles shared-memory payloads better**  
   Python integration now has shared-memory-backed `CuHandle` support and Python-side bindings/bootstrap support for those buffers, which reduces extra copies for the subset of payloads already represented as shared-memory handles. That keeps the "prototype in Python, move to Rust later" workflow more practical for image-like payloads. ([#954])
 
-## Bug Fixes
+### Bug Fixes
 
 - **Config resolution and runtime statistics correctness**  
   Fixed include-path resolution when configs include children via parent paths, corrected monitor bandwidth reporting, and fixed live-statistics overflow in the runtime. These are the kinds of bugs that become much more visible once you start wiring together larger distributed graphs. ([#946], [#953], [#968])
@@ -901,7 +917,7 @@ On the runtime side, CopperList I/O can now move off the main loop, an optional 
 - **Host/TUI build stability fixes**  
   Fixed TUI feature breakage and removed a vestigial ALSA dependency from the Bevy/TUI path. ([#981], [#982])
 
-## Dependency Updates
+### Dependency Updates
 
 - `avian3d` 0.5.0 -> 0.6.1 ([#949])
 - `soft-ratatui` 0.2 updates/backports ([#984])
@@ -933,14 +949,14 @@ On the runtime side, CopperList I/O can now move off the main loop, an optional 
 [#986]: https://github.com/copper-project/copper-rs/pull/986
 [#988]: https://github.com/copper-project/copper-rs/pull/988
 
-# v0.14.0 - 2026-03-19
+## v0.14.0 - 2026-03-19
 
-## High Level
+### High Level
 
 This release makes Copper much easier to explore and debug without relaxing its realtime design center. The headline feature is Python: Copper now has a Python task bridge for rapidly prototyping one task (and a smooth path towards a Rust migration).
 Monitoring also gets a v1 redesign with multi-monitor composition and a dedicated safety monitor, while the web assembly (runtime in browser) demo path, ROS2 bridge support, and reference components all moved forward.
 
-## Breaking API Changes
+### Breaking API Changes
 
 - **Task and bridge lifecycle callbacks now receive `&CuContext` instead of `&RobotClock`**  
   Why: callbacks now get the runtime clock *and* execution metadata such as the current CopperList id and task identity. That context is also the common shape used by simulation, monitoring, and Python integration. Update lifecycle methods on `CuSrcTask`, `CuTask`, `CuSinkTask`, and `CuBridge`. ([#857])  
@@ -977,7 +993,7 @@ Monitoring also gets a v1 redesign with multi-monitor composition and a dedicate
 - **If you build with `reflect`, payload types now need proper reflection metadata**  
   Why: schema/debug/export/Python flows rely more directly on reflected payloads. Under the `reflect` feature, `CuMsgPayload` now requires `Reflect` and `TypePath`. In practice that usually means deriving `Reflect` on your message payloads and checking any wrappers/generic payload types still satisfy the bound. ([#893], [#894])
 
-## New Features
+### New Features
 
 - **Python support for tasks**  
   Copper now ships `cu-python-task`, which lets one `CuTask` run in Python in either `process` or `embedded` mode. That path is explicitly for experimentation only: it is a good way to validate an algorithm quickly, but it is a bad fit for production because every call crosses the Rust/Python boundary, allocates, and copies data. The intended workflow is still: prototype one task in Python, then rewrite it in Rust. ([#895], [#896], [#931], [#935])
@@ -994,7 +1010,7 @@ Monitoring also gets a v1 redesign with multi-monitor composition and a dedicate
 - **New components and reference integrations**  
   Added `cu_dps310` (barometer/thermometer), `cu_ist8310` (magnetometer), and `cu_feetech` (Feetech servo bus for STS3215/SO101). GNSS is now wired through the flight-controller reference path as well, which makes the main example stack more representative of a real robot application. ([#844], [#845], [#846], [#882])
 
-## Config/API Updates
+### Config/API Updates
 
 - **Single-monitor configs use `monitor`, multi-monitor fan-out uses `monitors`**  
   For one monitor, prefer:
@@ -1023,7 +1039,7 @@ Monitoring also gets a v1 redesign with multi-monitor composition and a dedicate
 - **Tasks can now accept up to 12 inputs**  
   The generic tuple support for task inputs was extended from 5 to 12, which removes a lot of unnecessary merger tasks in larger graphs. ([#880])
 
-## Enhancements
+### Enhancements
 
 - **Runtime/debug/export plumbing got deeper**  
   Runtime lifecycle records are now a first-class log section and remote debug gained snapshot caching. Together with the new Python iterators, recorded runs are much more useful for debugging and offline inspection. ([#842], [#850], [#896])
@@ -1034,7 +1050,7 @@ Monitoring also gets a v1 redesign with multi-monitor composition and a dedicate
 - **Reference demos are more coherent**  
   The flight controller and BalanceBot examples now share the same optional Bevy monitor pattern, browser demo path, and much better overlays/UI. That makes them stronger examples for new users evaluating Copper. ([#863], [#865], [#871], [#919], [#920])
 
-## Bug Fixes
+### Bug Fixes
 
 - **Background task logging correctness**  
   Fixed stale CopperList values leaking from previous iterations on background tasks. ([#934])
@@ -1048,7 +1064,7 @@ Monitoring also gets a v1 redesign with multi-monitor composition and a dedicate
 - **ROS2 compatibility fixes**  
   Fixed ROS2 Humble type-hash handling and Zenoh attachment formatting issues. ([#838], [#839])
 
-## Dependency Updates
+### Dependency Updates
 
 - `jsonschema` 0.42 -> 0.45 ([#837], [#878], [#916])
 - `rerun` 0.30 ([#879])
@@ -1103,13 +1119,13 @@ Monitoring also gets a v1 redesign with multi-monitor composition and a dedicate
 [#934]: https://github.com/copper-project/copper-rs/pull/934
 [#935]: https://github.com/copper-project/copper-rs/pull/935
 
-# v0.13.0 - 2026-02-13
+## v0.13.0 - 2026-02-13
 
-## High Level
+### High Level
 
 This release focuses on developer experience and runtime observability: Reflection/Schema support, remote and time-travel debugging APIs, richer MCAP exports, and a new Rerun-based visualization path. On the runtime side, Linux/std resource wiring is now centralized, the units stack is standardized through `cu29-units`, and simulation/determinism tooling has been strengthened.
 
-## Breaking API Changes
+### Breaking API Changes
 
 - **Config getters now propagate conversion errors**  
   `ComponentConfig::get<T>()` and `Node::get_param<T>()` now return `Result<Option<T>, ConfigError>` (instead of `Option<T>`), and `CuConfig::serialize_ron()` / `deserialize_ron()` now return `CuResult` instead of panicking. ([#682])
@@ -1118,7 +1134,7 @@ This release focuses on developer experience and runtime observability: Reflecti
 - **Units migrated to `cu29-units`**  
   Repository-wide refactor removes direct `uom` usage in favor of `cu29::units`; update imports and type paths accordingly. ([#815], [#824], [#827])
 
-## New Features
+### New Features
 
 - **Reflection/Schema + debugger APIs**  
   Added Reflection & Schema support with debug-session integration, plus remote debug and time-travel debugger APIs. ([#793], [#798], [#744], [#792])
@@ -1135,14 +1151,14 @@ This release focuses on developer experience and runtime observability: Reflecti
 - **Console monitoring upgrades**  
   Added DAG log stats, DAG layout caching, bandwidth/disk stats, mouse + clipboard support, and headless-mode fallback logging. ([#691], [#699], [#667], [#672], [#723], [#741])
 
-## Enhancements
+### Enhancements
 
 - **Determinism and CI confidence**  
   Added determinism record/resim CI coverage in `cu-caterpillar`, plus faster/cleaner embedded CI with cache improvements and expanded CodeQL coverage. ([#774], [#761], [#754], [#757])
 - **Developer workflow**  
   Switched from pre-commit to `prek` and improved project-level lint/check automation. ([#783], [#787], [#718])
 
-## Bug Fixes
+### Bug Fixes
 
 - **Determinism/runtime correctness**  
   Fixed multiple determinism issues and a runtime iteration early-return bug. ([#727], [#789])
@@ -1151,7 +1167,7 @@ This release focuses on developer experience and runtime observability: Reflecti
 - **Monitoring and logging stability**  
   Fixed monitoring indirection issues and made stderr capture failures non-fatal in console monitoring flows. ([#735], [#734], [#724])
 
-## Dependency Updates
+### Dependency Updates
 
 - `bevy` 0.18 ([#664])
 - `rerun` 0.29 ([#770])
@@ -1215,13 +1231,13 @@ This release focuses on developer experience and runtime observability: Reflecti
 [#824]: https://github.com/copper-project/copper-rs/pull/824
 [#827]: https://github.com/copper-project/copper-rs/pull/827
 
-# v0.12.0 - 2026-01-15
+## v0.12.0 - 2026-01-15
 
-## High Level
+### High Level
 
 Resources are now first-class in Copper: you can describe hardware endpoints and shared system services in config, then bind them to tasks/bridges without rewriting code. Multi-output tasks land, mission/DAG rendering is clearer, and the flight controller stack is now a solid base for autonomous flying machines on off-the-shelf hardware.
 
-## Breaking API Changes
+### Breaking API Changes
 
 - **Resources are now explicit in task/bridge constructors**  
   Why: resources are now configured in `copperconfig.ron` just like config, so ownership/sharing and board wiring live in the mission config instead of task code. This keeps tasks portable across missions/boards and makes resource lifetimes consistent.  
@@ -1283,7 +1299,7 @@ Resources are now first-class in Copper: you can describe hardware endpoints and
 - **Messages must implement `Deserialize`**  
   Why: every Copper message now round-trips through serde so comm systems (Zenoh bridges, Copper-to-Copper, Copper-to-foreign) stay compatible across transports with the flexibility of serde. `CuMsgPayload` now requires `DeserializeOwned`. ([#648])
 
-## New Features
+### New Features
 
 - **Resources system (bundles + two-phase init + exports)**  
   Define hardware endpoints and shared system services (serial ports, buses, thread pools, memory arenas, etc.) in `copperconfig.ron` and bind them by name to tasks/bridges. Think of it as a hardware abstraction/wiring layer: tasks ask for named resources and the config decides which board resource they get. Resource tables are now rendered in DAGs. ([#557], [#580], [#581], [#579], [#562], [#619], [#631])  
@@ -1301,7 +1317,7 @@ Resources are now first-class in Copper: you can describe hardware endpoints and
 - **Logging additions**  
   New textlogs support, a temporary EOF marker to recover logs cleanly after abrupt power loss (think yanking a drone battery), and FC log extraction helpers. ([#623], [#535], [#593])
 
-## Flight Controller SDK (MVP+)
+### Flight Controller SDK (MVP+)
 
 This is now a strong base for autonomous flying machines on off-the-shelf hardware, with Copper handling the control, logging, and radio/ESC plumbing.
 
@@ -1317,14 +1333,14 @@ This is now a strong base for autonomous flying machines on off-the-shelf hardwa
 - **Optical flow mission**  
   The `flow` mission is the base FC graph plus the optical flow sensor and its logging, so you can toggle it without rewriting the baseline mission. ([#647])
 
-## Enhancements
+### Enhancements
 
 - **CuError cause chaining** for clearer error context. ([#608])
 - **Default double-buffering for Copperlists**. ([#578])
 - **Cu-bincode fork** to stabilize embedded serialization. ([#576])
 - **Worktree and justfile polish** for dev workflows. ([#597], [#605], [#606], [#607])
 
-## Bug Fixes
+### Bug Fixes
 
 - Multi-input routing bug fixed. ([#604])
 - Background task determinism restored. ([#533])
@@ -1332,7 +1348,7 @@ This is now a strong base for autonomous flying machines on off-the-shelf hardwa
 - `no_std` logmon compile fix. ([#550])
 - Compile test now emits distinct errors per channel. ([#570])
 
-## Dependency Updates
+### Dependency Updates
 
 - `defmt` 1.0 ([#634])
 - `buddy_system_allocator` 0.12 ([#636])
@@ -1345,7 +1361,7 @@ This is now a strong base for autonomous flying machines on off-the-shelf hardwa
 - `svg` 0.18 ([#601])
 - `tui-widgets` 0.7 ([#600])
 
-## Special thanks
+### Special thanks
 
 - [Yang Zhou](https://github.com/makeecat) for release engineering work (CI refactors, parallelism, and caching) that kept the pace of this release.
 
@@ -1404,9 +1420,9 @@ This is now a strong base for autonomous flying machines on off-the-shelf hardwa
 
 ---
 
-# v0.11.0 - 2025-11-26
+## v0.11.0 - 2025-11-26
 
-## High Level
+### High Level
 
 In this release we are introducing a new type of tasks: Bridges to help users implement multi-channel transports (serial, CAN, ELRS radios, ESC buses…). Technically they are like a set of our existing sources and sinks bundled into one logical component, it makes it easier to manage state from external systems and Copper.
 
@@ -1416,7 +1432,7 @@ MSP messaging, PID control, ELRS/CRSF radio links, and bidirectional DSHOT ESCs 
 
 Flight controllers are only the first vertical we are bootstrapping but we will rotate through specialties (driving, etc...) to continue to give some basic components to get you started quickly with Copper.
 
-## New Features
+### New Features
 
 - **CuBridge Runtime + docs**  
   Bridge landed end-to-end: config parsing ([#490]), runtime scheduling ([#495]), and graph APIs ([#491], [#500]) now understand multi-channel transports with typed payloads and shared resources.
@@ -1430,7 +1446,7 @@ Flight controllers are only the first vertical we are bootstrapping but we will 
 
   ![Live graph parity](https://github.com/user-attachments/assets/4d117d63-d305-47f9-8225-b1b96a720fab)
 
-## Flight Controller SDK (MVP / Prototype)
+### Flight Controller SDK (MVP / Prototype)
 
 We are waiting for a couple of rp2350-based FC boards to test it in flight but if you are interested to start developing your own, it works very well on our devkit with the SDcard logging support etc.
 
@@ -1445,7 +1461,7 @@ We are waiting for a couple of rp2350-based FC boards to test it in flight but i
 - **Bidirectional DSHOT (RP2350 only for now)**  
   DSHOT is the digital ESC bus flight controllers use to send throttle commands and receive telemetry on the same wire; the RP2350 bridge drives ESCs with DSHOT800 timings, decodes the one-wire telemetry bursts, and exposes four static channels into the task graph ([#497]). MSP + PID + CRSF + DSHOT are the core building blocks for a Copper flight controller today, and extending the stack is just writing more Rust tasks/bridges.
 
-## Remote Ops & Telemetry
+### Remote Ops & Telemetry
 
 - **ELRS/CRSF remote operation stack**  
   `cu_crsf` gained the same `std`/`no_std` duality as the rest of the bridge family, so the exact radio link you use to operate a Copper robot over ExpressLRS works both on host testbeds and MCUs ([#498], bda362600).
@@ -1458,11 +1474,11 @@ We are waiting for a couple of rp2350-based FC boards to test it in flight but i
 
   ![ELRS + DSHOT demo](https://github.com/user-attachments/assets/7aa72c5c-b2d1-480a-b24b-5a5e1abae427)
 
-## Bug Fixes
+### Bug Fixes
 
 - The simulation generation was not able to generate a Sink proxy (replacing your actual task and callbacking the sim) if you were listening to 2 other tasks as input. This is fixed with ([#512]). Thank @matthewashton-k for your patience on this one.
 
-## Enhancements
+### Enhancements
 
 - We made some monitoring TUI visual improvements (more compact, nicer icons and merging connectors)
 ![TUI visual improvements](https://github.com/user-attachments/assets/c475370d-13f6-4b98-aa5d-17b2e87dd443)
@@ -1475,7 +1491,7 @@ We are waiting for a couple of rp2350-based FC boards to test it in flight but i
 - **no more console corruption**: there was ways the system could quit from cu-consolemon without restoring properly the console, we fixed them ([#526]).
 -
 
-## Special thanks
+### Special thanks
 
 - [Yang Zhou](https://github.com/makeecat) for making our Weekly CI keep up with this crazy pace of development!
 
@@ -1501,13 +1517,13 @@ We are waiting for a couple of rp2350-based FC boards to test it in flight but i
 
 ---
 
-# v0.10.0 - 2025-10-19
+## v0.10.0 - 2025-10-19
 
-## High Level
+### High Level
 
 Major milestone: **baremetal** support lands across the stack, SD/eMMC logging backends, CMSIS-DAP probe workflow. RP2350 is the reference platform; examples and scripts are included.
 
-## New Features
+### New Features
 
 - **Baremetal (no_std) end-to-end**  
   Ported core crates and runtime to `no_std` and added embedded tests to CI ([#444], [#446], [#447], [#449], [#450], [#451], [#452], [#453], [#454], [#455], [#456], [#457], [#458], [#459], [#460], [#461], [#466], [#467], [#468])
@@ -1530,7 +1546,7 @@ Major milestone: **baremetal** support lands across the stack, SD/eMMC logging b
 - **More tolerant log reader**  
   No longer panics on unclosed logs; returns an error instead. ([#477])
 
-## Enhancements
+### Enhancements
 
 - **Stabilized std/no_std/sim combos** and removed legacy `host` feature in favor of explicit `std` flags where applicable. ([#462])  
 - **Config & runtime refactors** for embedded storage backends in `CuApplication`. ([#472])  
@@ -1566,13 +1582,13 @@ Major milestone: **baremetal** support lands across the stack, SD/eMMC logging b
 
 ---
 
-# v0.9.1 - 2025-09-12
+## v0.9.1 - 2025-09-12
 
-## High Level
+### High Level
 
 Point release improving simulation control, fixing task indexing bugs, and refreshing several dependencies for long-term maintenance.
 
-## New Features
+### New Features
 
 - **`run_in_sim` for Sources & Sinks** ([#431])  
   Override Copper’s default sim stubbing for hardware endpoints. Useful when your sim must keep talking to external middleware (ROS bridge, Zenoh, etc.).
@@ -1589,7 +1605,7 @@ Point release improving simulation control, fixing task indexing bugs, and refre
   )
   ```
 
-## Bug Fixes
+### Bug Fixes
 
 - **Task output index calculation** fixed to select the correct output slot. ([#426])
 - **Index into output arrays** now uses `node_id` rather than `output_position`. ([#430])
@@ -1598,7 +1614,7 @@ Point release improving simulation control, fixing task indexing bugs, and refre
 - **Crates.io metadata** corrected for publication. ([#414])
 - **CI**: disabled Windows CUDA runner until upstream action is fixed. ([#424])
 
-## Dependency Updates
+### Dependency Updates
 
 - `ron` → **0.11.0** (API changes adapted). ([#427])
 - `pyo3` → **0.26.0** (ported to new API). ([#429])
@@ -1626,13 +1642,13 @@ Point release improving simulation control, fixing task indexing bugs, and refre
 
 ---
 
-# v0.9.0 - 2025-07-31
+## v0.9.0 - 2025-07-31
 
-## High Level
+### High Level
 
 This release is primarily driven by user requests. It introduces a full transform library (à la tf2 for ROS), new keyframes in the logs, background tasks, a log checker, and a set of runtime and logging tuning parameters to better adapt to constrained environments.
 
-## API Change
+### API Change
 
 The task API now uses finer-grained lifetimes for input and output types. This provides greater flexibility when testing tasks and was necessary to support the implementation of background tasks:
 
@@ -1681,13 +1697,13 @@ impl CuSrcTask for FlippingSource {
 
 ```
 
-## New Component: `cu_transform`
+### New Component: `cu_transform`
 
 The `cu_transform` crate provides real-time spatial and velocity transformations for Copper, with support for hierarchical frames, interpolation, and zero-allocation caching.
 
 Huge thank you to [@makeecat](https://github.com/makeecat) for this feature!
 
-### Features
+#### Features
 
 - Homogeneous matrix representation of 3D transforms  
 - Time-stamped pose updates and interpolated lookups  
@@ -1697,7 +1713,7 @@ Huge thank you to [@makeecat](https://github.com/makeecat) for this feature!
 - High-performance caching for repeated transform/velocity queries  
 - Zero-allocation for real-time performance
 
-### Example: Pose Lookup
+#### Example: Pose Lookup
 
 ```rust
     use cu_transform::{StampedTransform, TransformTree, Transform3D};
@@ -1714,7 +1730,7 @@ Huge thank you to [@makeecat](https://github.com/makeecat) for this feature!
     let pose = tree.lookup_transform("world", "robot", CuDuration(1000))?;
 ```
 
-### Example: Velocity Lookup
+#### Example: Velocity Lookup
 
 ```rust
     use cu_transform::TransformTree;
@@ -1727,7 +1743,7 @@ Huge thank you to [@makeecat](https://github.com/makeecat) for this feature!
 
 This component is ideal for real-time robotic applications needing fast, correct spatial and motion reasoning across dynamic coordinate frames.
 
-## New Features
+### New Features
 
 - **background tasks**: we now have a best effort asynchronous task type. Be careful to use memory handles if you feed them a large amount of data has the input and output need to be copied to allow the asynchronism to work.
 How to use it? just add background: true to *any* CuTask (not Src nor Sink).
@@ -1810,7 +1826,7 @@ It will keep the metadata of the output though (Time of Validity, Status string 
 - **force Serialize implementation on CuMsg**: This guarantees that the log reader can at least reexport the messages to all the SerDe backends.
 - **cu-dorabench**: a new benchmark more geared toward bandwith more than just latency.
 
-## Enhancements
+### Enhancements
 
 - **CuStampData**: a lot of robotics data needs to be timestamped and this is also true for the CuMsg between tasks. We have generalized this concept so you can use a contained with a time of validity and arbitrary metadata for your own internal use in your tasks and libraries.
 
@@ -1832,7 +1848,7 @@ type MyTemporalData = CuStampData<f64, ()>;
 - **cargo cubuild** ([#365]): helps you debug when a change causes a code compilation error in the generated code. Just use that instead of `build` and it will insert the generated code at the macros spot and compile it.
 - **CuCompactString**: Better log and debug output showing the string nicely.
 
-## Bug fixes
+### Bug fixes
 
 - Unified Logger Poisoned lock ([#390]): We had a cascading error when the main thread would panic and drop the logger.
 - Task DAG in the Monitoring UI is slow ([#391]): Thanks to Matthew Ashton-Knochel from working with tui-nodes folks to optimise the direct rendering mode of it.
@@ -1840,7 +1856,7 @@ type MyTemporalData = CuStampData<f64, ()>;
 - Unconditionally install ctrl-c handler ([#375]): instead of relying on user's code to handle that as it can cause easy log corruption.
 - Fix CuCompactString initialization CuListsManager ([#409]): a zero init of the copper list created status strings that are all 24x `\\0`. This fixes it with a correct initialzation that set them at length 0 instead. It was wasting a bunch of log space for no reason.
 
-## Dependency updates
+### Dependency updates
 
 - socket2 -> 0.6.0
 - cuda-toolkit -> 0.2.26
@@ -1862,13 +1878,13 @@ type MyTemporalData = CuStampData<f64, ()>;
 
 ---
 
-# v0.8.0 - 2025-05-26
+## v0.8.0 - 2025-05-26
 
-## High level
+### High level
 
 This release has been focused on Zenoh and ROS2 interoperability, modular configuration for larger robots with a new support for the notion of "mission" (aka mode like autonomy mode, datacollect mode etc..)
 
-## New Features
+### New Features
 
 - **Copper to ROS2 Integration**: We now support streaming Copper data directly to ROS2 (rwm_zenoh). This includes a working example bridging Copper tasks to ROS2 nodes and a translation layer for Copper message representations.
   See PR [#348](https://github.com/copper-project/copper-rs/pull/348).
@@ -1894,7 +1910,7 @@ This release has been focused on Zenoh and ROS2 interoperability, modular config
 
 - **Nix Setup**: Introduced Nix setup for Linux, supporting CUDA / non-CUDA environment. Thanks to [@makeecat](https://github.com/makeecat)! ([#332](https://github.com/copper-project/copper-rs/pull/332))
 
-## Enhancements
+### Enhancements
 
 - **Compile-time log-level macro**: Copper now supports compile-time log filtering for logs. This feature lets you fully disable logging macros at compile time by enabling only the relevant features in `Cargo.toml`. It introduces a `log-level` field in `CuLogEntry`, and updates serialization, formatting, and documentation accordingly. Thanks to [@makeecat](https://github.com/makeecat)! ([#318](https://github.com/copper-project/copper-rs/pull/318)) Example usage:
 
@@ -1915,7 +1931,7 @@ cu29 = { version = "0.7.0", features = ["log-level-debug"] }
 - **Dockerization of ros-caterpillar**: `ros-caterpillar` has been fully containerized to deal with OS dependency hell. It is now portable and future-proof.
   ([#348](https://github.com/copper-project/copper-rs/pull/348))
 
-## Dependency Bumps
+### Dependency Bumps
 
 - **`iceoryx2-bb-log`** bumped to 0.6.1 ([#340](https://github.com/copper-project/copper-rs/pull/340))
 - **`uom`** bumped to 0.37.0 ([#339](https://github.com/copper-project/copper-rs/pull/339))
@@ -1925,18 +1941,18 @@ cu29 = { version = "0.7.0", features = ["log-level-debug"] }
 
 ---
 
-# v0.7.0 - 2025-03-14
+## v0.7.0 - 2025-03-14
 
-## High level
+### High level
 
 This release added a set of feature useful to develop autonomy algorithms on Drone (MSP).
 We also have a solid set of quality of life improvements derived from real usage.
 
-## Notable regression
+### Notable regression
 
 - **bincode** after 4 years stuck at the 2.0.0-rc3 decided to release the 2.0.0 and it broke the API. This release updates all our API calls. The good news is that decoding in memory pools are now supported, it will be useful.
 
-## New Features
+### New Features
 
 - **gstreamer support**
 
@@ -1997,7 +2013,7 @@ They can be transformed back and forth with `into()` from [Faer](https://github.
         };
 ```
 
-## Quality of life improvements
+### Quality of life improvements
 
 - The `Cu29` crate has a new global **debug_macro** feature to be able to see any generation (runtime, structured logging, SOAs etc...) [#247]
 - **PyO3** (the python bindings for log reading) is now an optional feature [#240] Thanks Mike Kaliman!
@@ -2021,9 +2037,9 @@ And finally special thanks to [@makeecat](https://github.com/makeecat) for the o
 
 ---
 
-# v0.6.0 - 2025-01-20
+## v0.6.0 - 2025-01-20
 
-## New Features
+### New Features
 
 - **Images support**: We added the API to make a pool instance and bind is as a [u8] for an image buffer, see below about Memory Pools.
 
@@ -2079,7 +2095,7 @@ Thanks to [@luc-k1](https://github.com/luc-k1) from Konboi One.
 
 2 lidar sources getting merged.
 
-## Enhancements
+### Enhancements
 
 - **Prelude**: we drastically simplified the imports for Copper, now you just need to do:
 
@@ -2119,7 +2135,7 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 
 - **ScopedAllocCounter**: we improved their use by exposing a sane public API so you can check if you or one of your dependency is allocating in a given scope. Thanks to [Zac8668](https://github.com/Zac8668)
 
-## Bug Fixes
+### Bug Fixes
 
 - **X11 support for Bevy on Linux**: Apparently some people have not migrated to Wayland yet :P. Thanks [@Paulotten](https://github.com/paulotten)
 
@@ -2127,21 +2143,21 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 
 ---
 
-# v0.5.1 - 2024-12-05
+## v0.5.1 - 2024-12-05
 
-### New Features
+#### New Features
 
 - **Microsoft Windows Compatibility is finally complete [#129](https://github.com/copper-project/copper-rs/pull/129):** So many thanks to @Lishen_ for the unwaivering bruteforce port.
 
 - **Rerun visualization for pointclouds [#131](https://github.com/copper-project/copper-rs/pull/131):** Added an example to start and feed rerun visualization with our standard pointcloud
 
-### Enhancements
+#### Enhancements
 
 - **BalanceBot Simulation perf overlay [#137](https://github.com/copper-project/copper-rs/pull/137):** Now you can activate the `perf-ui` feature to see if the bevy side of the simulation is working well in a diag overlay.
 
 - **Iterators For SOAs (Struct of arrays) [#134](https://github.com/copper-project/copper-rs/pull/134):** SOAs can generate an iterator for a quick SOA to AOS transform and natural API.
 
-### Bug Fixes
+#### Bug Fixes
 
 - **BalanceBot Simulation Issues [#137](https://github.com/copper-project/copper-rs/pull/137):** Resolved a waste of resources on `balancebot-sim` (the bevy entities were created over and over). Thanks to @Nashenas88 for spotting the issure and the initial fix.
 
@@ -2151,9 +2167,9 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 
 ---
 
-# v0.5.0 - 2024-12-02
+## v0.5.0 - 2024-12-02
 
-### New Features
+#### New Features
 
 - **Deterministic Log Replay**: Copper can now replay a log through your code in a deterministic fashion ie. if your tasks are deterministic, it will always output the same output from the same input! See the balancebot-resim for example.
 
@@ -2161,7 +2177,7 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 
 - :exclamation: **Lifecycle Trait Removal [#115](https://github.com/copper-project/copper-rs/pull/115):** Removed the lifecycle trait to simplify task implementation and decouple passed types, streamlining the codebase. To build a minimum task a user needed to implement one method from the CuTaskLifecycle trait (new) and at least the process method from they flavor of tasks. This was forcing the implementation of 2 mandatory traits which is not necessary or useful for the user. Now we moved all the lifecycle methods in the tasks trait to only have to implement 2 traits (the task and Freezable, the serialization of its state)
 
-### Enhancements
+#### Enhancements
 
 - **Named Output Mapping on CopperLists [#121](https://github.com/copper-project/copper-rs/pull/121):** Implemented mapping of Copperlist indices to named outputs from tasks, allowing users to access task outputs symbolically without relying on execution order.
 
@@ -2175,7 +2191,7 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 
 - **f32 shortcut for dimensions and reflectivity for Lidars**: simple from f32 makes it easier to not deal too much with the units.
 
-### Bug Fixes
+#### Bug Fixes
 
 - **BalanceBot Simulation Stability [#118](https://github.com/copper-project/copper-rs/pull/118):** Resolved a core dump issue on exit for `balancebot-sim` by enforcing specific graphics backends, ensuring clean termination.
 
@@ -2189,76 +2205,76 @@ Thanks to [@hscoelho](https://github.com/hscoelho) for this one!
 
 ---
 
-# v0.4.1 - 2024-11-15
+## v0.4.1 - 2024-11-15
 
-### New Features
+#### New Features
 
 - **Iceoryx2 Support [#87](https://github.com/copper-project/copper-rs/pull/87):** Introduced Iceoryx2 support. Iceoryx2 is the successor to Iceoryx in pure Rust. The Copper support included a source component to receive messages, a sink component to send messages.
 - **Hesai XT32 Support [#101](https://github.com/copper-project/copper-rs/pull/101):** Added the preliminary support for the Hesai XT32. If you have the actual HW handy, feel free to provide us the feedback!
 - **First standard Lidar Message Design [#99](https://github.com/copper-project/copper-rs/pull/99):** For now in SOA out or the lidar sensors it allows SIMD optimizations for the first operations that are usually a frame transform.
 
-### Enhancements
+#### Enhancements
 
 - **Variable-Length SoAs [#100](https://github.com/copper-project/copper-rs/pull/100):** Improved `SoA` (Structure of Arrays) to support variable lengths on top of their fixed size in the Copper List.
 - **CI Improvements [#98](https://github.com/copper-project/copper-rs/pull/98):** Integrated clippy warnings into CI, thanks to [makeecat](https://github.com/makeecat)
 
-### Bug Fixes
+#### Bug Fixes
 
 - **BalanceBot Simulation Reset [#86](https://github.com/copper-project/copper-rs/pull/86):** Improved the `reset_sim` functionality for the balance bot. Thanks to [makeecat](https://github.com/makeecat).
 - **Publishing Fixes [#103](https://github.com/copper-project/copper-rs/pull/103):** Resolved various publishing issues and added dry-run validations to avoid disruptions.
 
 ---
 
-# v0.4.0 - 2024-10-29
+## v0.4.0 - 2024-10-29
 
-#### New Features
+##### New Features
 
 - **Simulation API Support**: With sim-mode=true in the main Copper macro, Copper will generate for you all the callbacks at all the tasks states it is going through (Start, Preprocess, Process, etc...). Combined with the already mockable Clock it allows a very easy integration with a virtual environment.
 - **BalanceBot Simulation [#69](https://github.com/copper-project/copper-rs/pull/69):**  Built on that and leveraging Bevy and Avian3D for realistic motion dynamics, we made a little demo of our little real world demonstrator. The real world code and the sim code are 100% identical.
 - **Config Embedding [#78](https://github.com/copper-project/copper-rs/pull/78):** Embedded the default `copperconfig.ron` directly into the Copper executable, simplifying deployment for the main case (just one executable to copy and that's it!!). If the file is present, it will take precedence over the embedded version. We also do log the actual config used in the logs so you can come back to it in doubt.
 
-#### Enhancements
+##### Enhancements
 
 - **Cross-Platform Compatibility for Mocking [#75](https://github.com/copper-project/copper-rs/pull/75):** Enhanced feature flags to better support various platforms, particularly macOS, enabling testing with mocked hardware dependencies. The full repo now compile under CI/CD on MacOS and Linux (previously it we could only compile and test the Core)
 
-#### Bug Fixes
+##### Bug Fixes
 
 - **Terminal Restoration [#73](https://github.com/copper-project/copper-rs/pull/73):** Fixed issues with terminal states not restoring properly upon exit, preventing corruption and enhancing the overall stability of simulator sessions.
 - **Print Output Cleanup [#80](https://github.com/copper-project/copper-rs/pull/80):** Streamlined console logging to minimize redundant or unnecessary print statements, making debugging output more manageable.
 - **Git LFS Migration [#76](https://github.com/copper-project/copper-rs/pull/76):** Moved heavy assets to a CDN to mitigate GitHub LFS limitations, reducing operational overhead and streamlining asset distribution.
 
-#### Infrastructure and CI/CD
+##### Infrastructure and CI/CD
 
 - **Asset CDN Integration [#35](https://github.com/copper-project/copper-rs/pull/35):** Transitioned assets to a content delivery network to avoid the super costly Github LFS.
 - **Improved Documentation [#82](https://github.com/copper-project/copper-rs/pull/82):** Expanded and refined documentation across modules, enhancing clarity for new users and developers.
 
-#### Internal Refactoring
+##### Internal Refactoring
 
 - **Logging Value Enhancements [#80](https://github.com/copper-project/copper-rs/pull/80):** Fine-tuned value logging to increase logging granularity and simplify troubleshooting in complex simulation states.
 - **Feature Flag Revamp [#75](https://github.com/copper-project/copper-rs/pull/75):** Restructured feature flags to better support debugging and cross-platform configurations, especially for macOS compatibility.
 
 ---
 
-# v0.3.1 - 2024-10-12
+## v0.3.1 - 2024-10-12
 
 A Minor release with 2 new components and some fixes.
 
-## New Components
+### New Components
 
 - New cu-pid task: this is the first algorithm we publish. It is from the balancebot, a generalized PID controller logic you can reuse in your projects, see the readme in the crate.
 
 - New cu-consolemon monitoring: this is a TUI for Copper showing the information exposed by the new monitoring interface released in 0.3.0.
 
-## API improvements
+### API improvements
 
 - Added `Mul` to `CuDuration` for easy time offset computations.
 
-## Various
+### Various
 
 - **Tree Reorganization**:
   - Major reorganization of the repository structure for improved clarity and maintainability.
 
-## Bug Fixes
+### Bug Fixes
 
 - **Logging Fixes**:
   - Resolved an issue where `OnceLock` was not releasing the unified logger, preventing a clean shutdown of the logger.
@@ -2266,11 +2282,11 @@ A Minor release with 2 new components and some fixes.
 
 ---
 
-# v0.3.0 - 2024-09-30
+## v0.3.0 - 2024-09-30
 
 This alpha release introduces substantial improvements to the Copper framework's monitoring capabilities and API flexibility.
 
-## Highlights
+### Highlights
 
 - **New multisource and optional input API**: The Copper engine now supports multiple and optional inputs/outputs (see PR #44).
 
@@ -2398,9 +2414,9 @@ impl CuMonitor for ExampleMonitor {
 }
 ```
 
-## Other Notable Changes
+### Other Notable Changes
 
-### New Features
+#### New Features
 
 - Real-time cumulative stats for `CuDurations`. See cu29/monitoring.rs we built an histogramming feature for timings this is super useful for monitoring components. Here is the list of everything you get it is not only pretty comprehensive but it is fixed size on memory so it should be pretty swift for any real time monitoring needs or UIs.
 
@@ -2418,11 +2434,11 @@ impl CuMonitor for ExampleMonitor {
     pub fn jitter_percentile(&self, percentile: f64) -> CuDuration;
 ```
 
-### Fixes
+#### Fixes
 
 - **Serialization / Deserialization Bug on Value** (#42). A code reformat shuffled the serialization IDs Oo.
 
-### Enhancements
+#### Enhancements
 
 - **Virtual Output for Sinks** (#53):
   - before that there was no mean to monitor sinks (or hacks you might have seen on the incoming message). Now the stack behind the scene generates a () empty message for each sink you you get the perf number cleanly for them even if they don't output anything.
@@ -2430,39 +2446,39 @@ impl CuMonitor for ExampleMonitor {
 - **Balance Bot Demo** (#46):
   - a more complete example of a real robot demo we will bring at conferences.
   
-### Miscellaneous
+#### Miscellaneous
 
 - And a bunch of cleanup / doc improments.
 
 ---
 
-# Copper - v0.2.3 - 2024-09-11
+## Copper - v0.2.3 - 2024-09-11
 
 We are pleased to announce the release of Copper v0.2.3, which includes several new features, enhancements, and bug fixes. Below is a summary of the key changes in this release:
 
-#### New Features
+##### New Features
 
 - **SN754410 Driver Support [#40](https://github.com/copper-project/copper-rs/pull/40):** Added a new driver for the SN754410 motor driver. This driver allows easy integration with motor control applications, providing robust support for H-bridge motor control on a wide range of systems. *This driver is fully compatible with the BalanceHAT.*
 - **ADS7883 Driver [#39](https://github.com/copper-project/copper-rs/pull/39):** Introduced a driver for the ADS7883, a 12-bit SPI ADC. This addition includes comprehensive documentation in the README to facilitate setup and integration. *The ADS7883 driver is also compatible with the BalanceHAT.*
 
-#### Enhancements
+##### Enhancements
 
 - **macOS Development Support [#25](https://github.com/copper-project/copper-rs/pull/25):** Copper can now be developed on macOS! The CI/CD pipeline has been updated to support macOS, ensuring cross-platform compatibility for all users.
 - **cu29_clock Enhancements [#32](https://github.com/copper-project/copper-rs/pull/32):** Added a division feature to the cu29_clock, allowing more granular time management and synchronization within the Copper runtime.
 - **Structured Log Index File in Debug Mode [#30](https://github.com/copper-project/copper-rs/pull/30):** Removed the requirement for an index file in debug mode within struct_log, simplifying the debugging process ie. only the config and the executable needs to be deployed for the debug build and you get a standard debug text logging.
 - **Logging Slabs Addition [#24](https://github.com/copper-project/copper-rs/pull/24):** The current unified logger works with big memory mapped files. Initially we thought we could rely on the mmap resize feature of the kernel api but it just doesn't work. We are reverting into building "slabs", ie dividing the data logger into large files. Those files can be concatenated and read or directly read from the log exporter.
 
-#### Bug Fixes
+##### Bug Fixes
 
 - **Compilation Feedback Adjustments [#33](https://github.com/copper-project/copper-rs/pull/33):** Moved compilation feedback from standard output to standard error to better align with conventional logging practices.
 - **Flush and Core Dump Fixes [#29](https://github.com/copper-project/copper-rs/pull/29):** Resolved issues where changes after a section flush could cause a core dump, improving the stability of the logging system.
 
-#### Infrastructure and CI/CD
+##### Infrastructure and CI/CD
 
 - **CI/CD Pipeline Enhancements [#25](https://github.com/copper-project/copper-rs/pull/25):** Added macOS support to the CI/CD pipeline, ensuring better cross-platform compatibility.
 - **Removed 'Continue on Error' in CI/CD [#36](https://github.com/copper-project/copper-rs/pull/36):** Addressed a CI/CD issue where the pipeline was green while failing Oo.
 
-#### Refactoring and Internal Changes
+##### Refactoring and Internal Changes
 
 - **Unified Logger Refactor [#27](https://github.com/copper-project/copper-rs/pull/27):** Refactored the Unified Logger to introduce a dual-slab logging system, improving performance and eliminating the need for remap/resize operations.
 
