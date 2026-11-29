@@ -1,5 +1,7 @@
 [1.3.x](#13x) · [1.2.x](#12x) · [1.1.x](#11x) · [1.0.x](#10x) · [0.x](#0x)
 
+**Support status.** Copper 1.3.x and 1.2.x receive maintenance fixes. Copper 1.1.x and all earlier releases have reached end of life (EOL). If you use one of those releases, upgrade to the latest patch in the [1.3.x series](#13x).
+
 # 1.3.x
 
 ## v1.3.4 - 2026-11-29
