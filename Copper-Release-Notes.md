@@ -4,7 +4,7 @@
 
 ## v1.4.0-rc.2 (release candidate)
 
-### More camera data reaches disk
+### More data reaches disk
 
 RC2 flushes only the range of a closed mmap log section and lets the writer continue while the flush is pending. On Linux, the encoder also writes contiguous fragments of 64 KiB or more directly to the slab file. In the upstream ext4/NVMe stress test at 30 Hz and 4,096 MiB/s offered for eight seconds, the bulk-write change raised recovered throughput **from 2,192 to 3,544 MiB/s (+62%)**, including final sync. The log retained **238 of 240 CopperLists**, up from 144, with zero producer deadline misses in both runs. [Section flushing](https://github.com/copper-project/copper-rs/pull/1755) · [Bulk-write measurements](https://github.com/copper-project/copper-rs/pull/1762)
 
