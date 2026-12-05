@@ -33,9 +33,34 @@ The calibration suggests a value for `logging.sustained_write_mib_s` once throug
 
 For growing Linux mmap logs with `cu29/async-cl-io` and `cu29/mmap-writeback-stats`, set `logging: (shedding_lag_target_ms: 200)` to shed ordinary local CopperLists as predicted drain time approaches 200 ms. This reserves capacity for keyframes. Omit the setting or use zero to disable this policy. Individual syncs can exceed the target. [Drain-time tuning and measurements](https://github.com/copper-project/copper-rs/pull/1758)
 
+### Acknowledge the frame the operator saw
+
+Suppose the operator presses STOP while viewing CopperList 12 and the robot receives it on CopperList 13. To acknowledge frame 12, keep the RC1 button inbox and change the source and connection payload in `copperconfig.ron`:
+
+```ron
+// In tasks
+(id: "button", type: "cu29::teleops::ObservedSource<crate::Command>",
+ config: {"max_lag_cl": 32}, resources: {"inbox": "ops.button"}),
+
+// In cnx
+(src: "button", dst: "watchdog", msg: "cu29::teleops::Observed<crate::Command>"),
+```
+
+In the watchdog task, read the command and its frame ID together. Here `button` is the incoming message and `acknowledge_stop` is your application's acknowledgement handler.
+
+```rust
+if let Some(press) = button.payload() {
+    if matches!(press.value, Command::Stop) {
+        self.acknowledge_stop(press.observed_copperlist_id); // 12
+    }
+}
+```
+
+If you implement a custom `Dispatch`, declare `type Update = controls::Update;` and remove the manual byte decoding. Copper now passes the decoded update to `dispatch`. [Teleoperation API and migration](https://github.com/copper-project/copper-rs/pull/1766)
+
 ### Other changes since RC1
 
-Teleoperation tasks can use `ObservedSource<T>` to acknowledge the CopperList the operator saw. Custom `Dispatch` implementations now declare `type Update = controls::Update` and receive a decoded update. Zenoh receive paths now bound bincode decoding, and the native Bevy flight simulator requests uncapped rendering and advances Copper and physics once per frame. [Teleoperation migration](https://github.com/copper-project/copper-rs/pull/1766) · [Zenoh decoding](https://github.com/copper-project/copper-rs/pull/1767) · [Flight simulator](https://github.com/copper-project/copper-rs/pull/1760) · [Full RC1–RC2 diff](https://github.com/copper-project/copper-rs/compare/98a8ea7e682...1bf24688427)
+Zenoh receive paths now bound bincode decoding. The native Bevy flight simulator requests uncapped rendering and advances Copper and physics once per frame. [Zenoh decoding](https://github.com/copper-project/copper-rs/pull/1767) · [Flight simulator](https://github.com/copper-project/copper-rs/pull/1760) · [Full RC1–RC2 diff](https://github.com/copper-project/copper-rs/compare/98a8ea7e682...1bf24688427)
 
 ## v1.4.0-rc.1 (release candidate)
 
