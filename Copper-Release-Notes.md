@@ -2,6 +2,41 @@
 
 # 1.4.x
 
+## v1.4.0-rc.2 (release candidate)
+
+### More camera data reaches disk
+
+RC2 flushes only the range of a closed mmap log section and lets the writer continue while the flush is pending. On Linux, the encoder also writes contiguous fragments of 64 KiB or more directly to the slab file. In the upstream ext4/NVMe stress test at 30 Hz and 4,096 MiB/s offered for eight seconds, the bulk-write change raised recovered throughput **from 2,192 to 3,544 MiB/s (+62%)**, including final sync. The log retained **238 of 240 CopperLists**, up from 144, with zero producer deadline misses in both runs. [Section flushing](https://github.com/copper-project/copper-rs/pull/1755) · [Bulk-write measurements](https://github.com/copper-project/copper-rs/pull/1762)
+
+### Read storage pressure in ConsoleMon
+
+On Linux with `cu29/mmap-writeback-stats`, the **BW** tab aligns two graphs over the same five seconds. **Logging Storage Device** shows how much of that time the backing device spent busy with any I/O. **Logger input** shows the bandwidth Copper accepted. Red columns mark intervals when CopperLists were dropped. The table gives the estimated time to drain outstanding logs and cumulative drop counts. [ConsoleMon graphs](https://github.com/copper-project/copper-rs/pull/1770)
+
+![ConsoleMon BW tab with a nearly full device-busy graph and red drop intervals across the logger-input graph](https://raw.githubusercontent.com/wiki/copper-project/copper-rs/imgs/1.4-rc2-consolemon-storage-pressure.png)
+
+*Storage under pressure.* Copper accepts **63.66 MiB/s** with the device **98% busy**. Estimated drain is **360 ms** and **42 CopperLists** have been dropped. The input rate stays nearly level even during the red intervals.
+
+![ConsoleMon BW tab with a low device-busy graph and a solid green logger-input graph](https://raw.githubusercontent.com/wiki/copper-project/copper-rs/imgs/1.4-rc2-consolemon-healthy.png)
+
+*Healthy recording.* Copper accepts **70.09 MiB/s** with the device only **1% busy**. Estimated drain is **2 ms**, with **zero dropped CopperLists or keyframes**.
+
+### Tune logging on the target volume
+
+From `examples/cu_log_stresstest`, measure sustained writes on the filesystem that will hold the logs, then offer a representative payload rate and tick frequency. For example, with room for an 8 GiB calibration file:
+
+```sh
+cargo run -r -- /mnt/test-volume --calibrate-gib 8
+cargo run -r -- /mnt/test-volume --hz 30 --mib-per-second 80 --seconds 30
+```
+
+The calibration suggests a value for `logging.sustained_write_mib_s` once throughput settles. Set it in RON to show a reference line in ConsoleMon and seed the drain estimate. The stress test reports deadline misses, drops and recovered throughput through final sync, then decodes the log to verify CopperLists and keyframes. [Stress-test guide](https://github.com/copper-project/copper-rs/blob/1bf24688427/examples/cu_log_stresstest/README.md)
+
+For growing Linux mmap logs with `cu29/async-cl-io` and `cu29/mmap-writeback-stats`, set `logging: (shedding_lag_target_ms: 200)` to shed ordinary local CopperLists as predicted drain time approaches 200 ms. This reserves capacity for keyframes. Omit the setting or use zero to disable this policy. Individual syncs can exceed the target. [Drain-time tuning and measurements](https://github.com/copper-project/copper-rs/pull/1758)
+
+### Other changes since RC1
+
+Teleoperation tasks can use `ObservedSource<T>` to acknowledge the CopperList the operator saw. Custom `Dispatch` implementations now declare `type Update = controls::Update` and receive a decoded update. Zenoh receive paths now bound bincode decoding, and the native Bevy flight simulator requests uncapped rendering and advances Copper and physics once per frame. [Teleoperation migration](https://github.com/copper-project/copper-rs/pull/1766) · [Zenoh decoding](https://github.com/copper-project/copper-rs/pull/1767) · [Flight simulator](https://github.com/copper-project/copper-rs/pull/1760) · [Full RC1–RC2 diff](https://github.com/copper-project/copper-rs/compare/98a8ea7e682...1bf24688427)
+
 ## v1.4.0-rc.1 (release candidate)
 
 Copper 1.4 lets you declare typed operator inputs, give your own payloads a Rerun view, and switch missions from Rust. On embedded targets you can compile the configuration into firmware and choose how much memory telemetry uses.
