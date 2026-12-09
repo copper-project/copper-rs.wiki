@@ -2,6 +2,19 @@
 
 # 1.4.x
 
+## v1.4.0 - 2026-12-08
+
+[Tagged source](https://github.com/copper-project/copper-rs/tree/v1.4.0)
+
+Copper 1.4 adds typed teleoperation over the telemetry return link. Operator inputs can be latched values, latest values, or batches of events. Commands carry the observed CopperList ID so recorded inputs can be traced to the robot frame the operator saw. [Teleoperation example](https://github.com/copper-project/copper-rs/tree/v1.4.0/examples/cu_teleops_deadman)
+
+### Changes since 1.4.0-rc.2
+
+- **Logging.** Windows releases the stream’s mapped section before trimming the final slab and uses positional writes for bulk chunks. The export tool’s `log-stats` reports encoded bytes once per output, including outputs consumed by several tasks. Per-edge sizes continue to describe memory use.
+- **Startup and configuration.** Generated applications handle Ctrl-C during startup. Signed integer constants accept non-negative values, and configuration errors explain how to express enum variants in RON.
+- **Flight controller and GStreamer.** The flight controller requires stationary gyro calibration before first arm. Keep it still during calibration. GStreamer reports pipeline failures and end-of-stream and supports optional reconnect with `reconnect_interval_ms`. An empty frame ring logs once per idle period.
+- **Critical notices.** Copper builds check for notices for the installed derive crate version. Lookups are cached for 24 hours. Set `CARGO_NET_OFFLINE=true` to use cached notices only, or enable `disable-critical-update-checks` on `cu29` to skip the check.
+
 ## v1.4.0-rc.2 (release candidate)
 
 ### More data reaches disk
@@ -256,6 +269,10 @@ The workspace requires **Rust 1.98 or newer**. To opt in from a crates.io projec
 
 ## v1.3.4 - 2026-11-29
 
+### December 8 source tag
+
+The [December 8 tag](https://github.com/copper-project/copper-rs/tree/v1.3.4) includes cached critical update notices during Copper builds. It also adds a configurable 16 MiB bincode receive budget to the Zenoh bridge. These changes postdate the crates.io publication of `cu29 1.3.4` and require a new patch version for registry distribution.
+
 ### Recording on Linux
 
 Small, frequent log updates can cause Linux to write much more data than the application records. In an experimental mmap-writer test that recorded a 105 MB payload trace on an ext4 SD card, device writes fell from **454.2 MB to 107.9 MB (76% fewer bytes written)**.
@@ -421,6 +438,10 @@ ViTFly gains optional Intel MKL inference for the flight simulator. ([#1497](htt
 # 1.2.x
 
 ## v1.2.9 - 2026-11-29
+
+### December 8 source tag
+
+The [December 8 tag](https://github.com/copper-project/copper-rs/tree/v1.2.9) includes cached critical update notices during Copper builds. These changes postdate the crates.io publication of `cu29 1.2.9` and require a new patch version for registry distribution.
 
 ### Recording on Linux
 
@@ -603,6 +624,14 @@ Use receivers and logreaders built for the producing application version: Copper
 The v1.1.1 fixes are included, together with fixes for transform matrix layout, multi-output planning, and PNG stream reads. Thanks to everyone who contributed code, examples, testing, and fixes to this release.
 
 # 1.1.x (EOL)
+
+## v1.1.5 - 2026-12-08
+
+[Tagged source](https://github.com/copper-project/copper-rs/tree/v1.1.5)
+
+This final 1.1 maintenance release routes live logs to the active monitor pane, avoids an intermediate allocation when formatting `CuError`, and fixes a nightly compiler crash when constructing a replay callback.
+
+Copper builds check for critical notices for the installed derive crate version and cache each lookup for 24 hours. Set `CARGO_NET_OFFLINE=true` to read cached notices only, or enable `disable-critical-update-checks` on `cu29` to skip the check. [#1786](https://github.com/copper-project/copper-rs/pull/1786)
 
 Please upgrade to a supported release.
 
