@@ -1,8 +1,8 @@
-[1.4.x](#14x) · [1.3.x](#13x) · [1.2.x](#12x) · [1.1.x (EOL)](#11x-eol) · [1.0.x (EOL)](#10x-eol) · [0.x (EOL)](#0x-eol)
+[1.4.x](#14x) · [1.3.x](#13x) · [1.2.x (EOL)](#12x) · [1.1.x (EOL)](#11x-eol) · [1.0.x (EOL)](#10x-eol) · [0.x (EOL)](#0x-eol)
 
 # 1.4.x
 
-## v1.4.0 - 2026-12-08
+## v1.4.0 - 2026-12-09
 
 [Tagged source](https://github.com/copper-project/copper-rs/tree/v1.4.0)
 
