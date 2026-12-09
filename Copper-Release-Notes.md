@@ -15,6 +15,12 @@ Copper 1.4 adds typed teleoperation over the telemetry return link. Operator inp
 - **Flight controller and GStreamer.** The flight controller requires stationary gyro calibration before first arm. Keep it still during calibration. GStreamer reports pipeline failures and end-of-stream and supports optional reconnect with `reconnect_interval_ms`. An empty frame ring logs once per idle period.
 - **Critical notices.** Copper builds check for notices for the installed derive crate version. Lookups are cached for 24 hours. Set `CARGO_NET_OFFLINE=true` to use cached notices only, or enable `disable-critical-update-checks` on `cu29` to skip the check.
 
+### Upgrading
+
+Set `cu29 = "~1.4.0"` and run `cargo update` to resolve stable 1.4 packages. This requirement accepts future 1.4 patch releases. The independently versioned `cu-bincode` and `cu-bincode-derive` packages advance from 2.3.0-rc.2 to 2.3.0. Direct consumers can use `~2.3.0`.
+
+With the release of 1.4.0, Copper maintains 1.4.x and 1.3.x. Maintenance for 1.2.x ends.
+
 ## v1.4.0-rc.2 (release candidate)
 
 ### More data reaches disk
