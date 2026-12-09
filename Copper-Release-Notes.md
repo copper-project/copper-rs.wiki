@@ -267,11 +267,13 @@ The workspace requires **Rust 1.98 or newer**. To opt in from a crates.io projec
 
 # 1.3.x
 
+## v1.3.5 - 2026-12-09
+
+Copper builds check for critical notices for the installed `cu29-derive` version. Checks are cached for 24 hours. Set `CARGO_NET_OFFLINE=true` to use cached notices or enable `disable-critical-update-checks` on `cu29` to skip the check. The packages updated for this change are `cu29` and `cu29-derive` 1.3.5.
+
+`cu-zenoh-bridge` 1.3.1 limits bincode decoding to 16 MiB per incoming message and per attachment. Set the third type argument of `ZenohBridge<Tx, Rx, LIMIT>` to choose a different budget in bytes. [Tagged source](https://github.com/copper-project/copper-rs/tree/v1.3.5)
+
 ## v1.3.4 - 2026-11-29
-
-### December 8 source tag
-
-The [December 8 tag](https://github.com/copper-project/copper-rs/tree/v1.3.4) includes cached critical update notices during Copper builds. It also adds a configurable 16 MiB bincode receive budget to the Zenoh bridge. These changes postdate the crates.io publication of `cu29 1.3.4` and require a new patch version for registry distribution.
 
 ### Recording on Linux
 
@@ -435,13 +437,13 @@ ViTFly gains optional Intel MKL inference for the flight simulator. ([#1497](htt
 - **Raw time uses an explicit clock handle.** Replace `Instant` / `CuInstant::now()` with `CuInstant` readings from `clock.raw_now()`. Call `clock.busy_wait_for(...)` or `clock.busy_wait_until(...)` instead of the removed free functions, using the same clock or its clones for deadlines. Ordinary `ctx.now()` remains local unless you configure synchronization.
 - **Use Copper's codec consistently.** Import derives from `cu29::bincode` and add `#[bincode(crate = "cu29::bincode")]` to derived payloads. Keep applications, streaming peers, and replay/export tools on matching code and encoding features. Full task replay still needs the application, and structured text extraction still needs its `cu29_log_index`.
 
-# 1.2.x
+# 1.2.x (EOL)
+
+## v1.2.10 - 2026-12-09
+
+Copper builds check for critical notices for the installed `cu29-derive` version. Checks are cached for 24 hours. Set `CARGO_NET_OFFLINE=true` to use cached notices or enable `disable-critical-update-checks` on `cu29` to skip the check. The packages updated for this change are `cu29` and `cu29-derive` 1.2.10. This is the final 1.2 maintenance release. [Tagged source](https://github.com/copper-project/copper-rs/tree/v1.2.10)
 
 ## v1.2.9 - 2026-11-29
-
-### December 8 source tag
-
-The [December 8 tag](https://github.com/copper-project/copper-rs/tree/v1.2.9) includes cached critical update notices during Copper builds. These changes postdate the crates.io publication of `cu29 1.2.9` and require a new patch version for registry distribution.
 
 ### Recording on Linux
 
@@ -628,6 +630,8 @@ The v1.1.1 fixes are included, together with fixes for transform matrix layout, 
 ## v1.1.5 - 2026-12-08
 
 [Tagged source](https://github.com/copper-project/copper-rs/tree/v1.1.5)
+
+This patch updates `cu29`, `cu29-derive`, and `cu29-runtime` to 1.1.5 and `cu29-traits`, `cu29-log-runtime`, and `cu-tuimon` to 1.1.4.
 
 This final 1.1 maintenance release routes live logs to the active monitor pane, avoids an intermediate allocation when formatting `CuError`, and fixes a nightly compiler crash when constructing a replay callback.
 
