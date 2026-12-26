@@ -2,7 +2,7 @@
 
 # 1.4.x
 
-## v1.4.1 - pending
+## v1.4.1 - 2026-12-26
 
 ### Runtime and monitoring
 
@@ -297,7 +297,7 @@ The workspace requires **Rust 1.98 or newer**. To opt in from a crates.io projec
 
 # 1.3.x
 
-## v1.3.6 - pending
+## v1.3.6 - 2026-12-26
 
 ### Runtime and monitoring
 
