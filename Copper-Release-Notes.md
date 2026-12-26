@@ -2,6 +2,30 @@
 
 # 1.4.x
 
+## v1.4.1 - pending
+
+### Runtime and monitoring
+
+- Rate-limited applications using `parallel-rt` could stop when a deadline passed between two clock reads and no worker was running. The dispatcher now uses one reading to decide whether to launch or wait. Rebuild the application to regenerate its dispatcher. [#1865](https://github.com/copper-project/copper-rs/pull/1865)
+- Latency percentiles now stay between the smallest and largest recorded samples. `cu-logmon` reports the measured maximum even when every sample falls in one histogram bucket. [#1879](https://github.com/copper-project/copper-rs/pull/1879)
+
+### Sensors, timing and simulation
+
+- **GStreamer frame timing changes.** Queued frames now carry an estimated capture time in `tov`. The source subtracts the frame’s age from the robot clock using the buffer presentation timestamp and one pipeline clock query per delivered frame. If the timestamp, TIME segment or pipeline clock is unavailable, it uses the current robot time. Remove any downstream correction that already subtracts queue delay. [#1858](https://github.com/copper-project/copper-rs/pull/1858)
+- BMI088 readings below 23 °C no longer show a temperature 256 °C too high. [#1874](https://github.com/copper-project/copper-rs/pull/1874)
+- Hesai packets captured before the UTC reference map to earlier robot times. Timestamps outside the robot clock range return an error. [#1804](https://github.com/copper-project/copper-rs/pull/1804)
+- The fixed-capacity transform buffer estimates velocity from adjacent samples around the requested time. [#1798](https://github.com/copper-project/copper-rs/pull/1798)
+- MSPv2-over-v1 serialization rejects payloads larger than 249 bytes. [#1805](https://github.com/copper-project/copper-rs/pull/1805) The RYUW122 parser rejects oversized length fields without panicking. [#1806](https://github.com/copper-project/copper-rs/pull/1806)
+- Sleeping simulated aircraft no longer report residual velocity through the IMU. [#1811](https://github.com/copper-project/copper-rs/pull/1811) The flight controller’s `rerun` feature enables sensor payload representations for replay. [#1803](https://github.com/copper-project/copper-rs/pull/1803)
+
+### Packages and upgrading
+
+Set `cu29 = "~1.4.1"`, run `cargo update` and rebuild. Update any exact component pins using the versions below. Existing recordings keep their stored timestamps.
+
+**1.4.1** — `cu29`, `cu29-derive`, `cu29-runtime`, `cu-bmi088`, `cu-flight-controller`, `cu-gstreamer`, `cu-hesai`, `cu-logmon`, `cu-msp-lib`, `cu-ryuw122`, `cu-transform`
+
+Thanks to Richard Nienhuis for the dispatcher fix, BasuHela for the monitoring and BMI088 fixes, sharmis-tp for frame timing, Surya Chandrakasan for transform selection, and Manoj Kumar for the Hesai, MSP and RYUW122 fixes.
+
 ## v1.4.0 - 2026-12-09
 
 [Tagged source](https://github.com/copper-project/copper-rs/tree/v1.4.0)
@@ -272,6 +296,36 @@ The workspace requires **Rust 1.98 or newer**. To opt in from a crates.io projec
 **1.3.x and 1.2.x remain the maintained stable lines during the RC.** When 1.4.0 ships, maintenance moves to 1.4.x and 1.3.x, and 1.2.x reaches end of maintenance.
 
 # 1.3.x
+
+## v1.3.6 - pending
+
+### Runtime and monitoring
+
+- Rate-limited applications using `parallel-rt` could stop when a deadline passed between two clock reads and no worker was running. The dispatcher now uses one reading to decide whether to launch or wait. Rebuild the application to regenerate its dispatcher. [#1865](https://github.com/copper-project/copper-rs/pull/1865)
+- Latency percentiles now stay between the smallest and largest recorded samples. `cu-logmon` reports the measured maximum even when every sample falls in one histogram bucket. [#1879](https://github.com/copper-project/copper-rs/pull/1879)
+- Windows can trim the last growing log slab when the final stream owns the last logger reference. The stream releases its mapped view before the file is resized. [#1776](https://github.com/copper-project/copper-rs/pull/1776)
+- Signed RON constants and arrays accept zero and positive integers within the declared type’s range. [#1778](https://github.com/copper-project/copper-rs/pull/1778)
+
+### Sensors, timing and simulation
+
+- **GStreamer frame timing changes.** Queued frames now carry an estimated capture time in `tov`. The source subtracts the frame’s age from the robot clock using the buffer presentation timestamp and one pipeline clock query per delivered frame. If the timestamp, TIME segment or pipeline clock is unavailable, it uses the current robot time. Remove any downstream correction that already subtracts queue delay. [#1858](https://github.com/copper-project/copper-rs/pull/1858) An empty queue now produces one debug message per idle period. [#1779](https://github.com/copper-project/copper-rs/pull/1779)
+- BMI088 readings below 23 °C no longer show a temperature 256 °C too high. [#1874](https://github.com/copper-project/copper-rs/pull/1874)
+- Hesai packets captured before the UTC reference map to earlier robot times. Timestamps outside the robot clock range return an error. [#1804](https://github.com/copper-project/copper-rs/pull/1804)
+- The fixed-capacity transform buffer estimates velocity from adjacent samples around the requested time. [#1798](https://github.com/copper-project/copper-rs/pull/1798)
+- MSPv2-over-v1 serialization rejects payloads larger than 249 bytes. [#1805](https://github.com/copper-project/copper-rs/pull/1805) The RYUW122 parser rejects oversized length fields without panicking. [#1806](https://github.com/copper-project/copper-rs/pull/1806)
+- Sleeping simulated aircraft no longer report residual velocity through the IMU. [#1811](https://github.com/copper-project/copper-rs/pull/1811)
+- The peer triangulation example loads its sample retention setting using the externally tagged RON form. [#1765](https://github.com/copper-project/copper-rs/pull/1765)
+
+### Packages and upgrading
+
+Set `cu29 = "~1.3.6"`, run `cargo update` and rebuild. Update any exact component pins using the versions below. Existing recordings keep their stored timestamps.
+
+- **1.3.6** — `cu29`, `cu29-derive`
+- **1.3.5** — `cu29-runtime`, `cu29-unifiedlog`, `cu-bmi088`, `cu-gstreamer`
+- **1.3.4** — `cu-logmon`
+- **1.3.1** — `cu-flight-controller`, `cu-hesai`, `cu-msp-lib`, `cu-ryuw122`, `cu-transform`
+
+Thanks to Richard Nienhuis for the dispatcher fix, BasuHela for the monitoring and BMI088 fixes, sharmis-tp for frame timing, Surya Chandrakasan for transform selection, and Manoj Kumar for the Hesai, MSP and RYUW122 fixes. Thanks also to Selim Ben Turkia for Windows log trimming, Toma Stefan Ionescu for signed constants, Akshat Bhaskar for GStreamer idle logging, and Arun Venkatadri for the peer triangulation configuration.
 
 ## v1.3.5 - 2026-12-09
 
